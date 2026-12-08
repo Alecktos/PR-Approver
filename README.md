@@ -6,6 +6,10 @@
 - Xcode 27 or later to build
 - [GitHub CLI](https://cli.github.com) (`gh`), installed and logged in:
 
+## Installing
+
+Download `PR-Approver-<version>.dmg` from the [latest release](https://github.com/Alecktos/PR-Approver/releases/latest), open it and drag **PR Approver** to **Applications**. Later versions arrive through *PR Approver → Sök efter uppdateringar…*.
+
 ## Building
 
 Open `PR Approver.xcodeproj` in Xcode and run the `PR Approver` scheme. Or from the terminal:
@@ -30,4 +34,4 @@ Then, with a clean working tree pushed to `main`:
 scripts/release.sh 1.1.0
 ```
 
-The script archives, signs with Developer ID, notarizes, generates the appcast with release notes, and creates the `v1.1.0` GitHub release.
+The script archives, signs with Developer ID, notarizes the app and a DMG for installing it, generates the appcast with release notes, and creates the `v1.1.0` GitHub release. Sparkle updates from the zip; the DMG is for first-time installs.

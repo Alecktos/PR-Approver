@@ -7,6 +7,7 @@ readonly VERSION="${1:?Usage: scripts/release.sh <version>, e.g. 1.1.0}"
 readonly TAG="v$VERSION"
 readonly REPO="Alecktos/PR-Approver"
 readonly NOTARY_PROFILE="PR-Approver-notary"
+readonly SIGNING_IDENTITY="Developer ID Application: Alexander Berlind (LJZ9924UQR)"
 readonly APP_NAME="PR Approver"
 
 cd "$(dirname "$0")/.."
@@ -17,6 +18,8 @@ readonly EXPORTED_APP="$BUILD_DIR/export/$APP_NAME.app"
 readonly UPDATES_DIR="$BUILD_DIR/updates"
 readonly UPDATE_ZIP="$UPDATES_DIR/PR-Approver-$VERSION.zip"
 readonly RELEASE_NOTES="${UPDATE_ZIP%.zip}.md"
+# Kept outside UPDATES_DIR so generate_appcast sees one archive per version.
+readonly DISK_IMAGE="$BUILD_DIR/PR-Approver-$VERSION.dmg"
 readonly PACKAGES_DIR="build/SourcePackages"
 readonly SPARKLE_BIN="$PACKAGES_DIR/artifacts/sparkle/Sparkle/bin"
 
@@ -58,10 +61,27 @@ build_and_sign() {
 }
 
 notarize() {
+  local submission="$1"
+  xcrun notarytool submit "$submission" --keychain-profile "$NOTARY_PROFILE" --wait
+}
+
+notarize_app() {
   local submission="$BUILD_DIR/notarization.zip"
   ditto -c -k --keepParent "$EXPORTED_APP" "$submission"
-  xcrun notarytool submit "$submission" --keychain-profile "$NOTARY_PROFILE" --wait
+  notarize "$submission"
   xcrun stapler staple "$EXPORTED_APP"
+}
+
+build_disk_image() {
+  local contents="$BUILD_DIR/dmg"
+  rm -rf "$contents"
+  mkdir -p "$contents"
+  ditto "$EXPORTED_APP" "$contents/$APP_NAME.app"
+  ln -s /Applications "$contents/Applications"
+  hdiutil create -volname "$APP_NAME" -srcfolder "$contents" -format UDZO -ov "$DISK_IMAGE"
+  codesign --sign "$SIGNING_IDENTITY" --timestamp "$DISK_IMAGE"
+  notarize "$DISK_IMAGE"
+  xcrun stapler staple "$DISK_IMAGE"
 }
 
 write_release_notes() {
@@ -82,7 +102,7 @@ package_update() {
 }
 
 publish() {
-  gh release create "$TAG" "$UPDATE_ZIP" "$UPDATES_DIR/appcast.xml" \
+  gh release create "$TAG" "$DISK_IMAGE" "$UPDATE_ZIP" "$UPDATES_DIR/appcast.xml" \
     --repo "$REPO" \
     --target "$(git rev-parse HEAD)" \
     --title "$VERSION" \
@@ -91,6 +111,7 @@ publish() {
 
 ensure_releasable
 build_and_sign
-notarize
+notarize_app
+build_disk_image
 package_update
 publish
