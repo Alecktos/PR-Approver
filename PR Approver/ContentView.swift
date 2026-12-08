@@ -20,7 +20,7 @@ struct ContentView: View {
     var body: some View {
         content
             .frame(minWidth: 600, minHeight: 380)
-            .navigationTitle(listKind.title)
+            .navigationTitle("Version \(Bundle.main.installedVersion)")
             .toolbar { toolbar }
             .task { await model.refresh() }
             .confirmationDialog(
