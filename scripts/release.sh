@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
 # Builds, notarizes and publishes a GitHub release that Sparkle picks up.
-# Usage: scripts/release.sh 1.1.0
+# Usage: scripts/release.sh
 set -euo pipefail
 
-readonly VERSION="${1:?Usage: scripts/release.sh <version>, e.g. 1.1.0}"
+cd "$(dirname "$0")/.."
+
+# Sparkle decides what is newer by CFBundleVersion, and the commit count on main
+# only ever grows, so it serves as both the build number and the patch version.
+readonly BUILD_NUMBER="$(git rev-list --count HEAD)"
+readonly MAJOR_MINOR="1.1"
+readonly VERSION="$MAJOR_MINOR.$BUILD_NUMBER"
 readonly TAG="v$VERSION"
 readonly REPO="Alecktos/PR-Approver"
 readonly NOTARY_PROFILE="PR-Approver-notary"
 readonly SIGNING_IDENTITY="Developer ID Application: Alexander Berlind (LJZ9924UQR)"
 readonly APP_NAME="PR Approver"
-
-cd "$(dirname "$0")/.."
 
 readonly BUILD_DIR="build/release"
 readonly ARCHIVE="$BUILD_DIR/$APP_NAME.xcarchive"
@@ -29,19 +33,12 @@ fail() {
 }
 
 ensure_releasable() {
-  [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "version must look like 1.2.3"
   [[ -z $(git status --porcelain) ]] || fail "the working tree has uncommitted changes"
   git fetch --quiet origin main
   [[ $(git rev-parse HEAD) == $(git rev-parse origin/main) ]] || fail "HEAD must be pushed and equal origin/main"
   if git ls-remote --exit-code --tags origin "$TAG" >/dev/null; then
     fail "$TAG already exists"
   fi
-}
-
-# Sparkle decides what is newer by CFBundleVersion, and the commit count on main
-# only ever grows, so it serves as the build number without a commit per release.
-build_number() {
-  git rev-list --count HEAD
 }
 
 build_and_sign() {
@@ -53,7 +50,7 @@ build_and_sign() {
     -archivePath "$ARCHIVE" \
     -clonedSourcePackagesDirPath "$PACKAGES_DIR" \
     MARKETING_VERSION="$VERSION" \
-    CURRENT_PROJECT_VERSION="$(build_number)"
+    CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
   xcodebuild -exportArchive \
     -archivePath "$ARCHIVE" \
     -exportOptionsPlist scripts/ExportOptions.plist \

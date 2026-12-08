@@ -31,7 +31,9 @@ One-time setup on the release machine:
 Then, with a clean working tree pushed to `main`:
 
 ```sh
-scripts/release.sh 1.1.0
+scripts/release.sh
 ```
 
-The script archives, signs with Developer ID, notarizes the app and a DMG for installing it, generates the appcast with release notes, and creates the `v1.1.0` GitHub release. Sparkle updates from the zip; the DMG is for first-time installs.
+The version is `1.1.<number of commits on main>`, so each release needs at least one new commit. Change `MAJOR_MINOR` in the script to move to a new minor or major version.
+
+The script archives, signs with Developer ID, notarizes the app and a DMG for installing it, generates the appcast with release notes, and creates the GitHub release, for example `v1.1.4`. Sparkle updates from the zip; the DMG is for first-time installs.
