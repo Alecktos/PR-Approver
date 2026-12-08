@@ -18,6 +18,8 @@ Open `PR Approver.xcodeproj` in Xcode and run the `PR Approver` scheme. Or from 
 xcodebuild -project "PR Approver.xcodeproj" -scheme "PR Approver" -configuration Release build
 ```
 
+The app icon is drawn in `Design/AppIcon.svg`. After changing it, run `scripts/render-app-icon.sh` (needs `rsvg-convert`, from `brew install librsvg`) to regenerate the PNGs in the asset catalog.
+
 ## Releasing
 
 Releases are published on GitHub, and the app updates itself through [Sparkle](https://sparkle-project.org) using the `appcast.xml` attached to the latest release.
