@@ -99,6 +99,13 @@ struct GitHubClient {
         }
         """ + pullRequestNodesFragment
 
+    private static let reviewedByMeQuery = """
+        query($q: String!) {
+          viewer { login }
+          search(type: ISSUE, first: 100, query: $q) { ...PullRequestNodes }
+        }
+        """ + pullRequestNodesFragment
+
     private static let approveMutation = """
         mutation($id: ID!) {
           addPullRequestReview(input: { pullRequestId: $id, event: APPROVE }) {
@@ -126,6 +133,14 @@ struct GitHubClient {
             .authored: data.authored.pullRequests,
             .participating: data.participating.pullRequests,
         ]
+    }
+
+    func fetchApprovedByMe() async throws -> [PullRequest] {
+        let data: ReviewedByMeData = try await send(
+            Self.reviewedByMeQuery,
+            variables: ["q": "\(Self.openPRs) reviewed-by:@me"]
+        )
+        return data.search.pullRequests.filter { $0.approvedBy.contains(data.viewer.login) }
     }
 
     func approve(_ pr: PullRequest) async throws {
@@ -173,6 +188,15 @@ private struct ApproveData: Decodable {}
 
 private struct SearchData: Decodable {
     let search: PullRequestConnection
+}
+
+private struct ReviewedByMeData: Decodable {
+    let viewer: Viewer
+    let search: PullRequestConnection
+
+    struct Viewer: Decodable {
+        let login: String
+    }
 }
 
 private struct InvolvedData: Decodable {

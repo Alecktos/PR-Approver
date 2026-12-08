@@ -1,11 +1,17 @@
 import Foundation
 import Observation
 
-struct RepositoryGroup: Identifiable {
-    let repository: String
+struct PRSection: Identifiable {
+    let title: String
     let prs: [PullRequest]
 
-    var id: String { repository }
+    var id: String { title }
+}
+
+extension [PRSection] {
+    var prCount: Int {
+        reduce(0) { $0 + $1.prs.count }
+    }
 }
 
 nonisolated enum Involvement: CaseIterable {
@@ -20,13 +26,6 @@ nonisolated enum Involvement: CaseIterable {
     }
 }
 
-struct InvolvementGroup: Identifiable {
-    let involvement: Involvement
-    let prs: [PullRequest]
-
-    var id: Involvement { involvement }
-}
-
 @Observable
 final class ApprovalModel {
     private(set) var prs: [PullRequest] = []
@@ -35,17 +34,12 @@ final class ApprovalModel {
     private(set) var loadError: String?
     private(set) var approving: Set<PullRequest.ID> = []
     private(set) var approvalErrors: [PullRequest.ID: String] = [:]
-    private(set) var involvedGroups: [InvolvementGroup] = []
+    private(set) var involvedGroups: [PRSection] = []
+    private(set) var approvedByMe: [PRSection] = []
     private var client: GitHubClient?
 
-    var prsByRepository: [RepositoryGroup] {
-        Dictionary(grouping: prs, by: \.repository)
-            .sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }
-            .map { RepositoryGroup(repository: $0.key, prs: $0.value.sorted { $0.number < $1.number }) }
-    }
-
-    var involvedCount: Int {
-        involvedGroups.reduce(0) { $0 + $1.prs.count }
+    var prsByRepository: [PRSection] {
+        Self.sectionsByRepository(prs)
     }
 
     func refresh() async {
@@ -56,8 +50,10 @@ final class ApprovalModel {
             self.client = client
             async let dependabot = client.fetchDependabotReviewRequested()
             async let involved = client.fetchInvolved()
+            async let approved = client.fetchApprovedByMe()
             prs = try await dependabot
             involvedGroups = Self.group(try await involved, excluding: Set(prs.map(\.id)))
+            approvedByMe = Self.sectionsByRepository(try await approved)
             selection.formIntersection(prs.map(\.id))
             approvalErrors = [:]
             loadError = nil
@@ -69,14 +65,20 @@ final class ApprovalModel {
     private static func group(
         _ involved: [Involvement: [PullRequest]],
         excluding shownInDependabotList: Set<PullRequest.ID>
-    ) -> [InvolvementGroup] {
+    ) -> [PRSection] {
         var alreadyGrouped = shownInDependabotList
         return Involvement.allCases.compactMap { involvement in
             let prs = (involved[involvement] ?? [])
                 .filter { alreadyGrouped.insert($0.id).inserted }
                 .sorted(by: repositoryThenNumber)
-            return prs.isEmpty ? nil : InvolvementGroup(involvement: involvement, prs: prs)
+            return prs.isEmpty ? nil : PRSection(title: involvement.title, prs: prs)
         }
+    }
+
+    private static func sectionsByRepository(_ prs: [PullRequest]) -> [PRSection] {
+        Dictionary(grouping: prs, by: \.repository)
+            .sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }
+            .map { PRSection(title: $0.key, prs: $0.value.sorted { $0.number < $1.number }) }
     }
 
     nonisolated private static func repositoryThenNumber(_ lhs: PullRequest, _ rhs: PullRequest) -> Bool {

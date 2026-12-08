@@ -1,12 +1,13 @@
 import SwiftUI
 
 enum PRListKind {
-    case dependabot, involved
+    case dependabot, involved, approvedByMe
 
     var title: String {
         switch self {
         case .dependabot: "Dependabot-PR:er"
         case .involved: "Mina PR:er"
+        case .approvedByMe: "Godkända av mig"
         }
     }
 }
@@ -44,7 +45,13 @@ struct ContentView: View {
             if model.involvedGroups.isEmpty {
                 emptyState(nothingToShow: "Du är inte med i några andra öppna PR:er")
             } else {
-                InvolvedPRList(groups: model.involvedGroups)
+                PRSectionList(sections: model.involvedGroups)
+            }
+        case .approvedByMe:
+            if model.approvedByMe.isEmpty {
+                emptyState(nothingToShow: "Du har inga aktiva godkännanden på omergade PR:er")
+            } else {
+                PRSectionList(sections: model.approvedByMe)
             }
         }
     }
@@ -69,7 +76,7 @@ struct ContentView: View {
     private var prList: some View {
         List(selection: $model.selection) {
             ForEach(model.prsByRepository) { group in
-                Section(group.repository) {
+                Section(group.title) {
                     ForEach(group.prs) { pr in
                         PRRow(
                             pr: pr,
@@ -94,7 +101,8 @@ struct ContentView: View {
         ToolbarItem(placement: .principal) {
             Picker("Vy", selection: $listKind) {
                 Text("Dependabot (\(model.prs.count))").tag(PRListKind.dependabot)
-                Text("Mina PR:er (\(model.involvedCount))").tag(PRListKind.involved)
+                Text("Mina PR:er (\(model.involvedGroups.prCount))").tag(PRListKind.involved)
+                Text("Godkända av mig (\(model.approvedByMe.prCount))").tag(PRListKind.approvedByMe)
             }
             .pickerStyle(.segmented)
         }

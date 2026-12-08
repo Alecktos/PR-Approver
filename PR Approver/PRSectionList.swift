@@ -1,16 +1,16 @@
 import SwiftUI
 
-struct InvolvedPRList: View {
-    let groups: [InvolvementGroup]
+struct PRSectionList: View {
+    let sections: [PRSection]
     @State private var selection: Set<PullRequest.ID> = []
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         List(selection: $selection) {
-            ForEach(groups) { group in
-                Section(group.involvement.title) {
-                    ForEach(group.prs) { pr in
-                        InvolvedPRRow(pr: pr)
+            ForEach(sections) { section in
+                Section(section.title) {
+                    ForEach(section.prs) { pr in
+                        PRSectionRow(pr: pr)
                     }
                 }
             }
@@ -23,11 +23,11 @@ struct InvolvedPRList: View {
     }
 
     private func open(_ ids: Set<PullRequest.ID>) {
-        groups.flatMap(\.prs).filter { ids.contains($0.id) }.forEach { openURL($0.url) }
+        sections.flatMap(\.prs).filter { ids.contains($0.id) }.forEach { openURL($0.url) }
     }
 }
 
-private struct InvolvedPRRow: View {
+private struct PRSectionRow: View {
     let pr: PullRequest
 
     var body: some View {
