@@ -8,7 +8,7 @@
 
 ## Installing
 
-Download `PR-Approver-<version>.dmg` from the [latest release](https://github.com/Alecktos/PR-Approver/releases/latest), open it and drag **PR Approver** to **Applications**. Later versions arrive through *PR Approver → Sök efter uppdateringar…*.
+Download `PR-Approver-<version>.dmg` from the [latest release](https://github.com/Alecktos/PR-Approver/releases/latest), open it and drag **PR Approver** to **Applications**. Later versions arrive through *PR Approver → Check for Updates…*.
 
 ## Building
 

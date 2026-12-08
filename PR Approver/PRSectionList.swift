@@ -16,7 +16,7 @@ struct PRSectionList: View {
             }
         }
         .contextMenu(forSelectionType: PullRequest.ID.self) { ids in
-            Button("Öppna i webbläsaren") { open(ids) }
+            Button("Open in Browser") { open(ids) }
         } primaryAction: { ids in
             open(ids)
         }
@@ -42,7 +42,7 @@ private struct PRSectionRow: View {
                 }
                 HStack(spacing: 8) {
                     Text("\(pr.repository) #\(pr.number)")
-                    Text("av \(pr.author)")
+                    Text("by \(pr.author)")
                     Text(pr.createdAt, format: .relative(presentation: .named))
                 }
                 .font(.caption)
@@ -59,7 +59,7 @@ private struct PRSectionRow: View {
 
 private struct DraftTag: View {
     var body: some View {
-        Text("Utkast")
+        Text("Draft")
             .font(.caption2)
             .foregroundStyle(.secondary)
             .padding(.horizontal, 5)
@@ -84,9 +84,9 @@ private struct ReviewBadge: View {
 
     private var title: String? {
         switch decision {
-        case .approved: "Godkänd"
-        case .changesRequested: "Ändringar begärda"
-        case .reviewRequired: "Väntar på granskning"
+        case .approved: "Approved"
+        case .changesRequested: "Changes requested"
+        case .reviewRequired: "Review required"
         case .none: nil
         }
     }

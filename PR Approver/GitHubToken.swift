@@ -7,9 +7,9 @@ enum GitHubTokenError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .ghNotFound:
-            "Hittade inte gh CLI. Installera det med `brew install gh`."
+            "Couldn’t find the gh CLI. Install it with `brew install gh`."
         case .notLoggedIn(let details):
-            "gh är inte inloggat. Kör `gh auth login` i terminalen.\n\(details)"
+            "gh isn’t logged in. Run `gh auth login` in Terminal.\n\(details)"
         }
     }
 }

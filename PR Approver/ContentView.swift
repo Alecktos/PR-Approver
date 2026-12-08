@@ -5,9 +5,9 @@ enum PRListKind {
 
     var title: String {
         switch self {
-        case .dependabot: "Dependabot-PR:er"
-        case .involved: "Mina PR:er"
-        case .approvedByMe: "Godkända av mig"
+        case .dependabot: "Dependabot PRs"
+        case .involved: "My PRs"
+        case .approvedByMe: "Approved by Me"
         }
     }
 }
@@ -25,10 +25,10 @@ struct ContentView: View {
             .toolbar { toolbar }
             .task { await model.refresh() }
             .confirmationDialog(
-                "Godkänna alla \(model.prs.count) PR:er?",
+                "Approve all \(model.prs.count) PRs?",
                 isPresented: $isConfirmingApproveAll
             ) {
-                Button("Godkänn alla") { Task { await model.approveAll() } }
+                Button("Approve All") { Task { await model.approveAll() } }
             }
     }
 
@@ -37,19 +37,19 @@ struct ContentView: View {
         switch listKind {
         case .dependabot:
             if model.prs.isEmpty {
-                emptyState(nothingToShow: "Inga Dependabot-PR:er väntar på dig")
+                emptyState(nothingToShow: "No Dependabot PRs are waiting for you")
             } else {
                 prList
             }
         case .involved:
             if model.involvedGroups.isEmpty {
-                emptyState(nothingToShow: "Du är inte med i några andra öppna PR:er")
+                emptyState(nothingToShow: "You’re not involved in any other open PRs")
             } else {
                 PRSectionList(sections: model.involvedGroups)
             }
         case .approvedByMe:
             if model.approvedByMe.isEmpty {
-                emptyState(nothingToShow: "Du har inga aktiva godkännanden på omergade PR:er")
+                emptyState(nothingToShow: "You have no active approvals on unmerged PRs")
             } else {
                 PRSectionList(sections: model.approvedByMe)
             }
@@ -59,14 +59,14 @@ struct ContentView: View {
     @ViewBuilder
     private func emptyState(nothingToShow: LocalizedStringKey) -> some View {
         if model.isLoading {
-            ProgressView("Hämtar PR:er…")
+            ProgressView("Loading PRs…")
         } else if let loadError = model.loadError {
             ContentUnavailableView {
-                Label("Kunde inte hämta PR:er", systemImage: "exclamationmark.triangle")
+                Label("Couldn’t Load PRs", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(loadError)
             } actions: {
-                Button("Försök igen") { Task { await model.refresh() } }
+                Button("Try Again") { Task { await model.refresh() } }
             }
         } else {
             ContentUnavailableView(nothingToShow, systemImage: "checkmark.seal")
@@ -89,8 +89,8 @@ struct ContentView: View {
             }
         }
         .contextMenu(forSelectionType: PullRequest.ID.self) { ids in
-            Button("Godkänn") { Task { await model.approve(ids) } }
-            Button("Öppna i webbläsaren") { open(ids) }
+            Button("Approve") { Task { await model.approve(ids) } }
+            Button("Open in Browser") { open(ids) }
         } primaryAction: { ids in
             open(ids)
         }
@@ -99,16 +99,16 @@ struct ContentView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .principal) {
-            Picker("Vy", selection: $listKind) {
+            Picker("View", selection: $listKind) {
                 Text("Dependabot (\(model.prs.count))").tag(PRListKind.dependabot)
-                Text("Mina PR:er (\(model.involvedGroups.prCount))").tag(PRListKind.involved)
-                Text("Godkända av mig (\(model.approvedByMe.prCount))").tag(PRListKind.approvedByMe)
+                Text("My PRs (\(model.involvedGroups.prCount))").tag(PRListKind.involved)
+                Text("Approved by Me (\(model.approvedByMe.prCount))").tag(PRListKind.approvedByMe)
             }
             .pickerStyle(.segmented)
         }
 
         ToolbarItem {
-            Button("Uppdatera", systemImage: "arrow.clockwise") {
+            Button("Refresh", systemImage: "arrow.clockwise") {
                 Task { await model.refresh() }
             }
             .keyboardShortcut("r")
@@ -117,12 +117,12 @@ struct ContentView: View {
 
         if listKind == .dependabot {
             ToolbarItemGroup {
-                Button("Godkänn markerade (\(model.selection.count))", systemImage: "checkmark") {
+                Button("Approve Selected (\(model.selection.count))", systemImage: "checkmark") {
                     Task { await model.approve(model.selection) }
                 }
                 .disabled(model.selection.isEmpty)
 
-                Button("Godkänn alla", systemImage: "checkmark.circle") {
+                Button("Approve All", systemImage: "checkmark.circle") {
                     isConfirmingApproveAll = true
                 }
                 .disabled(model.prs.isEmpty)
@@ -166,7 +166,7 @@ private struct PRRow: View {
                     .controlSize(.small)
                     .frame(width: 80)
             } else {
-                Button("Godkänn", action: approve)
+                Button("Approve", action: approve)
                     .frame(width: 80)
             }
         }
@@ -179,7 +179,7 @@ struct ApproversLabel: View {
 
     var body: some View {
         if !approvers.isEmpty {
-            Label("Godkänd av \(approvers.formatted(.list(type: .and)))", systemImage: "person.fill.checkmark")
+            Label("Approved by \(approvers.formatted(.list(type: .and)))", systemImage: "person.fill.checkmark")
                 .font(.caption)
                 .foregroundStyle(.blue)
         }
@@ -198,10 +198,10 @@ struct ChecksBadge: View {
 
     private var title: String {
         switch state {
-        case .success: "CI klar"
-        case .pending: "Väntar"
-        case .failure: "CI fallerar"
-        case .none: "Inga checks"
+        case .success: "CI passed"
+        case .pending: "Pending"
+        case .failure: "CI failing"
+        case .none: "No checks"
         }
     }
 

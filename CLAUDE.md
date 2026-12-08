@@ -17,5 +17,5 @@ Don't change `PRODUCT_BUNDLE_IDENTIFIER` or `SUFeedURL` in `Config/Info.plist` w
 
 ## Conventions
 
-- The UI is in Swedish.
+- The UI is in English.
 - Building and releasing are described in `README.md`. Every push to `main` publishes a release when the repo's git hooks are turned on; push with `--no-verify` to avoid one.

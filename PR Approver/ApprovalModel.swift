@@ -19,9 +19,9 @@ nonisolated enum Involvement: CaseIterable {
 
     var title: String {
         switch self {
-        case .reviewRequested: "Granskning begärd"
-        case .authored: "Skapade av mig"
-        case .participating: "Deltar i"
+        case .reviewRequested: "Review Requested"
+        case .authored: "Authored by Me"
+        case .participating: "Participating"
         }
     }
 }

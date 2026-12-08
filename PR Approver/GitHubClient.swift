@@ -48,9 +48,9 @@ enum GitHubAPIError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unauthorized:
-            "GitHub nekade token:en (401). Kör `gh auth refresh` och försök igen."
+            "GitHub rejected the token (401). Run `gh auth refresh` and try again."
         case .http(let status):
-            "GitHub svarade med HTTP \(status)."
+            "GitHub responded with HTTP \(status)."
         case .graphQL(let messages):
             messages.joined(separator: "\n")
         }
@@ -165,7 +165,7 @@ struct GitHubClient {
         if let errors = decoded.errors, !errors.isEmpty {
             throw GitHubAPIError.graphQL(messages: errors.map(\.message))
         }
-        guard let data = decoded.data else { throw GitHubAPIError.graphQL(messages: ["Tomt svar från GitHub."]) }
+        guard let data = decoded.data else { throw GitHubAPIError.graphQL(messages: ["GitHub sent an empty response."]) }
         return data
     }
 }

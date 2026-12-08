@@ -12,7 +12,7 @@ struct CheckForUpdatesButton: View {
     }
 
     var body: some View {
-        Button("Sök efter uppdateringar…", action: updater.checkForUpdates)
+        Button("Check for Updates…", action: updater.checkForUpdates)
             .disabled(!availability.canCheckForUpdates)
     }
 }

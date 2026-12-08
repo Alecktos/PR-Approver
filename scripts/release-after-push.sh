@@ -68,10 +68,10 @@ release() {
   log "releasing $commit"
   if "$WORKTREE/scripts/release.sh"; then
     log "released $commit"
-    notify "Ny version publicerad"
+    notify "New version published"
   else
     log "the release of $commit failed"
-    notify "Releasen misslyckades, se $LOG_FILE"
+    notify "The release failed, see $LOG_FILE"
     return 1
   fi
 }
