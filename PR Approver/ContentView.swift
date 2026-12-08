@@ -16,7 +16,6 @@ struct ContentView: View {
     @State private var model = ApprovalModel()
     @State private var listKind = PRListKind.dependabot
     @State private var isConfirmingApproveAll = false
-    @Environment(\.openURL) private var openURL
 
     var body: some View {
         content
@@ -24,6 +23,7 @@ struct ContentView: View {
             .navigationTitle("Version \(Bundle.main.installedVersion)")
             .toolbar { toolbar }
             .task { await model.refresh() }
+            .onChange(of: listKind) { model.selection = [] }
             .confirmationDialog(
                 "Approve all \(model.prs.count) PRs?",
                 isPresented: $isConfirmingApproveAll
@@ -39,19 +39,19 @@ struct ContentView: View {
             if model.prs.isEmpty {
                 emptyState(nothingToShow: "No Dependabot PRs are waiting for you")
             } else {
-                prList
+                PRSectionList(sections: model.prsByRepository, selection: $model.selection, approvals: model)
             }
         case .involved:
             if model.involvedGroups.isEmpty {
                 emptyState(nothingToShow: "You’re not involved in any other open PRs")
             } else {
-                PRSectionList(sections: model.involvedGroups)
+                PRSectionList(sections: model.involvedGroups, selection: $model.selection)
             }
         case .approvedByMe:
             if model.approvedByMe.isEmpty {
                 emptyState(nothingToShow: "You have no active approvals on unmerged PRs")
             } else {
-                PRSectionList(sections: model.approvedByMe)
+                PRSectionList(sections: model.approvedByMe, selection: $model.selection)
             }
         }
     }
@@ -70,29 +70,6 @@ struct ContentView: View {
             }
         } else {
             ContentUnavailableView(nothingToShow, systemImage: "checkmark.seal")
-        }
-    }
-
-    private var prList: some View {
-        List(selection: $model.selection) {
-            ForEach(model.prsByRepository) { group in
-                Section(group.title) {
-                    ForEach(group.prs) { pr in
-                        PRRow(
-                            pr: pr,
-                            isApproving: model.approving.contains(pr.id),
-                            approvalError: model.approvalErrors[pr.id],
-                            approve: { Task { await model.approve([pr.id]) } }
-                        )
-                    }
-                }
-            }
-        }
-        .contextMenu(forSelectionType: PullRequest.ID.self) { ids in
-            Button("Approve") { Task { await model.approve(ids) } }
-            Button("Open in Browser") { open(ids) }
-        } primaryAction: { ids in
-            open(ids)
         }
     }
 
@@ -127,98 +104,6 @@ struct ContentView: View {
                 }
                 .disabled(model.prs.isEmpty)
             }
-        }
-    }
-
-    private func open(_ ids: Set<PullRequest.ID>) {
-        model.prs.filter { ids.contains($0.id) }.forEach { openURL($0.url) }
-    }
-}
-
-private struct PRRow: View {
-    let pr: PullRequest
-    let isApproving: Bool
-    let approvalError: String?
-    let approve: () -> Void
-
-    var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(pr.title)
-                    .lineLimit(2)
-                HStack(spacing: 8) {
-                    Text("#\(pr.number)")
-                    Text(pr.createdAt, format: .relative(presentation: .named))
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                ApproversLabel(approvers: pr.approvedBy)
-                if let approvalError {
-                    Label(approvalError, systemImage: "exclamationmark.triangle")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                }
-            }
-            Spacer()
-            ChecksBadge(state: pr.checks)
-            if isApproving {
-                ProgressView()
-                    .controlSize(.small)
-                    .frame(width: 80)
-            } else {
-                Button("Approve", action: approve)
-                    .frame(width: 80)
-            }
-        }
-        .padding(.vertical, 4)
-    }
-}
-
-struct ApproversLabel: View {
-    let approvers: [String]
-
-    var body: some View {
-        if !approvers.isEmpty {
-            Label("Approved by \(approvers.formatted(.list(type: .and)))", systemImage: "person.fill.checkmark")
-                .font(.caption)
-                .foregroundStyle(.blue)
-        }
-    }
-}
-
-struct ChecksBadge: View {
-    let state: CheckState
-
-    var body: some View {
-        Label(title, systemImage: symbol)
-            .font(.caption)
-            .foregroundStyle(color)
-            .frame(width: 110, alignment: .leading)
-    }
-
-    private var title: String {
-        switch state {
-        case .success: "CI passed"
-        case .pending: "Pending"
-        case .failure: "CI failing"
-        case .none: "No checks"
-        }
-    }
-
-    private var symbol: String {
-        switch state {
-        case .success: "checkmark.circle"
-        case .pending: "clock"
-        case .failure: "xmark.octagon"
-        case .none: "minus.circle"
-        }
-    }
-
-    private var color: Color {
-        switch state {
-        case .success: .blue
-        case .pending, .none: .secondary
-        case .failure: .orange
         }
     }
 }

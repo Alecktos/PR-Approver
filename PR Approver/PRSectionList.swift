@@ -1,8 +1,11 @@
 import SwiftUI
 
+/// Lists pull requests in sections. Rows offer Approve when given the model
+/// that approves them.
 struct PRSectionList: View {
     let sections: [PRSection]
-    @State private var selection: Set<PullRequest.ID> = []
+    @Binding var selection: Set<PullRequest.ID>
+    var approvals: ApprovalModel?
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -10,12 +13,15 @@ struct PRSectionList: View {
             ForEach(sections) { section in
                 Section(section.title) {
                     ForEach(section.prs) { pr in
-                        PRSectionRow(pr: pr)
+                        PRRow(pr: pr, approvals: approvals)
                     }
                 }
             }
         }
         .contextMenu(forSelectionType: PullRequest.ID.self) { ids in
+            if let approvals {
+                Button("Approve") { Task { await approvals.approve(ids) } }
+            }
             Button("Open in Browser") { open(ids) }
         } primaryAction: { ids in
             open(ids)
@@ -27,84 +33,99 @@ struct PRSectionList: View {
     }
 }
 
-private struct PRSectionRow: View {
+private struct PRRow: View {
     let pr: PullRequest
+    let approvals: ApprovalModel?
 
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    if pr.isDraft {
-                        DraftTag()
-                    }
-                    Text(pr.title)
-                        .lineLimit(2)
-                }
+                Text(pr.isDraft ? "Draft: \(pr.title)" : pr.title)
+                    .font(.body.weight(.medium))
+                    .lineLimit(2)
                 HStack(spacing: 8) {
                     Text("\(pr.repository) #\(pr.number)")
                     Text("by \(pr.author)")
                     Text(pr.createdAt, format: .relative(presentation: .named))
                 }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                ApproversLabel(approvers: pr.approvedBy)
+                .foregroundStyle(OffSelectionColor(color: .muted))
+                if !pr.approvedBy.isEmpty {
+                    Label("Approved by \(pr.approvedBy.formatted(.list(type: .and)))", systemImage: "person.fill.checkmark")
+                        .foregroundStyle(OffSelectionColor(color: .positive))
+                }
+                if let approvalError = approvals?.approvalErrors[pr.id] {
+                    Label(approvalError, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(OffSelectionColor(color: .attention))
+                }
             }
+            .font(.subheadline)
             Spacer()
-            ReviewBadge(decision: pr.review)
-            ChecksBadge(state: pr.checks)
+            ReviewLabel(decision: pr.review)
+                .frame(width: 140, alignment: .leading)
+            ChecksLabel(state: pr.checks)
+                .frame(width: 90, alignment: .leading)
+            if let approvals {
+                ApproveButton(pr: pr, approvals: approvals)
+                    .frame(width: 80)
+            }
         }
         .padding(.vertical, 4)
     }
 }
 
-private struct DraftTag: View {
+private struct ApproveButton: View {
+    let pr: PullRequest
+    let approvals: ApprovalModel
+
     var body: some View {
-        Text("Draft")
-            .font(.caption2)
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 5)
-            .padding(.vertical, 1)
-            .background(.quaternary, in: Capsule())
+        if approvals.approving.contains(pr.id) {
+            ProgressView()
+                .controlSize(.small)
+        } else {
+            Button("Approve") { Task { await approvals.approve([pr.id]) } }
+                .buttonStyle(.borderedProminent)
+        }
     }
 }
 
-private struct ReviewBadge: View {
+private struct ReviewLabel: View {
     let decision: ReviewDecision
 
     var body: some View {
-        Group {
-            if let title, let symbol {
-                Label(title, systemImage: symbol)
-                    .foregroundStyle(color)
-            }
-        }
-        .font(.caption)
-        .frame(width: 150, alignment: .leading)
-    }
-
-    private var title: String? {
         switch decision {
-        case .approved: "Approved"
-        case .changesRequested: "Changes requested"
-        case .reviewRequired: "Review required"
-        case .none: nil
+        case .approved: statusLabel("Approved", symbol: "checkmark.seal.fill", color: .positive)
+        case .changesRequested: statusLabel("Changes requested", symbol: "exclamationmark.bubble.fill", color: .attention)
+        case .reviewRequired: statusLabel("Review required", symbol: "eye.fill", color: .muted)
+        case .none: EmptyView()
         }
     }
+}
 
-    private var symbol: String? {
-        switch decision {
-        case .approved: "checkmark.seal"
-        case .changesRequested: "exclamationmark.bubble"
-        case .reviewRequired: "eye"
-        case .none: nil
+private struct ChecksLabel: View {
+    let state: CheckState
+
+    var body: some View {
+        switch state {
+        case .success: statusLabel("CI passed", symbol: "checkmark.circle.fill", color: .positive)
+        case .pending: statusLabel("Pending", symbol: "clock.fill", color: .muted)
+        case .failure: statusLabel("CI failing", symbol: "xmark.octagon.fill", color: .attention)
+        case .none: statusLabel("No checks", symbol: "minus.circle.fill", color: .muted)
         }
     }
+}
 
-    private var color: Color {
-        switch decision {
-        case .approved: .blue
-        case .changesRequested: .orange
-        case .reviewRequired, .none: .secondary
-        }
+private func statusLabel(_ title: LocalizedStringKey, symbol: String, color: Color) -> some View {
+    Label(title, systemImage: symbol)
+        .font(.subheadline.weight(.medium))
+        .foregroundStyle(OffSelectionColor(color: color))
+}
+
+/// Colored text is unreadable on a selected row's accent background, so there
+/// it takes the row's own text color instead.
+private struct OffSelectionColor: ShapeStyle {
+    let color: Color
+
+    func resolve(in environment: EnvironmentValues) -> AnyShapeStyle {
+        environment.backgroundProminence == .increased ? AnyShapeStyle(.primary) : AnyShapeStyle(color)
     }
 }
