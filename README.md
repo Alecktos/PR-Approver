@@ -14,4 +14,20 @@ Open `PR Approver.xcodeproj` in Xcode and run the `PR Approver` scheme. Or from 
 xcodebuild -project "PR Approver.xcodeproj" -scheme "PR Approver" -configuration Release build
 ```
 
-The app is signed to run locally, so no Apple developer team is needed.
+## Releasing
+
+Releases are published on GitHub, and the app updates itself through [Sparkle](https://sparkle-project.org) using the `appcast.xml` attached to the latest release.
+
+One-time setup on the release machine:
+
+- A *Developer ID Application* certificate for team `LJZ9924UQR` in the keychain.
+- Notarization credentials: `xcrun notarytool store-credentials PR-Approver-notary --apple-id <apple-id> --team-id LJZ9924UQR`
+- The Sparkle EdDSA private key in the keychain. Its public key is `SUPublicEDKey` in `Config/Info.plist`. Back it up with `generate_keys -x <file>`: without it, installed copies can never be updated again.
+
+Then, with a clean working tree pushed to `main`:
+
+```sh
+scripts/release.sh 1.1.0
+```
+
+The script archives, signs with Developer ID, notarizes, generates the appcast with release notes, and creates the `v1.1.0` GitHub release.
