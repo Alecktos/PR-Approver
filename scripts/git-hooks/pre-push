@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Releases every push to origin/main; see scripts/release-after-push.sh.
+set -euo pipefail
+
+readonly REMOTE="$1"
+[[ $REMOTE == origin ]] || exit 0
+
+while read -r _local_ref local_commit remote_ref _remote_commit; do
+  [[ $remote_ref == refs/heads/main ]] || continue
+  [[ $local_commit =~ ^0+$ ]] && continue
+  "$(git rev-parse --show-toplevel)/scripts/release-after-push.sh" "$local_commit"
+done

@@ -37,3 +37,13 @@ scripts/release.sh
 The version is `1.1.<number of commits on main>`, so each release needs at least one new commit. Change `MAJOR_MINOR` in the script to move to a new minor or major version.
 
 The script archives, signs with Developer ID, notarizes the app and a DMG for installing it, generates the appcast with release notes, and creates the GitHub release, for example `v1.1.4`. Sparkle updates from the zip; the DMG is for first-time installs.
+
+### Releasing on every push
+
+To release automatically each time you push to `main`, turn on the repo's git hooks once per clone:
+
+```sh
+git config core.hooksPath scripts/git-hooks
+```
+
+The `pre-push` hook starts `scripts/release-after-push.sh` in the background. It waits for the push to land on `origin/main`, then runs `scripts/release.sh` in a separate worktree, so you can keep working meanwhile. A failed push means no release. You get a macOS notification when the release is done or has failed, and the log is in `~/Library/Logs/PR Approver/release.log`. To push without releasing, use `git push --no-verify`.
