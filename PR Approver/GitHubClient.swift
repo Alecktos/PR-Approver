@@ -137,7 +137,7 @@ struct GitHubClient {
     }
 
     func fetchApprovedByMe() async throws -> [PullRequest] {
-        try await fetchApprovedByMe(among: Self.openPRs)
+        try await fetchApprovedByMe(among: Self.openHumanPRs)
     }
 
     func fetchDependabotApprovedByMe() async throws -> [PullRequest] {

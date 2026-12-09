@@ -26,6 +26,17 @@ nonisolated enum Involvement: CaseIterable {
     }
 }
 
+enum ApprovalFilter: String, CaseIterable {
+    case notApproved, approved
+
+    var title: String {
+        switch self {
+        case .notApproved: "Not Approved by Me"
+        case .approved: "Approved by Me"
+        }
+    }
+}
+
 @Observable
 final class ApprovalModel {
     private(set) var prs: [PullRequest] = []
@@ -35,14 +46,17 @@ final class ApprovalModel {
     private(set) var approving: Set<PullRequest.ID> = []
     private(set) var approvalErrors: [PullRequest.ID: String] = [:]
     private(set) var involvedGroups: [PRSection] = []
-    private(set) var approvedByMe: [PRSection] = []
+    private(set) var approvedByMe: [PullRequest] = []
     private(set) var dependabotApprovedByMe: [PullRequest] = []
     private var client: GitHubClient?
 
-    var dependabotSections: [PRSection] {
-        let awaitingMerge = dependabotApprovedByMe.sorted(by: Self.repositoryThenNumber)
-        return Self.sectionsByRepository(prs)
-            + (awaitingMerge.isEmpty ? [] : [PRSection(title: "Approved, Awaiting Merge", prs: awaitingMerge)])
+    func sections(_ list: PRListKind, _ filter: ApprovalFilter) -> [PRSection] {
+        switch (list, filter) {
+        case (.dependabot, .notApproved): Self.sectionsByRepository(prs)
+        case (.dependabot, .approved): Self.sectionsByRepository(dependabotApprovedByMe)
+        case (.involved, .notApproved): involvedGroups
+        case (.involved, .approved): Self.sectionsByRepository(approvedByMe)
+        }
     }
 
     var selectionAwaitingApproval: Set<PullRequest.ID> {
@@ -66,9 +80,9 @@ final class ApprovalModel {
             prs = try await dependabot
             let awaitingApproval = Set(prs.map(\.id))
             dependabotApprovedByMe = try await dependabotApproved.filter { !awaitingApproval.contains($0.id) }
-            involvedGroups = Self.group(try await involved, excluding: awaitingApproval)
-            approvedByMe = Self.sectionsByRepository(try await approved)
-            selection.formIntersection(awaitingApproval.union(dependabotApprovedByMe.map(\.id)))
+            approvedByMe = try await approved
+            involvedGroups = Self.group(try await involved, excluding: awaitingApproval.union(approvedByMe.map(\.id)))
+            selection.formIntersection(listedIDs)
             approvalErrors = [:]
             loadError = nil
         } catch {
@@ -76,11 +90,15 @@ final class ApprovalModel {
         }
     }
 
+    private var listedIDs: Set<PullRequest.ID> {
+        Set((prs + dependabotApprovedByMe + approvedByMe + involvedGroups.flatMap(\.prs)).map(\.id))
+    }
+
     private static func group(
         _ involved: [Involvement: [PullRequest]],
-        excluding shownInDependabotList: Set<PullRequest.ID>
+        excluding listedElsewhere: Set<PullRequest.ID>
     ) -> [PRSection] {
-        var alreadyGrouped = shownInDependabotList
+        var alreadyGrouped = listedElsewhere
         return Involvement.allCases.compactMap { involvement in
             let prs = (involved[involvement] ?? [])
                 .filter { alreadyGrouped.insert($0.id).inserted }

@@ -1,13 +1,12 @@
 import SwiftUI
 
-enum PRListKind {
-    case dependabot, involved, approvedByMe
+enum PRListKind: CaseIterable {
+    case dependabot, involved
 
     var title: String {
         switch self {
-        case .dependabot: "Dependabot PRs"
+        case .dependabot: "Dependabot"
         case .involved: "My PRs"
-        case .approvedByMe: "Approved by Me"
         }
     }
 }
@@ -15,6 +14,7 @@ enum PRListKind {
 struct ContentView: View {
     @State private var model = ApprovalModel()
     @State private var listKind = PRListKind.dependabot
+    @AppStorage("approvalFilter") private var approvalFilter = ApprovalFilter.notApproved
     @State private var isConfirmingApproveAll = false
 
     var body: some View {
@@ -24,6 +24,7 @@ struct ContentView: View {
             .toolbar { toolbar }
             .task { await model.refresh() }
             .onChange(of: listKind) { model.selection = [] }
+            .onChange(of: approvalFilter) { model.selection = [] }
             .confirmationDialog(
                 "Approve all \(model.prs.count) PRs?",
                 isPresented: $isConfirmingApproveAll
@@ -34,25 +35,24 @@ struct ContentView: View {
 
     @ViewBuilder
     private var content: some View {
-        switch listKind {
-        case .dependabot:
-            if model.dependabotSections.isEmpty {
-                emptyState(nothingToShow: "No Dependabot PRs are waiting for you")
-            } else {
-                PRSectionList(sections: model.dependabotSections, selection: $model.selection, approvals: model)
-            }
-        case .involved:
-            if model.involvedGroups.isEmpty {
-                emptyState(nothingToShow: "You’re not involved in any other open PRs")
-            } else {
-                PRSectionList(sections: model.involvedGroups, selection: $model.selection)
-            }
-        case .approvedByMe:
-            if model.approvedByMe.isEmpty {
-                emptyState(nothingToShow: "You have no active approvals on unmerged PRs")
-            } else {
-                PRSectionList(sections: model.approvedByMe, selection: $model.selection)
-            }
+        let sections = model.sections(listKind, approvalFilter)
+        if sections.isEmpty {
+            emptyState(nothingToShow: nothingToShow)
+        } else {
+            PRSectionList(
+                sections: sections,
+                selection: $model.selection,
+                approvals: listKind == .dependabot ? model : nil
+            )
+        }
+    }
+
+    private var nothingToShow: LocalizedStringKey {
+        switch (listKind, approvalFilter) {
+        case (.dependabot, .notApproved): "No Dependabot PRs are waiting for you"
+        case (.dependabot, .approved): "You have no approvals on unmerged Dependabot PRs"
+        case (.involved, .notApproved): "You’re not involved in any other open PRs"
+        case (.involved, .approved): "You have no active approvals on unmerged PRs"
         }
     }
 
@@ -77,9 +77,9 @@ struct ContentView: View {
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .principal) {
             Picker("View", selection: $listKind) {
-                Text("Dependabot (\(model.prs.count))").tag(PRListKind.dependabot)
-                Text("My PRs (\(model.involvedGroups.prCount))").tag(PRListKind.involved)
-                Text("Approved by Me (\(model.approvedByMe.prCount))").tag(PRListKind.approvedByMe)
+                ForEach(PRListKind.allCases, id: \.self) { list in
+                    Text("\(list.title) (\(model.sections(list, approvalFilter).prCount))")
+                }
             }
             .pickerStyle(.segmented)
         }
@@ -92,7 +92,14 @@ struct ContentView: View {
             .disabled(model.isLoading)
         }
 
-        if listKind == .dependabot {
+        ToolbarItem {
+            Picker("Show", selection: $approvalFilter) {
+                ForEach(ApprovalFilter.allCases, id: \.self) { Text($0.title) }
+            }
+            .pickerStyle(.menu)
+        }
+
+        if listKind == .dependabot, approvalFilter == .notApproved {
             ToolbarItemGroup {
                 Button("Approve Selected (\(model.selectionAwaitingApproval.count))", systemImage: "checkmark") {
                     Task { await model.approve(model.selectionAwaitingApproval) }
