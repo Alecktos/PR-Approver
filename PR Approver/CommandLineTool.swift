@@ -1,16 +1,5 @@
 import Foundation
 
-enum CommandLineToolError: LocalizedError {
-    case failed(command: String, details: String)
-
-    var errorDescription: String? {
-        switch self {
-        case .failed(let command, let details):
-            "`\(command)` failed.\n\(details)"
-        }
-    }
-}
-
 nonisolated struct ProcessResult: Sendable {
     let exitStatus: Int32
     let standardOutput: String
@@ -29,7 +18,6 @@ nonisolated struct CommandLineTool: Sendable {
         "/etc/profiles/per-user/\(NSUserName())/bin",
         "\(NSHomeDirectory())/.nix-profile/bin",
         "\(NSHomeDirectory())/.claude/local",
-        "/usr/bin",
     ]
 
     static func locate(_ name: String) -> CommandLineTool? {
@@ -37,20 +25,6 @@ nonisolated struct CommandLineTool: Sendable {
             .map { "\($0)/\(name)" }
             .first(where: FileManager.default.isExecutableFile(atPath:))
             .map(CommandLineTool.init)
-    }
-
-    private var name: String {
-        URL(filePath: path).lastPathComponent
-    }
-
-    /// Runs the tool and returns its trimmed standard output, throwing when it exits with an error.
-    @discardableResult
-    func output(_ arguments: [String], in directory: URL? = nil) async throws -> String {
-        let result = try await run(arguments, in: directory)
-        guard result.exitStatus == 0 else {
-            throw CommandLineToolError.failed(command: "\(name) \(arguments.first ?? "")", details: result.standardError)
-        }
-        return result.standardOutput
     }
 
     @concurrent
@@ -79,11 +53,10 @@ nonisolated struct CommandLineTool: Sendable {
         )
     }
 
-    /// Gives the tools the PATH they'd have in a terminal, and keeps git from waiting for a password nobody can type.
+    /// Gives the tools the PATH they'd have in a terminal, so that Claude can run gh.
     private static var environment: [String: String] {
         var environment = ProcessInfo.processInfo.environment
         environment["PATH"] = (searchDirectories + [environment["PATH"] ?? ""]).joined(separator: ":")
-        environment["GIT_TERMINAL_PROMPT"] = "0"
         return environment
     }
 

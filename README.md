@@ -20,7 +20,7 @@ cp -R skills/pr-approver-review ~/.claude/skills/
 
 You can also run it yourself in Claude Code with `/pr-approver-review <pr-url>`. It answers in the chat and writes no files.
 
-For each review the app keeps a partial clone of the PR's repository in `~/Library/Caches/se.berlind.PRApprover/Reviews`, checks out the PR's head and writes the PR's details and diff next to it. Claude gets only tools that read files, and none that run commands, reach the network or change files, because the PR's code and description come from other people.
+Claude reads each PR with `gh pr view` and `gh pr diff`, and when it needs more context, reads the repository at the PR's head commit, or other repositories it can access on GitHub, through the GitHub API (`gh api`, `gh search code`); it never looks at code on your Mac. Because the PR's code and description come from other people, the app lets Claude run only those commands, with GitHub API calls limited to reading, plus any commands that your own Claude Code settings already allow.
 
 ## Installing
 

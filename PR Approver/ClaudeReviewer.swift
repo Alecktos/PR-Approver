@@ -24,8 +24,8 @@ enum ClaudeReviewer {
     static func review(_ pr: PullRequest) async throws -> PRReview {
         guard let claude = CommandLineTool.locate("claude") else { throw ClaudeReviewError.claudeNotFound }
         guard FileManager.default.fileExists(atPath: skillFile.path) else { throw ClaudeReviewError.skillNotInstalled }
-        let folder = try await ReviewFolder.prepare(for: pr)
-        let result = try await claude.run(arguments(reviewing: pr, in: folder), in: folder.url)
+        try FileManager.default.createDirectory(at: workingFolder, withIntermediateDirectories: true)
+        let result = try await claude.run(arguments(reviewing: pr), in: workingFolder)
 
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
@@ -35,7 +35,7 @@ enum ClaudeReviewer {
         guard !output.isError, let review = output.structuredOutput else {
             throw ClaudeReviewError.failed(details: output.result ?? "")
         }
-        return PRReview(commit: folder.commit, date: .now, summary: review.summary, findings: review.findings)
+        return PRReview(commit: pr.headCommit, date: .now, summary: review.summary, findings: review.findings)
     }
 
     // Without the skill, Claude would take the command for a plain request and
@@ -46,22 +46,28 @@ enum ClaudeReviewer {
         return configFolder.appending(path: "skills/\(skill)/SKILL.md")
     }
 
+    /// An empty folder, so that no project's settings or instructions apply.
+    private static let workingFolder = URL.appCachesFolder.appending(path: "Claude", directoryHint: .isDirectory)
+
     /// The PR's text and code come from other people and may try to instruct
-    /// Claude, so it gets only tools that read the review folder, and none that
-    /// run commands, reach the network or change anything. User settings stay on
-    /// because Claude Code finds the user's skills through them.
-    private static func arguments(reviewing pr: PullRequest, in folder: ReviewFolder) -> [String] {
+    /// Claude, so the only commands it may run read the PR and its repository:
+    /// GitHub API calls must be GETs, and changing the method is denied. User
+    /// settings stay on because Claude Code finds the user's skills through them.
+    private static func arguments(reviewing pr: PullRequest) -> [String] {
         [
             "--print",
             "--setting-sources", "user",
             "--strict-mcp-config",
             "--no-session-persistence",
             "--permission-mode", "dontAsk",
-            "--tools", "Read,Grep,Glob",
-            "--allowedTools", "Read,Grep,Glob",
+            "--tools", "Bash",
+            "--allowedTools",
+            "Bash(gh pr view:*)", "Bash(gh pr diff:*)", "Bash(gh api --method GET repos/*)", "Bash(gh search code:*)",
+            "--disallowedTools",
+            "Bash(gh api *-X*)", "Bash(gh api *--method * --method*)", "Bash(gh api *--method=*)",
             "--output-format", "json",
             "--json-schema", outputSchema,
-            "/\(skill) \(pr.url.absoluteString) \(folder.url.path)",
+            "/\(skill) \(pr.url.absoluteString)",
         ]
     }
 

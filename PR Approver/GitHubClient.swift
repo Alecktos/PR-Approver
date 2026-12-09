@@ -35,7 +35,6 @@ struct PullRequest: Identifiable, Hashable {
     let url: URL
     let createdAt: Date
     let isDraft: Bool
-    let baseBranch: String
     let headCommit: String
     let checks: CheckState
     let review: ReviewDecision
@@ -78,7 +77,6 @@ struct GitHubClient {
               url
               createdAt
               isDraft
-              baseRefName
               headRefOid
               reviewDecision
               author { login }
@@ -233,7 +231,6 @@ private struct PullRequestNode: Decodable {
     let url: URL
     let createdAt: Date
     let isDraft: Bool
-    let baseRefName: String
     let headRefOid: String
     let reviewDecision: String?
     let author: Author?
@@ -293,7 +290,6 @@ private struct PullRequestNode: Decodable {
             url: url,
             createdAt: createdAt,
             isDraft: isDraft,
-            baseBranch: baseRefName,
             headCommit: headRefOid,
             checks: CheckState(rollupState: commits.nodes.last?.commit.statusCheckRollup?.state),
             review: ReviewDecision(rawDecision: reviewDecision),
