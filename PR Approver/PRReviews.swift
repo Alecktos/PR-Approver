@@ -8,10 +8,17 @@ final class PRReviews {
     private(set) var reviews: [PullRequest.ID: PRReview]
     private(set) var failures: [PullRequest.ID: String] = [:]
     private(set) var reviewing: PullRequest.ID?
+    private(set) var commenting: Set<FindingID> = []
+    private(set) var commentErrors: [FindingID: String] = [:]
     private var queue: [PullRequest] = []
     private var worker: Task<Void, Never>?
 
     private static let archive = URL.appSupportFolder.appending(path: "reviews.json")
+
+    struct FindingID: Hashable {
+        let pr: PullRequest.ID
+        let index: Int
+    }
 
     init() {
         reviews = (try? JSONDecoder().decode([PullRequest.ID: PRReview].self, from: Data(contentsOf: Self.archive))) ?? [:]
@@ -46,6 +53,27 @@ final class PRReviews {
         guard !closed.isEmpty else { return }
         closed.forEach { reviews[$0] = nil }
         save()
+    }
+
+    /// Publishes the finding as a comment on the PR, on its line when it has one.
+    func comment(on finding: FindingID, of pr: PullRequest) async {
+        guard let review = reviews[pr.id], review.findings.indices.contains(finding.index),
+              review.findings[finding.index].comment == nil, !commenting.contains(finding) else { return }
+        let published = review.findings[finding.index]
+        commenting.insert(finding)
+        commentErrors[finding] = nil
+        defer { commenting.remove(finding) }
+        do {
+            let client = GitHubClient(token: try await GitHubToken.load())
+            let url = try await client.comment(
+                published.commentBody, on: pr, path: published.path, line: published.line, commit: review.commit
+            )
+            guard reviews[pr.id]?.date == review.date else { return }
+            reviews[pr.id]?.findings[finding.index].comment = url
+            save()
+        } catch {
+            commentErrors[finding] = error.localizedDescription
+        }
     }
 
     private func startIfIdle() {

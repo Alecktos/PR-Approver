@@ -41,6 +41,16 @@ struct PullRequest: Identifiable, Hashable {
     let approvedBy: [String]
 }
 
+enum ApprovalError: LocalizedError {
+    case failingChecks
+
+    var errorDescription: String? {
+        switch self {
+        case .failingChecks: "CI is failing, so the PR can’t be approved."
+        }
+    }
+}
+
 enum GitHubAPIError: LocalizedError {
     case unauthorized
     case http(status: Int)
@@ -109,10 +119,40 @@ struct GitHubClient {
         }
         """ + pullRequestNodesFragment
 
+    private static let headQuery = """
+        query($id: ID!) {
+          node(id: $id) {
+            ... on PullRequest {
+              headRefOid
+              commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
+            }
+          }
+        }
+        """
+
     private static let approveMutation = """
-        mutation($id: ID!) {
-          addPullRequestReview(input: { pullRequestId: $id, event: APPROVE }) {
+        mutation($id: ID!, $commit: GitObjectID!) {
+          addPullRequestReview(input: { pullRequestId: $id, commitOID: $commit, event: APPROVE }) {
             pullRequestReview { state }
+          }
+        }
+        """
+
+    private static let lineCommentMutation = """
+        mutation($id: ID!, $commit: GitObjectID!, $path: String!, $line: Int!, $body: String!) {
+          addPullRequestReview(input: {
+            pullRequestId: $id, commitOID: $commit, event: COMMENT,
+            threads: [{ path: $path, line: $line, side: RIGHT, body: $body }]
+          }) {
+            pullRequestReview { url }
+          }
+        }
+        """
+
+    private static let commentMutation = """
+        mutation($id: ID!, $body: String!) {
+          addComment(input: { subjectId: $id, body: $body }) {
+            commentEdge { node { url } }
           }
         }
         """
@@ -154,11 +194,27 @@ struct GitHubClient {
         return data.search.pullRequests.filter { $0.approvedBy.contains(data.viewer.login) }
     }
 
+    /// Approves the PR's current head, after checking that its CI isn't failing:
+    /// the checks shown in the list may be older than the last push.
     func approve(_ pr: PullRequest) async throws {
-        let _: ApproveData = try await send(Self.approveMutation, variables: ["id": pr.id])
+        let head: HeadData = try await send(Self.headQuery, variables: ["id": pr.id])
+        guard head.node.checks != .failure else { throw ApprovalError.failingChecks }
+        let _: ApproveData = try await send(Self.approveMutation, variables: ["id": pr.id, "commit": head.node.headRefOid])
     }
 
-    private func send<Response: Decodable>(_ query: String, variables: [String: String]) async throws -> Response {
+    /// Comments on the line of the commit it was written for, or on the PR as a
+    /// whole when it names no line, and returns the comment's URL.
+    func comment(_ body: String, on pr: PullRequest, path: String?, line: Int?, commit: String) async throws -> URL {
+        guard let path, let line else {
+            let data: CommentData = try await send(Self.commentMutation, variables: ["id": pr.id, "body": body])
+            return data.addComment.commentEdge.node.url
+        }
+        let variables = LineCommentVariables(id: pr.id, commit: commit, path: path, line: line, body: body)
+        let data: LineCommentData = try await send(Self.lineCommentMutation, variables: variables)
+        return data.addPullRequestReview.pullRequestReview.url
+    }
+
+    private func send<Response: Decodable>(_ query: String, variables: some Encodable) async throws -> Response {
         var request = URLRequest(url: Self.endpoint)
         request.httpMethod = "POST"
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -181,9 +237,9 @@ struct GitHubClient {
     }
 }
 
-private struct GraphQLRequest: Encodable {
+private struct GraphQLRequest<Variables: Encodable>: Encodable {
     let query: String
-    let variables: [String: String]
+    let variables: Variables
 }
 
 private struct GraphQLResponse<T: Decodable>: Decodable {
@@ -196,6 +252,55 @@ private struct GraphQLResponse<T: Decodable>: Decodable {
 }
 
 private struct ApproveData: Decodable {}
+
+private struct HeadData: Decodable {
+    let node: Node
+
+    struct Node: Decodable {
+        let headRefOid: String
+        let commits: PullRequestNode.Commits
+
+        var checks: CheckState {
+            CheckState(rollupState: commits.nodes.last?.commit.statusCheckRollup?.state)
+        }
+    }
+}
+
+private struct LineCommentVariables: Encodable {
+    let id: String
+    let commit: String
+    let path: String
+    let line: Int
+    let body: String
+}
+
+private struct LineCommentData: Decodable {
+    let addPullRequestReview: AddPullRequestReview
+
+    struct AddPullRequestReview: Decodable {
+        let pullRequestReview: Review
+    }
+
+    struct Review: Decodable {
+        let url: URL
+    }
+}
+
+private struct CommentData: Decodable {
+    let addComment: AddComment
+
+    struct AddComment: Decodable {
+        let commentEdge: CommentEdge
+    }
+
+    struct CommentEdge: Decodable {
+        let node: Comment
+    }
+
+    struct Comment: Decodable {
+        let url: URL
+    }
+}
 
 private struct SearchData: Decodable {
     let search: PullRequestConnection

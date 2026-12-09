@@ -48,6 +48,7 @@ final class ApprovalModel {
     private(set) var involvedGroups: [PRSection] = []
     private(set) var approvedByMe: [PullRequest] = []
     private(set) var dependabotApprovedByMe: [PullRequest] = []
+    private var authoredByMe: Set<PullRequest.ID> = []
     let reviews: PRReviews
     private var client: GitHubClient?
 
@@ -64,12 +65,26 @@ final class ApprovalModel {
         }
     }
 
-    var selectionAwaitingApproval: Set<PullRequest.ID> {
-        selection.filter(isAwaitingApproval)
+    var approvableDependabotPRs: [PullRequest] {
+        prs.filter(canApprove)
     }
 
-    func isAwaitingApproval(_ id: PullRequest.ID) -> Bool {
-        prs.contains { $0.id == id }
+    var selectedApprovableDependabotPRs: [PullRequest] {
+        approvableDependabotPRs.filter { selection.contains($0.id) }
+    }
+
+    /// Whether the PR is listed as not approved by me, and isn't mine: GitHub
+    /// doesn't let authors approve their own PRs.
+    func isAwaitingMyApproval(_ pr: PullRequest) -> Bool {
+        isDependabot(pr) || (involvedGroups.contains { $0.prs.contains { $0.id == pr.id } } && !authoredByMe.contains(pr.id))
+    }
+
+    func canApprove(_ pr: PullRequest) -> Bool {
+        isAwaitingMyApproval(pr) && pr.checks != .failure && !approving.contains(pr.id)
+    }
+
+    private func isDependabot(_ pr: PullRequest) -> Bool {
+        prs.contains { $0.id == pr.id }
     }
 
     func refresh() async {
@@ -90,7 +105,7 @@ final class ApprovalModel {
             involvedGroups = Self.group(involvement, excluding: awaitingApproval.union(approvedByMe.map(\.id)))
             selection.formIntersection(listedIDs)
             reviews.keepOnly(listedIDs)
-            let authoredByMe = Set((involvement[.authored] ?? []).map(\.id))
+            authoredByMe = Set((involvement[.authored] ?? []).map(\.id))
             reviews.reviewNew(involvedGroups.flatMap(\.prs).filter { !authoredByMe.contains($0.id) })
             approvalErrors = [:]
             loadError = nil
@@ -130,13 +145,16 @@ final class ApprovalModel {
         }
     }
 
-    func approveAll() async {
-        await approve(Set(prs.map(\.id)))
+    /// The PRs that `approve` would approve: never one with failing CI, and
+    /// only Dependabot PRs when there are several.
+    func approvable(_ candidates: [PullRequest]) -> [PullRequest] {
+        let approvable = candidates.filter(canApprove)
+        return approvable.count == 1 ? approvable : approvable.filter(isDependabot)
     }
 
-    func approve(_ ids: Set<PullRequest.ID>) async {
+    func approve(_ candidates: [PullRequest]) async {
         guard let client else { return }
-        let targets = prs.filter { ids.contains($0.id) && !approving.contains($0.id) }
+        let targets = approvable(candidates)
         approving.formUnion(targets.map(\.id))
 
         await withTaskGroup(of: (PullRequest.ID, String?).self) { group in
@@ -153,11 +171,23 @@ final class ApprovalModel {
             for await (id, failure) in group {
                 approving.remove(id)
                 approvalErrors[id] = failure
-                if failure == nil, let index = prs.firstIndex(where: { $0.id == id }) {
-                    dependabotApprovedByMe.append(prs.remove(at: index))
-                    selection.remove(id)
+                if failure == nil {
+                    moveToApprovedByMe(id)
                 }
             }
+        }
+    }
+
+    private func moveToApprovedByMe(_ id: PullRequest.ID) {
+        selection.remove(id)
+        if let index = prs.firstIndex(where: { $0.id == id }) {
+            dependabotApprovedByMe.append(prs.remove(at: index))
+        } else if let pr = involvedGroups.flatMap(\.prs).first(where: { $0.id == id }) {
+            involvedGroups = involvedGroups.compactMap { section in
+                let remaining = section.prs.filter { $0.id != id }
+                return remaining.isEmpty ? nil : PRSection(title: section.title, prs: remaining)
+            }
+            approvedByMe.append(pr)
         }
     }
 }

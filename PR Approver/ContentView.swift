@@ -35,10 +35,14 @@ struct ContentView: View {
             .onChange(of: listKind) { model.selection = [] }
             .onChange(of: approvalFilter) { model.selection = [] }
             .confirmationDialog(
-                "Approve all \(model.prs.count) PRs?",
+                "Approve all \(model.approvableDependabotPRs.count) PRs?",
                 isPresented: $isConfirmingApproveAll
             ) {
-                Button("Approve All") { Task { await model.approveAll() } }
+                Button("Approve All") { Task { await model.approve(model.approvableDependabotPRs) } }
+            } message: {
+                if model.approvableDependabotPRs.count < model.prs.count {
+                    Text("PRs with failing CI are left out.")
+                }
             }
     }
 
@@ -51,7 +55,7 @@ struct ContentView: View {
             PRSectionList(
                 sections: sections,
                 selection: $model.selection,
-                approvals: listKind == .dependabot ? model : nil,
+                approvals: model,
                 reviews: listKind == .involved ? model.reviews : nil
             )
         }
@@ -130,15 +134,15 @@ struct ContentView: View {
 
         if listKind == .dependabot, approvalFilter == .notApproved {
             ToolbarItemGroup {
-                Button("Approve Selected (\(model.selectionAwaitingApproval.count))", systemImage: "checkmark") {
-                    Task { await model.approve(model.selectionAwaitingApproval) }
+                Button("Approve Selected (\(model.selectedApprovableDependabotPRs.count))", systemImage: "checkmark") {
+                    Task { await model.approve(model.selectedApprovableDependabotPRs) }
                 }
-                .disabled(model.selectionAwaitingApproval.isEmpty)
+                .disabled(model.selectedApprovableDependabotPRs.isEmpty)
 
                 Button("Approve All", systemImage: "checkmark.circle") {
                     isConfirmingApproveAll = true
                 }
-                .disabled(model.prs.isEmpty)
+                .disabled(model.approvableDependabotPRs.isEmpty)
             }
         }
     }

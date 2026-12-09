@@ -34,7 +34,7 @@ private struct ReviewDetail: View {
             }
             activity
             if let review = reviews.reviews[pr.id] {
-                ReviewContent(review: review, pr: pr)
+                ReviewContent(review: review, pr: pr, reviews: reviews)
             }
             Button(reviews.reviews[pr.id] == nil ? "Review with Claude" : "Review Again") {
                 reviews.reviewAgain([pr])
@@ -65,6 +65,7 @@ private struct ReviewDetail: View {
 private struct ReviewContent: View {
     let review: PRReview
     let pr: PullRequest
+    let reviews: PRReviews
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -81,8 +82,13 @@ private struct ReviewContent: View {
                 Label("No findings", systemImage: "checkmark.seal.fill")
                     .foregroundStyle(.positive)
             }
-            ForEach(review.findings, id: \.self) { finding in
-                FindingView(finding: finding, pr: pr)
+            ForEach(review.findings.indices, id: \.self) { index in
+                FindingView(
+                    finding: review.findings[index],
+                    id: PRReviews.FindingID(pr: pr.id, index: index),
+                    pr: pr,
+                    reviews: reviews
+                )
             }
         }
     }
@@ -90,7 +96,9 @@ private struct ReviewContent: View {
 
 private struct FindingView: View {
     let finding: PRReview.Finding
+    let id: PRReviews.FindingID
     let pr: PullRequest
+    let reviews: PRReviews
 
     var body: some View {
         GroupBox {
@@ -107,9 +115,35 @@ private struct FindingView: View {
                 }
                 Text(markdown(finding.details))
                 Text("\(Text("Fix:").bold()) \(markdown(finding.fix))")
+                commentAction
+                    .padding(.top, 2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(4)
+        }
+    }
+}
+
+private extension FindingView {
+    @ViewBuilder
+    var commentAction: some View {
+        if let comment = finding.comment {
+            Link(destination: comment) {
+                Label("Commented on GitHub", systemImage: "checkmark.bubble.fill")
+            }
+        } else if reviews.commenting.contains(id) {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Commenting…")
+            }
+        } else {
+            Button(finding.path == nil ? "Comment on PR" : "Comment on Line", systemImage: "text.bubble") {
+                Task { await reviews.comment(on: id, of: pr) }
+            }
+            if let error = reviews.commentErrors[id] {
+                Label(error, systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.attention)
+            }
         }
     }
 }
@@ -119,9 +153,9 @@ private struct LevelLabel: View {
 
     var body: some View {
         switch level {
-        case .blocking: Label("Blocking", systemImage: "xmark.octagon.fill").foregroundStyle(.attention)
-        case .shouldFix: Label("Should fix", systemImage: "exclamationmark.triangle.fill")
-        case .nit: Label("Nit", systemImage: "lightbulb").foregroundStyle(.muted)
+        case .blocking: Label(level.title, systemImage: "xmark.octagon.fill").foregroundStyle(.attention)
+        case .shouldFix: Label(level.title, systemImage: "exclamationmark.triangle.fill")
+        case .nit: Label(level.title, systemImage: "lightbulb").foregroundStyle(.muted)
         }
     }
 }

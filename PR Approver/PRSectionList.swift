@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Lists pull requests in sections. Rows offer Approve when given the model
-/// that approves them and it is awaiting their approval, and show Claude's
+/// that approves them and it is awaiting my approval, and show Claude's
 /// review when given the reviews.
 struct PRSectionList: View {
     let sections: [PRSection]
@@ -21,8 +21,13 @@ struct PRSectionList: View {
             }
         }
         .contextMenu(forSelectionType: PullRequest.ID.self) { ids in
-            if let approvals, ids.contains(where: approvals.isAwaitingApproval) {
-                Button("Approve") { Task { await approvals.approve(ids) } }
+            if let approvals {
+                let approvable = approvals.approvable(pullRequests(ids))
+                if !approvable.isEmpty {
+                    Button(approvable.count == 1 ? "Approve" : "Approve \(approvable.count) PRs") {
+                        Task { await approvals.approve(approvable) }
+                    }
+                }
             }
             if let reviews {
                 Button("Review with Claude") { reviews.reviewAgain(pullRequests(ids)) }
@@ -94,9 +99,11 @@ private struct ApproveButton: View {
         if approvals.approving.contains(pr.id) {
             ProgressView()
                 .controlSize(.small)
-        } else if approvals.isAwaitingApproval(pr.id) {
-            Button("Approve") { Task { await approvals.approve([pr.id]) } }
+        } else if approvals.isAwaitingMyApproval(pr) {
+            Button("Approve") { Task { await approvals.approve([pr]) } }
                 .buttonStyle(.borderedProminent)
+                .disabled(!approvals.canApprove(pr))
+                .help(pr.checks == .failure ? "CI is failing, so the PR can’t be approved." : "")
         } else {
             Color.clear.frame(height: 0)
         }

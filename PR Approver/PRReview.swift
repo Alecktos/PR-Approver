@@ -6,7 +6,7 @@ struct PRReview: Codable {
     let commit: String
     let date: Date
     let summary: String
-    let findings: [Finding]
+    var findings: [Finding]
 
     struct Finding: Codable, Hashable {
         let level: Level
@@ -16,10 +16,20 @@ struct PRReview: Codable {
         let line: Int?
         let details: String
         let fix: String
+        /// The comment it was published as on GitHub.
+        var comment: URL?
     }
 
     enum Level: String, Codable, CaseIterable {
         case blocking, shouldFix, nit
+
+        var title: String {
+            switch self {
+            case .blocking: "Blocking"
+            case .shouldFix: "Should fix"
+            case .nit: "Nit"
+            }
+        }
     }
 
     func isOutdated(for pr: PullRequest) -> Bool {
@@ -32,6 +42,16 @@ struct PRReview: Codable {
 }
 
 extension PRReview.Finding {
+    var commentBody: String {
+        """
+        **\(level.title) · \(category): \(title)**
+
+        \(details)
+
+        **Fix:** \(fix)
+        """
+    }
+
     var location: String? {
         guard let path else { return nil }
         return line.map { "\(path):\($0)" } ?? path
