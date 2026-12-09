@@ -1,11 +1,13 @@
 import SwiftUI
 
 /// Lists pull requests in sections. Rows offer Approve when given the model
-/// that approves them and it is awaiting their approval.
+/// that approves them and it is awaiting their approval, and show Claude's
+/// review when given the reviews.
 struct PRSectionList: View {
     let sections: [PRSection]
     @Binding var selection: Set<PullRequest.ID>
     var approvals: ApprovalModel?
+    var reviews: PRReviews?
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -13,7 +15,7 @@ struct PRSectionList: View {
             ForEach(sections) { section in
                 Section(section.title) {
                     ForEach(section.prs) { pr in
-                        PRRow(pr: pr, approvals: approvals)
+                        PRRow(pr: pr, approvals: approvals, reviews: reviews)
                     }
                 }
             }
@@ -22,6 +24,9 @@ struct PRSectionList: View {
             if let approvals, ids.contains(where: approvals.isAwaitingApproval) {
                 Button("Approve") { Task { await approvals.approve(ids) } }
             }
+            if let reviews {
+                Button("Review with Claude") { reviews.reviewAgain(pullRequests(ids)) }
+            }
             Button("Open in Browser") { open(ids) }
         } primaryAction: { ids in
             open(ids)
@@ -29,13 +34,18 @@ struct PRSectionList: View {
     }
 
     private func open(_ ids: Set<PullRequest.ID>) {
-        sections.flatMap(\.prs).filter { ids.contains($0.id) }.forEach { openURL($0.url) }
+        pullRequests(ids).forEach { openURL($0.url) }
+    }
+
+    private func pullRequests(_ ids: Set<PullRequest.ID>) -> [PullRequest] {
+        sections.flatMap(\.prs).filter { ids.contains($0.id) }
     }
 }
 
 private struct PRRow: View {
     let pr: PullRequest
     let approvals: ApprovalModel?
+    let reviews: PRReviews?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -56,6 +66,9 @@ private struct PRRow: View {
                 if let approvalError = approvals?.approvalErrors[pr.id] {
                     Label(approvalError, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(OffSelectionColor(color: .attention))
+                }
+                if let reviews {
+                    ReviewStatusLabel(pr: pr, reviews: reviews)
                 }
             }
             .font(.subheadline)
@@ -87,6 +100,46 @@ private struct ApproveButton: View {
         } else {
             Color.clear.frame(height: 0)
         }
+    }
+}
+
+private struct ReviewStatusLabel: View {
+    let pr: PullRequest
+    let reviews: PRReviews
+
+    var body: some View {
+        if reviews.reviewing == pr.id {
+            reviewLabel("Claude is reviewing…", symbol: "ellipsis.bubble.fill", color: .muted)
+        } else if reviews.isQueued(pr.id) {
+            reviewLabel("Waiting for Claude’s review", symbol: "clock", color: .muted)
+        } else if reviews.failures[pr.id] != nil {
+            reviewLabel("Claude’s review failed", symbol: "exclamationmark.triangle.fill", color: .attention)
+        } else if let review = reviews.reviews[pr.id] {
+            let outdated = review.isOutdated(for: pr) ? " · earlier commit" : ""
+            if review.count(.blocking) > 0 {
+                reviewLabel("Claude: \(findingCounts(review))\(outdated)", symbol: "xmark.octagon.fill", color: .attention)
+            } else if review.findings.isEmpty {
+                reviewLabel("Claude: no findings\(outdated)", symbol: "checkmark.bubble.fill", color: .positive)
+            } else {
+                reviewLabel("Claude: \(findingCounts(review))\(outdated)", symbol: "text.bubble.fill", color: .muted)
+            }
+        }
+    }
+
+    private func findingCounts(_ review: PRReview) -> String {
+        [
+            (review.count(.blocking), "blocking", "blocking"),
+            (review.count(.shouldFix), "should fix", "should fix"),
+            (review.count(.nit), "nit", "nits"),
+        ]
+        .filter { $0.0 > 0 }
+        .map { count, one, many in "\(count) \(count == 1 ? one : many)" }
+        .joined(separator: " · ")
+    }
+
+    private func reviewLabel(_ title: String, symbol: String, color: Color) -> some View {
+        Label(title, systemImage: symbol)
+            .foregroundStyle(OffSelectionColor(color: color))
     }
 }
 

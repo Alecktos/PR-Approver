@@ -12,15 +12,24 @@ enum PRListKind: CaseIterable {
 }
 
 struct ContentView: View {
-    @State private var model = ApprovalModel()
+    @State private var model: ApprovalModel
     @State private var listKind = PRListKind.dependabot
     @AppStorage("approvalFilter") private var approvalFilter = ApprovalFilter.notApproved
+    @AppStorage("showsReview") private var showsReview = true
     @State private var isConfirmingApproveAll = false
+
+    init(reviews: PRReviews) {
+        _model = State(initialValue: ApprovalModel(reviews: reviews))
+    }
 
     var body: some View {
         content
             .frame(minWidth: 600, minHeight: 380)
             .navigationTitle("Version \(Bundle.main.installedVersion)")
+            .inspector(isPresented: isReviewShown) {
+                ReviewInspector(pr: selectedPR, reviews: model.reviews)
+                    .inspectorColumnWidth(min: 280, ideal: 360, max: 560)
+            }
             .toolbar { toolbar }
             .task { await model.refresh() }
             .onChange(of: listKind) { model.selection = [] }
@@ -42,9 +51,23 @@ struct ContentView: View {
             PRSectionList(
                 sections: sections,
                 selection: $model.selection,
-                approvals: listKind == .dependabot ? model : nil
+                approvals: listKind == .dependabot ? model : nil,
+                reviews: listKind == .involved ? model.reviews : nil
             )
         }
+    }
+
+    private var isReviewShown: Binding<Bool> {
+        Binding {
+            showsReview && listKind == .involved
+        } set: {
+            showsReview = $0
+        }
+    }
+
+    private var selectedPR: PullRequest? {
+        guard model.selection.count == 1, let id = model.selection.first else { return nil }
+        return model.sections(listKind, approvalFilter).flatMap(\.prs).first { $0.id == id }
     }
 
     private var nothingToShow: LocalizedStringKey {
@@ -92,6 +115,12 @@ struct ContentView: View {
             .disabled(model.isLoading)
         }
 
+        if listKind == .involved {
+            ToolbarItem {
+                Toggle("Claude Review", systemImage: "sidebar.trailing", isOn: $showsReview)
+            }
+        }
+
         ToolbarItem {
             Picker("Show", selection: $approvalFilter) {
                 ForEach(ApprovalFilter.allCases, id: \.self) { Text($0.title) }
@@ -116,5 +145,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    ContentView(reviews: PRReviews())
 }

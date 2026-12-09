@@ -48,7 +48,12 @@ final class ApprovalModel {
     private(set) var involvedGroups: [PRSection] = []
     private(set) var approvedByMe: [PullRequest] = []
     private(set) var dependabotApprovedByMe: [PullRequest] = []
+    let reviews: PRReviews
     private var client: GitHubClient?
+
+    init(reviews: PRReviews) {
+        self.reviews = reviews
+    }
 
     func sections(_ list: PRListKind, _ filter: ApprovalFilter) -> [PRSection] {
         switch (list, filter) {
@@ -83,6 +88,8 @@ final class ApprovalModel {
             approvedByMe = try await approved
             involvedGroups = Self.group(try await involved, excluding: awaitingApproval.union(approvedByMe.map(\.id)))
             selection.formIntersection(listedIDs)
+            reviews.keepOnly(listedIDs)
+            reviews.reviewNew(involvedGroups.flatMap(\.prs))
             approvalErrors = [:]
             loadError = nil
         } catch {

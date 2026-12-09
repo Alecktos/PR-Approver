@@ -5,6 +5,22 @@
 - macOS 27.2 or later
 - Xcode 27 or later to build
 - [GitHub CLI](https://cli.github.com) (`gh`), installed and logged in:
+- For Claude reviews: [Claude Code](https://claude.com/claude-code) (`claude`), installed and logged in, and the `pr-approver-review` skill installed (see below). Without the skill, the app lists and approves PRs but can’t review them.
+
+## Claude reviews
+
+PR Approver asks Claude to review each new PR under *My PRs → Not Approved by Me*, one PR at a time. Each row shows how its review stands, and the panel on the right shows the review of the selected PR: a summary and the findings, each with a level, a category, a link to the line and a suggested fix. Reviews are saved in `~/Library/Application Support/se.berlind.PRApprover/reviews.json` and stay until the PR is merged or closed. A PR that gets new commits keeps its review, marked as reviewing an earlier commit; choose *Review Again* to update it.
+
+The reviews need the `pr-approver-review` Claude Code skill, which is in [`skills/pr-approver-review`](skills/pr-approver-review/SKILL.md). Install it by copying that folder into your Claude Code skills folder:
+
+```sh
+mkdir -p ~/.claude/skills
+cp -R skills/pr-approver-review ~/.claude/skills/
+```
+
+You can also run it yourself in Claude Code with `/pr-approver-review <pr-url>`. It answers in the chat and writes no files.
+
+For each review the app keeps a partial clone of the PR's repository in `~/Library/Caches/se.berlind.PRApprover/Reviews`, checks out the PR's head and writes the PR's details and diff next to it. Claude gets only tools that read files, and none that run commands, reach the network or change files, because the PR's code and description come from other people.
 
 ## Installing
 
