@@ -86,10 +86,12 @@ final class ApprovalModel {
             let awaitingApproval = Set(prs.map(\.id))
             dependabotApprovedByMe = try await dependabotApproved.filter { !awaitingApproval.contains($0.id) }
             approvedByMe = try await approved
-            involvedGroups = Self.group(try await involved, excluding: awaitingApproval.union(approvedByMe.map(\.id)))
+            let involvement = try await involved
+            involvedGroups = Self.group(involvement, excluding: awaitingApproval.union(approvedByMe.map(\.id)))
             selection.formIntersection(listedIDs)
             reviews.keepOnly(listedIDs)
-            reviews.reviewNew(involvedGroups.flatMap(\.prs))
+            let authoredByMe = Set((involvement[.authored] ?? []).map(\.id))
+            reviews.reviewNew(involvedGroups.flatMap(\.prs).filter { !authoredByMe.contains($0.id) })
             approvalErrors = [:]
             loadError = nil
         } catch {

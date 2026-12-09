@@ -2,28 +2,22 @@ import Foundation
 
 enum ClaudeReviewError: LocalizedError {
     case claudeNotFound
-    case skillNotInstalled
     case failed(details: String)
 
     var errorDescription: String? {
         switch self {
         case .claudeNotFound:
             "Couldn’t find Claude Code. Install it from https://claude.com/claude-code."
-        case .skillNotInstalled:
-            "The \(ClaudeReviewer.skill) skill isn’t installed. See the PR Approver README for how to install it."
         case .failed(let details):
             "Claude couldn’t review the PR.\n\(details)"
         }
     }
 }
 
-/// Reviews pull requests with Claude Code's pr-approver-review skill.
+/// Reviews pull requests with Claude Code.
 enum ClaudeReviewer {
-    static let skill = "pr-approver-review"
-
     static func review(_ pr: PullRequest) async throws -> PRReview {
         guard let claude = CommandLineTool.locate("claude") else { throw ClaudeReviewError.claudeNotFound }
-        guard FileManager.default.fileExists(atPath: skillFile.path) else { throw ClaudeReviewError.skillNotInstalled }
         try FileManager.default.createDirectory(at: workingFolder, withIntermediateDirectories: true)
         let result = try await claude.run(arguments(reviewing: pr), in: workingFolder)
 
@@ -38,25 +32,17 @@ enum ClaudeReviewer {
         return PRReview(commit: pr.headCommit, date: .now, summary: review.summary, findings: review.findings)
     }
 
-    // Without the skill, Claude would take the command for a plain request and
-    // review the PR without the rules and output format the app relies on.
-    private static var skillFile: URL {
-        let configFolder = ProcessInfo.processInfo.environment["CLAUDE_CONFIG_DIR"].map { URL(filePath: $0) }
-            ?? .homeDirectory.appending(path: ".claude")
-        return configFolder.appending(path: "skills/\(skill)/SKILL.md")
-    }
-
     /// An empty folder, so that no project's settings or instructions apply.
     private static let workingFolder = URL.appCachesFolder.appending(path: "Claude", directoryHint: .isDirectory)
 
     /// The PR's text and code come from other people and may try to instruct
-    /// Claude, so the only commands it may run read the PR and its repository:
-    /// GitHub API calls must be GETs, and changing the method is denied. User
-    /// settings stay on because Claude Code finds the user's skills through them.
+    /// Claude, so the only commands it may run read code on GitHub: API calls
+    /// must be GETs, and changing the method is denied. Restricted mode leaves
+    /// out the user's settings, whose permissions could allow more.
     private static func arguments(reviewing pr: PullRequest) -> [String] {
         [
             "--print",
-            "--setting-sources", "user",
+            "--restricted",
             "--strict-mcp-config",
             "--no-session-persistence",
             "--permission-mode", "dontAsk",
@@ -67,7 +53,7 @@ enum ClaudeReviewer {
             "Bash(gh api *-X*)", "Bash(gh api *--method * --method*)", "Bash(gh api *--method=*)",
             "--output-format", "json",
             "--json-schema", outputSchema,
-            "/\(skill) \(pr.url.absoluteString)",
+            ReviewPrompt.reviewing(pr.url),
         ]
     }
 
