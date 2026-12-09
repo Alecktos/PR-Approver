@@ -53,41 +53,45 @@ private struct PRRow: View {
     let reviews: PRReviews?
 
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
+        HStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(pr.isDraft ? "Draft: \(pr.title)" : pr.title)
-                    .font(.body.weight(.medium))
+                    .font(.headline)
                     .lineLimit(2)
-                HStack(spacing: 8) {
-                    Text("\(pr.repository) #\(pr.number)")
-                    Text("by \(pr.author)")
-                    Text(pr.createdAt, format: .relative(presentation: .named))
-                }
-                .foregroundStyle(OffSelectionColor(color: .muted))
-                if !pr.approvedBy.isEmpty {
-                    Label("Approved by \(pr.approvedBy.formatted(.list(type: .and)))", systemImage: "person.fill.checkmark")
-                        .foregroundStyle(OffSelectionColor(color: .positive))
-                }
+                Text("\(pr.repository) · \(pr.author) · \(pr.createdAt, format: .relative(presentation: .named))")
+                    .foregroundStyle(OffSelectionColor.muted)
+                    .lineLimit(1)
+                statuses
                 if let approvalError = approvals?.approvalErrors[pr.id] {
                     Label(approvalError, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(OffSelectionColor(color: .attention))
                 }
-                if let reviews {
-                    ReviewStatusLabel(pr: pr, reviews: reviews)
-                }
             }
             .font(.subheadline)
-            Spacer()
+            Spacer(minLength: 16)
             ReviewLabel(decision: pr.review)
                 .frame(width: 140, alignment: .leading)
             ChecksLabel(state: pr.checks)
-                .frame(width: 90, alignment: .leading)
+                .frame(width: 96, alignment: .leading)
             if let approvals {
                 ApproveButton(pr: pr, approvals: approvals)
                     .frame(width: 80)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 6)
+    }
+
+    private var statuses: some View {
+        HStack(spacing: 16) {
+            if !pr.approvedBy.isEmpty {
+                Label("Approved by \(pr.approvedBy.formatted(.list(type: .and)))", systemImage: "person.fill.checkmark")
+                    .foregroundStyle(OffSelectionColor(color: .positive))
+            }
+            if let reviews {
+                ReviewStatusLabel(pr: pr, reviews: reviews)
+            }
+        }
+        .lineLimit(1)
     }
 }
 
@@ -116,19 +120,19 @@ private struct ReviewStatusLabel: View {
 
     var body: some View {
         if reviews.reviewing == pr.id {
-            reviewLabel("Claude is reviewing…", symbol: "ellipsis.bubble.fill", color: .muted)
+            reviewLabel("Claude is reviewing…", symbol: "ellipsis.bubble.fill", style: .muted)
         } else if reviews.isQueued(pr.id) {
-            reviewLabel("Waiting for Claude’s review", symbol: "clock", color: .muted)
+            reviewLabel("Waiting for Claude’s review", symbol: "clock", style: .muted)
         } else if reviews.failures[pr.id] != nil {
-            reviewLabel("Claude’s review failed", symbol: "exclamationmark.triangle.fill", color: .attention)
+            reviewLabel("Claude’s review failed", symbol: "exclamationmark.triangle.fill", style: OffSelectionColor(color: .attention))
         } else if let review = reviews.reviews[pr.id] {
             let outdated = review.isOutdated(for: pr) ? " · earlier commit" : ""
             if review.count(.blocking) > 0 {
-                reviewLabel("Claude: \(findingCounts(review))\(outdated)", symbol: "xmark.octagon.fill", color: .attention)
+                reviewLabel("Claude: \(findingCounts(review))\(outdated)", symbol: "xmark.octagon.fill", style: OffSelectionColor(color: .attention))
             } else if review.findings.isEmpty {
-                reviewLabel("Claude: no findings\(outdated)", symbol: "checkmark.bubble.fill", color: .positive)
+                reviewLabel("Claude: no findings\(outdated)", symbol: "checkmark.bubble.fill", style: OffSelectionColor(color: .positive))
             } else {
-                reviewLabel("Claude: \(findingCounts(review))\(outdated)", symbol: "text.bubble.fill", color: .muted)
+                reviewLabel("Claude: \(findingCounts(review))\(outdated)", symbol: "text.bubble.fill", style: .muted)
             }
         }
     }
@@ -144,9 +148,9 @@ private struct ReviewStatusLabel: View {
         .joined(separator: " · ")
     }
 
-    private func reviewLabel(_ title: String, symbol: String, color: Color) -> some View {
+    private func reviewLabel(_ title: String, symbol: String, style: OffSelectionColor) -> some View {
         Label(title, systemImage: symbol)
-            .foregroundStyle(OffSelectionColor(color: color))
+            .foregroundStyle(style)
     }
 }
 
@@ -155,9 +159,9 @@ private struct ReviewLabel: View {
 
     var body: some View {
         switch decision {
-        case .approved: statusLabel("Approved", symbol: "checkmark.seal.fill", color: .positive)
-        case .changesRequested: statusLabel("Changes requested", symbol: "exclamationmark.bubble.fill", color: .attention)
-        case .reviewRequired: statusLabel("Review required", symbol: "eye.fill", color: .muted)
+        case .approved: statusLabel("Approved", symbol: "checkmark.seal.fill", style: OffSelectionColor(color: .positive))
+        case .changesRequested: statusLabel("Changes requested", symbol: "exclamationmark.bubble.fill", style: OffSelectionColor(color: .attention))
+        case .reviewRequired: statusLabel("Review required", symbol: "eye.fill", style: .muted)
         case .none: EmptyView()
         }
     }
@@ -168,26 +172,29 @@ private struct ChecksLabel: View {
 
     var body: some View {
         switch state {
-        case .success: statusLabel("CI passed", symbol: "checkmark.circle.fill", color: .positive)
-        case .pending: statusLabel("Pending", symbol: "clock.fill", color: .muted)
-        case .failure: statusLabel("CI failing", symbol: "xmark.octagon.fill", color: .attention)
-        case .none: statusLabel("No checks", symbol: "minus.circle.fill", color: .muted)
+        case .success: statusLabel("CI passed", symbol: "checkmark.circle.fill", style: OffSelectionColor(color: .positive))
+        case .pending: statusLabel("Pending", symbol: "clock.fill", style: .muted)
+        case .failure: statusLabel("CI failing", symbol: "xmark.octagon.fill", style: OffSelectionColor(color: .attention))
+        case .none: statusLabel("No checks", symbol: "minus.circle.fill", style: .muted)
         }
     }
 }
 
-private func statusLabel(_ title: LocalizedStringKey, symbol: String, color: Color) -> some View {
+private func statusLabel(_ title: LocalizedStringKey, symbol: String, style: OffSelectionColor) -> some View {
     Label(title, systemImage: symbol)
-        .font(.subheadline.weight(.medium))
-        .foregroundStyle(OffSelectionColor(color: color))
+        .font(.subheadline)
+        .foregroundStyle(style)
 }
 
 /// Colored text is unreadable on a selected row's accent background, so there
-/// it takes the row's own text color instead.
+/// it takes the row's own text color instead, keeping muted text a level below.
 private struct OffSelectionColor: ShapeStyle {
     let color: Color
+    var whenSelected: HierarchicalShapeStyle = .primary
+
+    static let muted = OffSelectionColor(color: .muted, whenSelected: .secondary)
 
     func resolve(in environment: EnvironmentValues) -> AnyShapeStyle {
-        environment.backgroundProminence == .increased ? AnyShapeStyle(.primary) : AnyShapeStyle(color)
+        environment.backgroundProminence == .increased ? AnyShapeStyle(whenSelected) : AnyShapeStyle(color)
     }
 }

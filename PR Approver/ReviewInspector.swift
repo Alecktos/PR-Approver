@@ -30,7 +30,7 @@ private struct ReviewDetail: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(pr.title).font(.title3.weight(.semibold))
-                Text(verbatim: "\(pr.repository) #\(pr.number)").foregroundStyle(.secondary)
+                Text(pr.repository).foregroundStyle(.secondary)
             }
             activity
             if let review = reviews.reviews[pr.id] {
