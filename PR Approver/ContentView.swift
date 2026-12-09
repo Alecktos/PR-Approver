@@ -36,10 +36,10 @@ struct ContentView: View {
     private var content: some View {
         switch listKind {
         case .dependabot:
-            if model.prs.isEmpty {
+            if model.dependabotSections.isEmpty {
                 emptyState(nothingToShow: "No Dependabot PRs are waiting for you")
             } else {
-                PRSectionList(sections: model.prsByRepository, selection: $model.selection, approvals: model)
+                PRSectionList(sections: model.dependabotSections, selection: $model.selection, approvals: model)
             }
         case .involved:
             if model.involvedGroups.isEmpty {
@@ -94,10 +94,10 @@ struct ContentView: View {
 
         if listKind == .dependabot {
             ToolbarItemGroup {
-                Button("Approve Selected (\(model.selection.count))", systemImage: "checkmark") {
-                    Task { await model.approve(model.selection) }
+                Button("Approve Selected (\(model.selectionAwaitingApproval.count))", systemImage: "checkmark") {
+                    Task { await model.approve(model.selectionAwaitingApproval) }
                 }
-                .disabled(model.selection.isEmpty)
+                .disabled(model.selectionAwaitingApproval.isEmpty)
 
                 Button("Approve All", systemImage: "checkmark.circle") {
                     isConfirmingApproveAll = true

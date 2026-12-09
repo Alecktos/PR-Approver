@@ -36,10 +36,21 @@ final class ApprovalModel {
     private(set) var approvalErrors: [PullRequest.ID: String] = [:]
     private(set) var involvedGroups: [PRSection] = []
     private(set) var approvedByMe: [PRSection] = []
+    private(set) var dependabotApprovedByMe: [PullRequest] = []
     private var client: GitHubClient?
 
-    var prsByRepository: [PRSection] {
-        Self.sectionsByRepository(prs)
+    var dependabotSections: [PRSection] {
+        let awaitingMerge = dependabotApprovedByMe.sorted(by: Self.repositoryThenNumber)
+        return Self.sectionsByRepository(prs)
+            + (awaitingMerge.isEmpty ? [] : [PRSection(title: "Approved, Awaiting Merge", prs: awaitingMerge)])
+    }
+
+    var selectionAwaitingApproval: Set<PullRequest.ID> {
+        selection.filter(isAwaitingApproval)
+    }
+
+    func isAwaitingApproval(_ id: PullRequest.ID) -> Bool {
+        prs.contains { $0.id == id }
     }
 
     func refresh() async {
@@ -51,10 +62,13 @@ final class ApprovalModel {
             async let dependabot = client.fetchDependabotReviewRequested()
             async let involved = client.fetchInvolved()
             async let approved = client.fetchApprovedByMe()
+            async let dependabotApproved = client.fetchDependabotApprovedByMe()
             prs = try await dependabot
-            involvedGroups = Self.group(try await involved, excluding: Set(prs.map(\.id)))
+            let awaitingApproval = Set(prs.map(\.id))
+            dependabotApprovedByMe = try await dependabotApproved.filter { !awaitingApproval.contains($0.id) }
+            involvedGroups = Self.group(try await involved, excluding: awaitingApproval)
             approvedByMe = Self.sectionsByRepository(try await approved)
-            selection.formIntersection(prs.map(\.id))
+            selection.formIntersection(awaitingApproval.union(dependabotApprovedByMe.map(\.id)))
             approvalErrors = [:]
             loadError = nil
         } catch {
@@ -112,8 +126,8 @@ final class ApprovalModel {
             for await (id, failure) in group {
                 approving.remove(id)
                 approvalErrors[id] = failure
-                if failure == nil {
-                    prs.removeAll { $0.id == id }
+                if failure == nil, let index = prs.firstIndex(where: { $0.id == id }) {
+                    dependabotApprovedByMe.append(prs.remove(at: index))
                     selection.remove(id)
                 }
             }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Lists pull requests in sections. Rows offer Approve when given the model
-/// that approves them.
+/// that approves them and it is awaiting their approval.
 struct PRSectionList: View {
     let sections: [PRSection]
     @Binding var selection: Set<PullRequest.ID>
@@ -19,7 +19,7 @@ struct PRSectionList: View {
             }
         }
         .contextMenu(forSelectionType: PullRequest.ID.self) { ids in
-            if let approvals {
+            if let approvals, ids.contains(where: approvals.isAwaitingApproval) {
                 Button("Approve") { Task { await approvals.approve(ids) } }
             }
             Button("Open in Browser") { open(ids) }
@@ -81,9 +81,11 @@ private struct ApproveButton: View {
         if approvals.approving.contains(pr.id) {
             ProgressView()
                 .controlSize(.small)
-        } else {
+        } else if approvals.isAwaitingApproval(pr.id) {
             Button("Approve") { Task { await approvals.approve([pr.id]) } }
                 .buttonStyle(.borderedProminent)
+        } else {
+            Color.clear.frame(height: 0)
         }
     }
 }

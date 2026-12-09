@@ -64,6 +64,7 @@ struct GitHubClient {
 
     private static let openPRs = "is:pr is:open archived:false"
     private static let openHumanPRs = "\(openPRs) -author:app/dependabot"
+    private static let openDependabotPRs = "\(openPRs) author:app/dependabot"
 
     private static let pullRequestNodesFragment = """
         fragment PullRequestNodes on SearchResultItemConnection {
@@ -117,7 +118,7 @@ struct GitHubClient {
     func fetchDependabotReviewRequested() async throws -> [PullRequest] {
         let data: SearchData = try await send(
             Self.searchQuery,
-            variables: ["q": "\(Self.openPRs) author:app/dependabot review-requested:@me"]
+            variables: ["q": "\(Self.openDependabotPRs) review-requested:@me"]
         )
         return data.search.pullRequests
     }
@@ -136,9 +137,17 @@ struct GitHubClient {
     }
 
     func fetchApprovedByMe() async throws -> [PullRequest] {
+        try await fetchApprovedByMe(among: Self.openPRs)
+    }
+
+    func fetchDependabotApprovedByMe() async throws -> [PullRequest] {
+        try await fetchApprovedByMe(among: Self.openDependabotPRs)
+    }
+
+    private func fetchApprovedByMe(among openPRs: String) async throws -> [PullRequest] {
         let data: ReviewedByMeData = try await send(
             Self.reviewedByMeQuery,
-            variables: ["q": "\(Self.openPRs) reviewed-by:@me"]
+            variables: ["q": "\(openPRs) reviewed-by:@me"]
         )
         return data.search.pullRequests.filter { $0.approvedBy.contains(data.viewer.login) }
     }
