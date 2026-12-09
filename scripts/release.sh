@@ -39,6 +39,16 @@ ensure_releasable() {
   if git ls-remote --exit-code --tags origin "$TAG" >/dev/null; then
     fail "$TAG already exists"
   fi
+  ensure_notary_credentials
+}
+
+# Checked before the build so that a release run without access to the login
+# keychain, such as one started from a sandboxed tool, fails in seconds.
+ensure_notary_credentials() {
+  xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 ||
+    fail "can't use the notarization credentials \"$NOTARY_PROFILE\" from the keychain." \
+      "Push or release from a terminal that can read the login keychain, or store them again with" \
+      "xcrun notarytool store-credentials $NOTARY_PROFILE"
 }
 
 build_and_sign() {
