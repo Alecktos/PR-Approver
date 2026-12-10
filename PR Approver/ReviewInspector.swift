@@ -54,7 +54,7 @@ private struct ReviewDetail: View {
         } else if reviews.isQueued(pr.id) {
             Label("Waiting for Claude’s review", systemImage: "clock")
         } else if let failure = reviews.failures[pr.id] {
-            Label(failure, systemImage: "exclamationmark.triangle.fill")
+            Label(failure.message, systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.attention)
         } else if reviews.reviews[pr.id] == nil {
             Text("Claude hasn’t reviewed this PR.").foregroundStyle(.secondary)

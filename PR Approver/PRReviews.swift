@@ -6,7 +6,7 @@ import Observation
 @Observable
 final class PRReviews {
     private(set) var reviews: [PullRequest.ID: PRReview]
-    private(set) var failures: [PullRequest.ID: String] = [:]
+    private(set) var failures: [PullRequest.ID: Failure] = [:]
     private(set) var reviewing: PullRequest.ID?
     private(set) var commenting: Set<FindingID> = []
     private(set) var commentErrors: [FindingID: String] = [:]
@@ -14,6 +14,11 @@ final class PRReviews {
     private var worker: Task<Void, Never>?
 
     private static let archive = URL.appSupportFolder.appending(path: "reviews.json")
+
+    struct Failure {
+        let commit: String
+        let message: String
+    }
 
     struct FindingID: Hashable {
         let pr: PullRequest.ID
@@ -28,14 +33,25 @@ final class PRReviews {
         queue.contains { $0.id == id }
     }
 
-    /// Queues the PRs that have no review yet. A PR whose review failed waits
-    /// for the next launch or for Review Again.
+    /// Queues the PRs that have no review of their head commit, so a PR is
+    /// reviewed again when it gets new commits. A PR whose review failed waits
+    /// for a new commit, the next launch or Review Again.
     func reviewNew(_ prs: [PullRequest]) {
-        let unreviewed = prs.filter { pr in
-            reviews[pr.id] == nil && failures[pr.id] == nil && reviewing != pr.id && !isQueued(pr.id)
+        for pr in prs where needsReview(pr) {
+            if let queued = queue.firstIndex(where: { $0.id == pr.id }) {
+                queue[queued] = pr
+            } else {
+                queue.append(pr)
+            }
         }
-        queue.append(contentsOf: unreviewed)
         startIfIdle()
+    }
+
+    private func needsReview(_ pr: PullRequest) -> Bool {
+        guard reviewing != pr.id,
+              failures[pr.id]?.commit != pr.headCommit,
+              !queue.contains(where: { $0.id == pr.id && $0.headCommit == pr.headCommit }) else { return false }
+        return reviews[pr.id]?.isOutdated(for: pr) ?? true
     }
 
     func reviewAgain(_ prs: [PullRequest]) {
@@ -91,9 +107,10 @@ final class PRReviews {
         defer { reviewing = nil }
         do {
             reviews[pr.id] = try await ClaudeReviewer.review(pr)
+            failures[pr.id] = nil
             save()
         } catch {
-            failures[pr.id] = error.localizedDescription
+            failures[pr.id] = Failure(commit: pr.headCommit, message: error.localizedDescription)
         }
     }
 
