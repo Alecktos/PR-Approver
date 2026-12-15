@@ -55,10 +55,10 @@ private struct PRRow: View {
     var body: some View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(pr.isDraft ? "Draft: \(pr.title)" : pr.title)
+                Text(pr.title)
                     .font(.headline)
                     .lineLimit(2)
-                Text("\(pr.repository) · \(pr.author) · \(pr.createdAt, format: .relative(presentation: .named))")
+                Text("\(pr.repository) · by \(Text(pr.author).bold()) · \(pr.createdAt, format: .relative(presentation: .named))")
                     .foregroundStyle(OffSelectionColor.muted)
                     .lineLimit(1)
                 statuses
@@ -83,6 +83,10 @@ private struct PRRow: View {
 
     private var statuses: some View {
         HStack(spacing: 16) {
+            if pr.isDraft {
+                Label("Draft", systemImage: "pencil.circle.fill")
+                    .foregroundStyle(OffSelectionColor.muted)
+            }
             if !pr.approvedBy.isEmpty {
                 Label("Approved by \(pr.approvedBy.formatted(.list(type: .and)))", systemImage: "person.fill.checkmark")
                     .foregroundStyle(OffSelectionColor(color: .positive))
