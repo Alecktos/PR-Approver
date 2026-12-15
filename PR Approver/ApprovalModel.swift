@@ -69,10 +69,6 @@ final class ApprovalModel {
         prs.filter(canApprove)
     }
 
-    var selectedApprovableDependabotPRs: [PullRequest] {
-        approvableDependabotPRs.filter { selection.contains($0.id) }
-    }
-
     /// Whether the PR is listed as not approved by me, and isn't mine: GitHub
     /// doesn't let authors approve their own PRs.
     func isAwaitingMyApproval(_ pr: PullRequest) -> Bool {

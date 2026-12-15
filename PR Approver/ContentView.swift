@@ -133,12 +133,7 @@ struct ContentView: View {
         }
 
         if listKind == .dependabot, approvalFilter == .notApproved {
-            ToolbarItemGroup {
-                Button("Approve Selected (\(model.selectedApprovableDependabotPRs.count))", systemImage: "checkmark") {
-                    Task { await model.approve(model.selectedApprovableDependabotPRs) }
-                }
-                .disabled(model.selectedApprovableDependabotPRs.isEmpty)
-
+            ToolbarItem {
                 Button("Approve All", systemImage: "checkmark.circle") {
                     isConfirmingApproveAll = true
                 }
