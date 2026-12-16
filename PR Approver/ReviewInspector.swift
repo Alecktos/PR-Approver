@@ -25,6 +25,7 @@ struct ReviewInspector: View {
 private struct ReviewDetail: View {
     let pr: PullRequest
     let reviews: PRReviews
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -36,10 +37,15 @@ private struct ReviewDetail: View {
             if let review = reviews.reviews[pr.id] {
                 ReviewContent(review: review, pr: pr, reviews: reviews)
             }
-            Button(reviews.reviews[pr.id] == nil ? "Review with Claude" : "Review Again") {
-                reviews.reviewAgain([pr])
+            HStack {
+                Button(reviews.reviews[pr.id] == nil ? "Review with Claude" : "Review Again") {
+                    reviews.reviewAgain([pr])
+                }
+                .disabled(reviews.reviewing == pr.id || reviews.isQueued(pr.id))
+                Button("Walk Through Code", systemImage: "map") {
+                    openWindow(id: WalkthroughWindow.id, value: pr.id)
+                }
             }
-            .disabled(reviews.reviewing == pr.id || reviews.isQueued(pr.id))
         }
         .textSelection(.enabled)
     }
@@ -160,7 +166,7 @@ private struct LevelLabel: View {
     }
 }
 
-private func markdown(_ text: String) -> AttributedString {
+func markdown(_ text: String) -> AttributedString {
     let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
     return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
 }

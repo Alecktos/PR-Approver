@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 enum CheckState {
@@ -39,6 +40,16 @@ struct PullRequest: Identifiable, Hashable {
     let checks: CheckState
     let review: ReviewDecision
     let approvedBy: [String]
+}
+
+extension PullRequest {
+    /// Links to the file, or its line, in the PR's Files Changed view, where
+    /// GitHub anchors each file by the SHA-256 of its path.
+    func changesURL(path: String, line: Int?) -> URL? {
+        let fileAnchor = SHA256.hash(data: Data(path.utf8)).map { String(format: "%02x", $0) }.joined()
+        let lineAnchor = line.map { "R\($0)" } ?? ""
+        return URL(string: "\(url.absoluteString)/files#diff-\(fileAnchor)\(lineAnchor)")
+    }
 }
 
 enum ApprovalError: LocalizedError {

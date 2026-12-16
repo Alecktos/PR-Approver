@@ -7,7 +7,7 @@ import SwiftUI
         updaterDelegate: nil,
         userDriverDelegate: nil
     )
-    @State private var model = ApprovalModel(reviews: PRReviews(), approvalNotifier: ApprovalNotifier())
+    @State private var model = ApprovalModel(reviews: PRReviews(), walkthroughs: PRWalkthroughs(), approvalNotifier: ApprovalNotifier())
 
     var body: some Scene {
         WindowGroup {
@@ -18,5 +18,10 @@ import SwiftUI
                 CheckForUpdatesButton(updater: updaterController.updater)
             }
         }
+
+        WindowGroup("Code Walkthrough", id: WalkthroughWindow.id, for: PullRequest.ID.self) { $pr in
+            WalkthroughWindow(pr: pr, model: model)
+        }
+        .defaultSize(width: 1100, height: 760)
     }
 }

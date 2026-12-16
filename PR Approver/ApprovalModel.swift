@@ -50,14 +50,16 @@ final class ApprovalModel {
     private(set) var dependabotApprovedByMe: [PullRequest] = []
     private var authoredByMe: Set<PullRequest.ID> = []
     let reviews: PRReviews
+    let walkthroughs: PRWalkthroughs
     private let approvalNotifier: ApprovalNotifier
     private var client: GitHubClient?
     private var autoRefresh: Task<Void, Never>?
 
     private static let autoRefreshInterval = Duration.seconds(5 * 60)
 
-    init(reviews: PRReviews, approvalNotifier: ApprovalNotifier) {
+    init(reviews: PRReviews, walkthroughs: PRWalkthroughs, approvalNotifier: ApprovalNotifier) {
         self.reviews = reviews
+        self.walkthroughs = walkthroughs
         self.approvalNotifier = approvalNotifier
     }
 
@@ -119,6 +121,7 @@ final class ApprovalModel {
             involvedGroups = Self.group(involvement, excluding: awaitingApproval.union(approvedByMe.map(\.id)))
             selection.formIntersection(listedIDs)
             reviews.keepOnly(listedIDs)
+            walkthroughs.keepOnly(listedIDs)
             let authored = involvement[.authored] ?? []
             authoredByMe = Set(authored.map(\.id))
             approvalNotifier.notifyAboutNewApprovals(on: authored)
@@ -130,8 +133,16 @@ final class ApprovalModel {
         }
     }
 
+    func pullRequest(_ id: PullRequest.ID) -> PullRequest? {
+        listedPRs.first { $0.id == id }
+    }
+
+    private var listedPRs: [PullRequest] {
+        prs + dependabotApprovedByMe + approvedByMe + involvedGroups.flatMap(\.prs)
+    }
+
     private var listedIDs: Set<PullRequest.ID> {
-        Set((prs + dependabotApprovedByMe + approvedByMe + involvedGroups.flatMap(\.prs)).map(\.id))
+        Set(listedPRs.map(\.id))
     }
 
     private static func group(

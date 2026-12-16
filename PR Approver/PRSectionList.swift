@@ -9,6 +9,7 @@ struct PRSectionList: View {
     var approvals: ApprovalModel?
     var reviews: PRReviews?
     @Environment(\.openURL) private var openURL
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         List(selection: $selection) {
@@ -32,6 +33,7 @@ struct PRSectionList: View {
             if let reviews {
                 Button("Review with Claude") { reviews.reviewAgain(pullRequests(ids)) }
             }
+            Button("Walk Through Code") { ids.forEach { openWindow(id: WalkthroughWindow.id, value: $0) } }
             Button("Open in Browser") { open(ids) }
         } primaryAction: { ids in
             open(ids)

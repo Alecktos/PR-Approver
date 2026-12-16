@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 /// Claude's review of a pull request at one commit.
@@ -57,12 +56,7 @@ extension PRReview.Finding {
         return line.map { "\(path):\($0)" } ?? path
     }
 
-    /// Links to the finding's line in the PR's Files Changed view, where GitHub
-    /// anchors each file by the SHA-256 of its path.
     func url(in pr: PullRequest) -> URL? {
-        guard let path else { return nil }
-        let fileAnchor = SHA256.hash(data: Data(path.utf8)).map { String(format: "%02x", $0) }.joined()
-        let lineAnchor = line.map { "R\($0)" } ?? ""
-        return URL(string: "\(pr.url.absoluteString)/files#diff-\(fileAnchor)\(lineAnchor)")
+        path.flatMap { pr.changesURL(path: $0, line: line) }
     }
 }
