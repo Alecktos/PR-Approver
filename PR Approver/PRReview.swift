@@ -24,6 +24,15 @@ struct PRReview: Codable {
 
         var title: String {
             switch self {
+            case .blocking: String(localized: "Blocking")
+            case .shouldFix: String(localized: "Should fix")
+            case .nit: String(localized: "Nit")
+            }
+        }
+
+        /// The title in comments on GitHub, which stay in English for everyone reading the PR.
+        var commentTitle: String {
+            switch self {
             case .blocking: "Blocking"
             case .shouldFix: "Should fix"
             case .nit: "Nit"
@@ -43,12 +52,26 @@ struct PRReview: Codable {
 extension PRReview.Finding {
     var commentBody: String {
         """
-        **\(level.title) · \(category): \(title)**
+        **\(level.commentTitle) · \(category): \(title)**
 
         \(details)
 
         **Fix:** \(fix)
         """
+    }
+
+    /// The category in the user's language. Claude names it in English, from the review schema's list.
+    var localizedCategory: String {
+        switch category {
+        case "Bug": String(localized: "Bug")
+        case "Security": String(localized: "Security")
+        case "Performance": String(localized: "Performance")
+        case "Design": String(localized: "Design")
+        case "Tests": String(localized: "Tests")
+        case "Docs": String(localized: "Docs")
+        case "Style": String(localized: "Style")
+        default: category
+        }
     }
 
     var location: String? {

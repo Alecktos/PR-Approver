@@ -7,9 +7,9 @@ enum ClaudeCodeError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .claudeNotFound:
-            "Couldn’t find Claude Code. Install it from https://claude.com/claude-code."
+            String(localized: "Couldn’t find Claude Code. Install it from https://claude.com/claude-code.")
         case .failed(let details):
-            "Claude couldn’t finish.\n\(details)"
+            String(localized: "Claude couldn’t finish.\n\(details)")
         }
     }
 }

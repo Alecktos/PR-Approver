@@ -74,7 +74,7 @@ private struct PRRow: View {
             ReviewLabel(decision: pr.review)
                 .frame(width: 140, alignment: .leading)
             ChecksLabel(state: pr.checks)
-                .frame(width: 96, alignment: .leading)
+                .frame(width: 120, alignment: .leading)
             if let approvals {
                 ApproveButton(pr: pr, approvals: approvals)
                     .frame(width: 80)
@@ -126,31 +126,31 @@ private struct ReviewStatusLabel: View {
 
     var body: some View {
         if reviews.reviewing == pr.id {
-            reviewLabel("Claude is reviewing…", symbol: "ellipsis.bubble.fill", style: .muted)
+            reviewLabel(String(localized: "Claude is reviewing…"), symbol: "ellipsis.bubble.fill", style: .muted)
         } else if reviews.isQueued(pr.id) {
-            reviewLabel("Waiting for Claude’s review", symbol: "clock", style: .muted)
+            reviewLabel(String(localized: "Waiting for Claude’s review"), symbol: "clock", style: .muted)
         } else if reviews.failures[pr.id] != nil {
-            reviewLabel("Claude’s review failed", symbol: "exclamationmark.triangle.fill", style: OffSelectionColor(color: .attention))
+            reviewLabel(String(localized: "Claude’s review failed"), symbol: "exclamationmark.triangle.fill", style: OffSelectionColor(color: .attention))
         } else if let review = reviews.reviews[pr.id] {
-            let outdated = review.isOutdated(for: pr) ? " · earlier commit" : ""
+            let outdated = review.isOutdated(for: pr) ? String(localized: " · earlier commit") : ""
             if review.count(.blocking) > 0 {
-                reviewLabel("Claude: \(findingCounts(review))\(outdated)", symbol: "xmark.octagon.fill", style: OffSelectionColor(color: .attention))
+                reviewLabel(String(localized: "Claude: \(findingCounts(review))\(outdated)"), symbol: "xmark.octagon.fill", style: OffSelectionColor(color: .attention))
             } else if review.findings.isEmpty {
-                reviewLabel("Claude: no findings\(outdated)", symbol: "checkmark.bubble.fill", style: OffSelectionColor(color: .positive))
+                reviewLabel(String(localized: "Claude: no findings\(outdated)"), symbol: "checkmark.bubble.fill", style: OffSelectionColor(color: .positive))
             } else {
-                reviewLabel("Claude: \(findingCounts(review))\(outdated)", symbol: "text.bubble.fill", style: .muted)
+                reviewLabel(String(localized: "Claude: \(findingCounts(review))\(outdated)"), symbol: "text.bubble.fill", style: .muted)
             }
         }
     }
 
     private func findingCounts(_ review: PRReview) -> String {
         [
-            (review.count(.blocking), "blocking", "blocking"),
-            (review.count(.shouldFix), "should fix", "should fix"),
-            (review.count(.nit), "nit", "nits"),
+            (review.count(.blocking), { String(localized: "\($0) blocking") }),
+            (review.count(.shouldFix), { String(localized: "\($0) should fix") }),
+            (review.count(.nit), { String(localized: "\($0) nits") }),
         ]
-        .filter { $0.0 > 0 }
-        .map { count, one, many in "\(count) \(count == 1 ? one : many)" }
+        .filter { count, _ in count > 0 }
+        .map { count, describe in describe(count) }
         .joined(separator: " · ")
     }
 

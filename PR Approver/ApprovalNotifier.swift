@@ -36,7 +36,7 @@ final class ApprovalNotifier: NSObject {
 
     private func post(_ approvers: [String], approved pr: PullRequest) {
         let content = UNMutableNotificationContent()
-        content.title = "Approved by \(approvers.formatted(.list(type: .and)))"
+        content.title = String(localized: "Approved by \(approvers.formatted(.list(type: .and)))")
         content.subtitle = pr.repository
         content.body = pr.title
         content.sound = .default

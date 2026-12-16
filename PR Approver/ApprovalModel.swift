@@ -19,9 +19,9 @@ nonisolated enum Involvement: CaseIterable {
 
     var title: String {
         switch self {
-        case .reviewRequested: "Review Requested"
-        case .authored: "Authored by Me"
-        case .participating: "Participating"
+        case .reviewRequested: String(localized: "Review Requested")
+        case .authored: String(localized: "Authored by Me")
+        case .participating: String(localized: "Participating")
         }
     }
 }
@@ -31,8 +31,8 @@ enum ApprovalFilter: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .notApproved: "Not Approved by Me"
-        case .approved: "Approved by Me"
+        case .notApproved: String(localized: "Not Approved by Me")
+        case .approved: String(localized: "Approved by Me")
         }
     }
 }

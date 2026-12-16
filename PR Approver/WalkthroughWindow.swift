@@ -533,13 +533,13 @@ private struct RoleLabel: View {
 private extension PRWalkthrough.Role {
     var title: String {
         switch self {
-        case .entryPoint: "Entry point"
-        case .coreLogic: "Core logic"
-        case .data: "Data"
-        case .userInterface: "User interface"
-        case .integration: "Integration"
-        case .tests: "Tests"
-        case .configuration: "Configuration"
+        case .entryPoint: String(localized: "Entry point")
+        case .coreLogic: String(localized: "Core logic")
+        case .data: String(localized: "Data")
+        case .userInterface: String(localized: "User interface")
+        case .integration: String(localized: "Integration")
+        case .tests: String(localized: "Tests")
+        case .configuration: String(localized: "Configuration")
         }
     }
 

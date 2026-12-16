@@ -5,8 +5,8 @@ enum PRListKind: CaseIterable {
 
     var title: String {
         switch self {
-        case .dependabot: "Dependabot"
-        case .involved: "My PRs"
+        case .dependabot: String(localized: "Dependabot")
+        case .involved: String(localized: "My PRs")
         }
     }
 }

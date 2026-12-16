@@ -57,7 +57,7 @@ enum ApprovalError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .failingChecks: "CI is failing, so the PR can’t be approved."
+        case .failingChecks: String(localized: "CI is failing, so the PR can’t be approved.")
         }
     }
 }
@@ -70,9 +70,9 @@ enum GitHubAPIError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unauthorized:
-            "GitHub rejected the token (401). Run `gh auth refresh` and try again."
+            String(localized: "GitHub rejected the token (401). Run `gh auth refresh` and try again.")
         case .http(let status):
-            "GitHub responded with HTTP \(status)."
+            String(localized: "GitHub responded with HTTP \(status).")
         case .graphQL(let messages):
             messages.joined(separator: "\n")
         }
@@ -278,7 +278,7 @@ struct GitHubClient {
         if let errors = decoded.errors, !errors.isEmpty {
             throw GitHubAPIError.graphQL(messages: errors.map(\.message))
         }
-        guard let data = decoded.data else { throw GitHubAPIError.graphQL(messages: ["GitHub sent an empty response."]) }
+        guard let data = decoded.data else { throw GitHubAPIError.graphQL(messages: [String(localized: "GitHub sent an empty response.")]) }
         return data
     }
 }

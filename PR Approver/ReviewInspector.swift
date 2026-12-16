@@ -111,7 +111,7 @@ private struct FindingView: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
                     LevelLabel(level: finding.level)
-                    Text(finding.category).foregroundStyle(.secondary)
+                    Text(finding.localizedCategory).foregroundStyle(.secondary)
                 }
                 .font(.subheadline.weight(.medium))
                 Text(finding.title).font(.headline)

@@ -59,7 +59,7 @@ enum ClaudePrompt {
         """
     }
 
-    static func walkingThrough(_ pr: URL) -> String {
+    static func walkingThrough(_ pr: URL, in language: String) -> String {
         """
         Make a code walkthrough of the GitHub pull request \(pr.absoluteString): a guided route through its changes that a reviewer can follow to understand the important parts quickly. PR Approver shows it in the app, so the result is data, not a document: never write a file, publish an artifact or post anything.
 
@@ -91,7 +91,7 @@ enum ClaudePrompt {
             - `number`: the new-file line number, for added and context lines. Leave it out for removed lines.
             - `text`: the line without the diff's leading `+`, `-` or space, keeping its indentation.
 
-        Write in English, plainly and briefly.
+        Write the overview, titles, explanations and points to watch for in \(language), plainly and briefly. Keep code, names from the code and file paths as they are.
         """
     }
 

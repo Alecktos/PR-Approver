@@ -1,0 +1,1229 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "": {
+      "shouldTranslate": false
+    },
+    " · earlier commit": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · tidigare commit"
+          }
+        }
+      }
+    },
+    "%@ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ %2$@"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "%@ (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ (%2$lld)"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "%@ · by %@ · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · by %2$@ · %3$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · av %@ · %@"
+          }
+        }
+      }
+    },
+    "%@ · by %@ · made %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · by %2$@ · made %3$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · av %@ · skapad %@"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "shouldTranslate": false
+    },
+    "%lld blocking": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld blockerande"
+          }
+        }
+      }
+    },
+    "%lld nits": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld nit"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld nits"
+                }
+              }
+            }
+          }
+        },
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld petitess"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld petitesser"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld should fix": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld bör åtgärdas"
+          }
+        }
+      }
+    },
+    "%lld stops": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld stop"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld stops"
+                }
+              }
+            }
+          }
+        },
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld stopp"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld stopp"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Added to Your Review on GitHub": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tillagd i din granskning på GitHub"
+          }
+        }
+      }
+    },
+    "Approve": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Godkänn"
+          }
+        }
+      }
+    },
+    "Approve %lld PRs": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Godkänn %lld PR:er"
+          }
+        }
+      }
+    },
+    "Approve All": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Godkänn alla"
+          }
+        }
+      }
+    },
+    "Approve all %lld PRs?": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Approve %lld PR?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Approve all %lld PRs?"
+                }
+              }
+            }
+          }
+        },
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Godkänna %lld PR?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Godkänna alla %lld PR:er?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Approved": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Godkänd"
+          }
+        }
+      }
+    },
+    "Approved by %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Godkänd av %@"
+          }
+        }
+      }
+    },
+    "Approved by Me": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Godkända av mig"
+          }
+        }
+      }
+    },
+    "Authored by Me": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skapade av mig"
+          }
+        }
+      }
+    },
+    "Back to Start": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Till början"
+          }
+        }
+      }
+    },
+    "Blocking": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blockerande"
+          }
+        }
+      }
+    },
+    "Bug": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugg"
+          }
+        }
+      }
+    },
+    "CI failing": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CI misslyckas"
+          }
+        }
+      }
+    },
+    "CI is failing, so the PR can’t be approved.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CI misslyckas, så PR:en kan inte godkännas."
+          }
+        }
+      }
+    },
+    "CI passed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CI godkänd"
+          }
+        }
+      }
+    },
+    "Changes requested": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändringar begärda"
+          }
+        }
+      }
+    },
+    "Check for Updates…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sök efter uppdateringar…"
+          }
+        }
+      }
+    },
+    "Claude Review": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claudes granskning"
+          }
+        }
+      }
+    },
+    "Claude couldn’t finish.\n%@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude kunde inte slutföra.\n%@"
+          }
+        }
+      }
+    },
+    "Claude hasn’t reviewed this PR.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude har inte granskat den här PR:en."
+          }
+        }
+      }
+    },
+    "Claude is making a new walkthrough…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude gör en ny genomgång…"
+          }
+        }
+      }
+    },
+    "Claude is planning a route through the PR…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude planerar en rutt genom PR:en…"
+          }
+        }
+      }
+    },
+    "Claude is reviewing this PR…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude granskar den här PR:en…"
+          }
+        }
+      }
+    },
+    "Claude is reviewing…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude granskar…"
+          }
+        }
+      }
+    },
+    "Claude: %@%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Claude: %1$@%2$@"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "Claude: no findings%@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude: inga fynd%@"
+          }
+        }
+      }
+    },
+    "Claude’s review failed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claudes granskning misslyckades"
+          }
+        }
+      }
+    },
+    "Code Walkthrough": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kodgenomgång"
+          }
+        }
+      }
+    },
+    "Comment on Line": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommentera raden"
+          }
+        }
+      }
+    },
+    "Comment on PR": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommentera PR:en"
+          }
+        }
+      }
+    },
+    "Commenting…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommenterar…"
+          }
+        }
+      }
+    },
+    "Configuration": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konfiguration"
+          }
+        }
+      }
+    },
+    "Core logic": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kärnlogik"
+          }
+        }
+      }
+    },
+    "Couldn’t Load PRs": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunde inte läsa in PR:er"
+          }
+        }
+      }
+    },
+    "Couldn’t Make a Walkthrough": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunde inte göra en genomgång"
+          }
+        }
+      }
+    },
+    "Couldn’t find Claude Code. Install it from https://claude.com/claude-code.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hittade inte Claude Code. Installera det från https://claude.com/claude-code."
+          }
+        }
+      }
+    },
+    "Couldn’t find the gh CLI. Install it with `brew install gh`.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hittade inte gh CLI. Installera det med `brew install gh`."
+          }
+        }
+      }
+    },
+    "Data": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data"
+          }
+        }
+      }
+    },
+    "Dependabot": {
+      "shouldTranslate": false
+    },
+    "Design": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Design"
+          }
+        }
+      }
+    },
+    "Docs": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokumentation"
+          }
+        }
+      }
+    },
+    "Draft": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utkast"
+          }
+        }
+      }
+    },
+    "Entry point": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startpunkt"
+          }
+        }
+      }
+    },
+    "Files on the Route": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filer längs rutten"
+          }
+        }
+      }
+    },
+    "Fix:": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åtgärd:"
+          }
+        }
+      }
+    },
+    "GitHub rejected the token (401). Run `gh auth refresh` and try again.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub nekade token (401). Kör `gh auth refresh` och försök igen."
+          }
+        }
+      }
+    },
+    "GitHub responded with HTTP %lld.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub svarade med HTTP %lld."
+          }
+        }
+      }
+    },
+    "GitHub sent an empty response.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub skickade ett tomt svar."
+          }
+        }
+      }
+    },
+    "Integration": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Integration"
+          }
+        }
+      }
+    },
+    "It reads the changes and picks the parts worth understanding. This usually takes a minute or two.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude läser ändringarna och väljer ut det som är värt att förstå. Det brukar ta en minut eller två."
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Språk"
+          }
+        }
+      }
+    },
+    "Loading PRs…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läser in PR:er…"
+          }
+        }
+      }
+    },
+    "Make Again": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gör om"
+          }
+        }
+      }
+    },
+    "My PRs": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mina PR:er"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nästa"
+          }
+        }
+      }
+    },
+    "Nit": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petitess"
+          }
+        }
+      }
+    },
+    "No Dependabot PRs are waiting for you": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga Dependabot-PR:er väntar på dig"
+          }
+        }
+      }
+    },
+    "No PR Selected": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen PR vald"
+          }
+        }
+      }
+    },
+    "No checks": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga kontroller"
+          }
+        }
+      }
+    },
+    "No findings": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga fynd"
+          }
+        }
+      }
+    },
+    "Not Approved by Me": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inte godkända av mig"
+          }
+        }
+      }
+    },
+    "Open in Browser": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna i webbläsaren"
+          }
+        }
+      }
+    },
+    "Open in the PR’s Files Changed on GitHub": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna bland PR:ens ändrade filer på GitHub"
+          }
+        }
+      }
+    },
+    "Overview": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Översikt"
+          }
+        }
+      }
+    },
+    "PR Approver changes language when it restarts.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PR Approver byter språk när appen startar om."
+          }
+        }
+      }
+    },
+    "PR Not Found": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PR:en hittades inte"
+          }
+        }
+      }
+    },
+    "PRs with failing CI are left out.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PR:er där CI misslyckas tas inte med."
+          }
+        }
+      }
+    },
+    "Participating": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deltar i"
+          }
+        }
+      }
+    },
+    "Pending": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pågår"
+          }
+        }
+      }
+    },
+    "Performance": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prestanda"
+          }
+        }
+      }
+    },
+    "Previous": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Föregående"
+          }
+        }
+      }
+    },
+    "Refresh": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppdatera"
+          }
+        }
+      }
+    },
+    "Restart Now": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starta om nu"
+          }
+        }
+      }
+    },
+    "Review Again": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Granska igen"
+          }
+        }
+      }
+    },
+    "Review Requested": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Granskning begärd"
+          }
+        }
+      }
+    },
+    "Review required": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Granskning krävs"
+          }
+        }
+      }
+    },
+    "Review with Claude": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Granska med Claude"
+          }
+        }
+      }
+    },
+    "Reviewed %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Granskad %@"
+          }
+        }
+      }
+    },
+    "Route": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rutt"
+          }
+        }
+      }
+    },
+    "Security": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Säkerhet"
+          }
+        }
+      }
+    },
+    "Select a PR to see Claude’s review of it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj en PR för att se Claudes granskning av den."
+          }
+        }
+      }
+    },
+    "Should fix": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bör åtgärdas"
+          }
+        }
+      }
+    },
+    "Show": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Börja"
+          }
+        }
+      }
+    },
+    "Start the Walkthrough": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Börja genomgången"
+          }
+        }
+      }
+    },
+    "Stop %lld of %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Stop %1$lld of %2$lld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopp %lld av %lld"
+          }
+        }
+      }
+    },
+    "Style": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stil"
+          }
+        }
+      }
+    },
+    "System Language": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systemets språk"
+          }
+        }
+      }
+    },
+    "Tests": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester"
+          }
+        }
+      }
+    },
+    "The PR has new commits since this review.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PR:en har nya commits sedan den här granskningen."
+          }
+        }
+      }
+    },
+    "The PR has new commits since this walkthrough.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PR:en har nya commits sedan den här genomgången."
+          }
+        }
+      }
+    },
+    "The PR is no longer open.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PR:en är inte längre öppen."
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Försök igen"
+          }
+        }
+      }
+    },
+    "User interface": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Användargränssnitt"
+          }
+        }
+      }
+    },
+    "Version %@": {
+      "shouldTranslate": false
+    },
+    "View": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vy"
+          }
+        }
+      }
+    },
+    "Waiting for Claude’s review": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Väntar på Claudes granskning"
+          }
+        }
+      }
+    },
+    "Walk Through Code": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gå igenom koden"
+          }
+        }
+      }
+    },
+    "Watch For": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Var uppmärksam på"
+          }
+        }
+      }
+    },
+    "You have no active approvals on unmerged PRs": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du har inga aktiva godkännanden på osammanslagna PR:er"
+          }
+        }
+      }
+    },
+    "You have no approvals on unmerged Dependabot PRs": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du har inga godkännanden på osammanslagna Dependabot-PR:er"
+          }
+        }
+      }
+    },
+    "You’re not involved in any other open PRs": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du är inte inblandad i några andra öppna PR:er"
+          }
+        }
+      }
+    },
+    "gh isn’t logged in. Run `gh auth login` in Terminal.\n%@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gh är inte inloggat. Kör `gh auth login` i Terminal.\n%@"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

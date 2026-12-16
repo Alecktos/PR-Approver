@@ -42,9 +42,15 @@ struct PRWalkthrough: Codable {
 enum ClaudeWalkthrough {
     static func make(_ pr: PullRequest) async throws -> PRWalkthrough {
         let content: Content = try await ClaudeCode.structuredOutput(
-            prompt: ClaudePrompt.walkingThrough(pr.url), schema: outputSchema
+            prompt: ClaudePrompt.walkingThrough(pr.url, in: appLanguage), schema: outputSchema
         )
         return PRWalkthrough(commit: pr.headCommit, date: .now, overview: content.overview, stops: content.stops)
+    }
+
+    /// The language the app's UI is shown in, named in English for the prompt.
+    private static var appLanguage: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        return Locale(identifier: "en").localizedString(forLanguageCode: code) ?? "English"
     }
 
     private struct Content: Decodable {

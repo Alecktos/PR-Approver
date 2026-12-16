@@ -23,5 +23,9 @@ import SwiftUI
             WalkthroughWindow(pr: pr, model: model)
         }
         .defaultSize(width: 1100, height: 760)
+
+        Settings {
+            LanguageSettings()
+        }
     }
 }
