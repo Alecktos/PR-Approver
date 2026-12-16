@@ -129,7 +129,7 @@ private extension FindingView {
     var commentAction: some View {
         if let comment = finding.comment {
             Link(destination: comment) {
-                Label("Commented on GitHub", systemImage: "checkmark.bubble.fill")
+                Label("Added to Your Review on GitHub", systemImage: "checkmark.bubble.fill")
             }
         } else if reviews.commenting.contains(id) {
             HStack(spacing: 8) {

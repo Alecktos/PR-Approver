@@ -16,7 +16,7 @@ struct PRReview: Codable {
         let line: Int?
         let details: String
         let fix: String
-        /// The comment it was published as on GitHub.
+        /// The pending GitHub review it was added to.
         var comment: URL?
     }
 

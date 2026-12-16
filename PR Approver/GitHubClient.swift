@@ -138,21 +138,38 @@ struct GitHubClient {
         }
         """
 
-    private static let lineCommentMutation = """
-        mutation($id: ID!, $commit: GitObjectID!, $path: String!, $line: Int!, $body: String!) {
-          addPullRequestReview(input: {
-            pullRequestId: $id, commitOID: $commit, event: COMMENT,
-            threads: [{ path: $path, line: $line, side: RIGHT, body: $body }]
-          }) {
+    private static let pendingReviewQuery = """
+        query($id: ID!) {
+          node(id: $id) {
+            ... on PullRequest {
+              reviews(states: [PENDING], first: 10) { nodes { id url body viewerDidAuthor } }
+            }
+          }
+        }
+        """
+
+    private static let startReviewMutation = """
+        mutation($id: ID!, $commit: GitObjectID!, $body: String, $threads: [DraftPullRequestReviewThread]) {
+          addPullRequestReview(input: { pullRequestId: $id, commitOID: $commit, body: $body, threads: $threads }) {
             pullRequestReview { url }
           }
         }
         """
 
-    private static let commentMutation = """
-        mutation($id: ID!, $body: String!) {
-          addComment(input: { subjectId: $id, body: $body }) {
-            commentEdge { node { url } }
+    private static let addThreadMutation = """
+        mutation($review: ID!, $path: String!, $line: Int!, $body: String!) {
+          addPullRequestReviewThread(input: {
+            pullRequestReviewId: $review, path: $path, line: $line, side: RIGHT, body: $body
+          }) {
+            thread { id }
+          }
+        }
+        """
+
+    private static let updateReviewBodyMutation = """
+        mutation($review: ID!, $body: String!) {
+          updatePullRequestReview(input: { pullRequestReviewId: $review, body: $body }) {
+            pullRequestReview { id }
           }
         }
         """
@@ -199,19 +216,37 @@ struct GitHubClient {
     func approve(_ pr: PullRequest) async throws {
         let head: HeadData = try await send(Self.headQuery, variables: ["id": pr.id])
         guard head.node.checks != .failure else { throw ApprovalError.failingChecks }
-        let _: ApproveData = try await send(Self.approveMutation, variables: ["id": pr.id, "commit": head.node.headRefOid])
+        let _: IgnoredData = try await send(Self.approveMutation, variables: ["id": pr.id, "commit": head.node.headRefOid])
     }
 
-    /// Comments on the line of the commit it was written for, or on the PR as a
-    /// whole when it names no line, and returns the comment's URL.
+    /// Adds the comment to the user's pending review of the PR, starting one on
+    /// the commit it was written for when there is none, and returns the
+    /// review's URL. The comment goes on its line, or into the review's body
+    /// when it names no line. The user submits the review on GitHub.
     func comment(_ body: String, on pr: PullRequest, path: String?, line: Int?, commit: String) async throws -> URL {
-        guard let path, let line else {
-            let data: CommentData = try await send(Self.commentMutation, variables: ["id": pr.id, "body": body])
-            return data.addComment.commentEdge.node.url
+        let thread = path.flatMap { path in line.map { DraftThread(path: path, line: $0, body: body) } }
+        guard let pending = try await pendingReview(of: pr) else {
+            let variables = StartReviewVariables(
+                id: pr.id, commit: commit, body: thread == nil ? body : nil, threads: thread.map { [$0] }
+            )
+            let data: StartReviewData = try await send(Self.startReviewMutation, variables: variables)
+            return data.addPullRequestReview.pullRequestReview.url
         }
-        let variables = LineCommentVariables(id: pr.id, commit: commit, path: path, line: line, body: body)
-        let data: LineCommentData = try await send(Self.lineCommentMutation, variables: variables)
-        return data.addPullRequestReview.pullRequestReview.url
+        if let thread {
+            let variables = AddThreadVariables(review: pending.id, path: thread.path, line: thread.line, body: body)
+            let _: IgnoredData = try await send(Self.addThreadMutation, variables: variables)
+        } else {
+            let combined = pending.body.isEmpty ? body : "\(pending.body)\n\n\(body)"
+            let _: IgnoredData = try await send(
+                Self.updateReviewBodyMutation, variables: ["review": pending.id, "body": combined]
+            )
+        }
+        return pending.url
+    }
+
+    private func pendingReview(of pr: PullRequest) async throws -> PendingReviewData.Review? {
+        let data: PendingReviewData = try await send(Self.pendingReviewQuery, variables: ["id": pr.id])
+        return data.node.reviews.nodes.first { $0.viewerDidAuthor }
     }
 
     private func send<Response: Decodable>(_ query: String, variables: some Encodable) async throws -> Response {
@@ -251,8 +286,6 @@ private struct GraphQLResponse<T: Decodable>: Decodable {
     }
 }
 
-private struct ApproveData: Decodable {}
-
 private struct HeadData: Decodable {
     let node: Node
 
@@ -266,15 +299,49 @@ private struct HeadData: Decodable {
     }
 }
 
-private struct LineCommentVariables: Encodable {
+private struct IgnoredData: Decodable {}
+
+private struct PendingReviewData: Decodable {
+    let node: Node
+
+    struct Node: Decodable {
+        let reviews: Reviews
+    }
+
+    struct Reviews: Decodable {
+        let nodes: [Review]
+    }
+
+    struct Review: Decodable {
+        let id: String
+        let url: URL
+        let body: String
+        let viewerDidAuthor: Bool
+    }
+}
+
+private struct DraftThread: Encodable {
+    let path: String
+    let line: Int
+    let side = "RIGHT"
+    let body: String
+}
+
+private struct StartReviewVariables: Encodable {
     let id: String
     let commit: String
+    let body: String?
+    let threads: [DraftThread]?
+}
+
+private struct AddThreadVariables: Encodable {
+    let review: String
     let path: String
     let line: Int
     let body: String
 }
 
-private struct LineCommentData: Decodable {
+private struct StartReviewData: Decodable {
     let addPullRequestReview: AddPullRequestReview
 
     struct AddPullRequestReview: Decodable {
@@ -282,22 +349,6 @@ private struct LineCommentData: Decodable {
     }
 
     struct Review: Decodable {
-        let url: URL
-    }
-}
-
-private struct CommentData: Decodable {
-    let addComment: AddComment
-
-    struct AddComment: Decodable {
-        let commentEdge: CommentEdge
-    }
-
-    struct CommentEdge: Decodable {
-        let node: Comment
-    }
-
-    struct Comment: Decodable {
         let url: URL
     }
 }

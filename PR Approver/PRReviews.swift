@@ -71,7 +71,7 @@ final class PRReviews {
         save()
     }
 
-    /// Publishes the finding as a comment on the PR, on its line when it has one.
+    /// Adds the finding to the user's pending review of the PR, on its line when it has one.
     func comment(on finding: FindingID, of pr: PullRequest) async {
         guard let review = reviews[pr.id], review.findings.indices.contains(finding.index),
               review.findings[finding.index].comment == nil, !commenting.contains(finding) else { return }
