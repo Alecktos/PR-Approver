@@ -12,15 +12,11 @@ enum PRListKind: CaseIterable {
 }
 
 struct ContentView: View {
-    @State private var model: ApprovalModel
+    @Bindable var model: ApprovalModel
     @State private var listKind = PRListKind.dependabot
     @AppStorage("approvalFilter") private var approvalFilter = ApprovalFilter.notApproved
     @AppStorage("showsReview") private var showsReview = true
     @State private var isConfirmingApproveAll = false
-
-    init(reviews: PRReviews) {
-        _model = State(initialValue: ApprovalModel(reviews: reviews))
-    }
 
     var body: some View {
         content
@@ -31,7 +27,7 @@ struct ContentView: View {
                     .inspectorColumnWidth(min: 280, ideal: 360, max: 560)
             }
             .toolbar { toolbar }
-            .task { await model.refresh() }
+            .onAppear { model.startAutoRefresh() }
             .onChange(of: listKind) { model.selection = [] }
             .onChange(of: approvalFilter) { model.selection = [] }
             .confirmationDialog(
@@ -144,5 +140,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView(reviews: PRReviews())
+    ContentView(model: ApprovalModel(reviews: PRReviews(), approvalNotifier: ApprovalNotifier()))
 }

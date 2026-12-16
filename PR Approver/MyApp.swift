@@ -7,11 +7,11 @@ import SwiftUI
         updaterDelegate: nil,
         userDriverDelegate: nil
     )
-    @State private var reviews = PRReviews()
+    @State private var model = ApprovalModel(reviews: PRReviews(), approvalNotifier: ApprovalNotifier())
 
     var body: some Scene {
         WindowGroup {
-            ContentView(reviews: reviews)
+            ContentView(model: model)
         }
         .commands {
             CommandGroup(after: .appInfo) {

@@ -50,10 +50,28 @@ final class ApprovalModel {
     private(set) var dependabotApprovedByMe: [PullRequest] = []
     private var authoredByMe: Set<PullRequest.ID> = []
     let reviews: PRReviews
+    private let approvalNotifier: ApprovalNotifier
     private var client: GitHubClient?
+    private var autoRefresh: Task<Void, Never>?
 
-    init(reviews: PRReviews) {
+    private static let autoRefreshInterval = Duration.seconds(5 * 60)
+
+    init(reviews: PRReviews, approvalNotifier: ApprovalNotifier) {
         self.reviews = reviews
+        self.approvalNotifier = approvalNotifier
+    }
+
+    /// Refreshes now and then every few minutes, for as long as the app runs.
+    func startAutoRefresh() {
+        guard autoRefresh == nil else { return }
+        autoRefresh = Task {
+            while !Task.isCancelled {
+                if !isLoading {
+                    await refresh()
+                }
+                try? await Task.sleep(for: Self.autoRefreshInterval)
+            }
+        }
     }
 
     func sections(_ list: PRListKind, _ filter: ApprovalFilter) -> [PRSection] {
@@ -101,7 +119,9 @@ final class ApprovalModel {
             involvedGroups = Self.group(involvement, excluding: awaitingApproval.union(approvedByMe.map(\.id)))
             selection.formIntersection(listedIDs)
             reviews.keepOnly(listedIDs)
-            authoredByMe = Set((involvement[.authored] ?? []).map(\.id))
+            let authored = involvement[.authored] ?? []
+            authoredByMe = Set(authored.map(\.id))
+            approvalNotifier.notifyAboutNewApprovals(on: authored)
             reviews.reviewNew(involvedGroups.flatMap(\.prs).filter { !authoredByMe.contains($0.id) })
             approvalErrors = [:]
             loadError = nil
