@@ -16,6 +16,4 @@ The release scripts and Xcode signing settings necessarily name whoever publishe
 Don't change `PRODUCT_BUNDLE_IDENTIFIER` or `SUFeedURL` in `Config/Info.plist` without a migration plan: installed copies find and accept updates through them.
 
 ## Conventions
-
-- The UI is in English and Swedish, following the system language. Every user-visible string goes through `Localizable.xcstrings` with a Swedish translation: SwiftUI text literals are picked up on their own, other strings need `String(localized:)`. Text posted to GitHub, such as review comments, stays in English for the other people reading the PR.
 - Building and releasing are described in `README.md`. Every push to `main` publishes a release when the repo's git hooks are turned on; push with `--no-verify` to avoid one.
