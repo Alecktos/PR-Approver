@@ -23,7 +23,12 @@ final class PRList {
 
     private static let autoRefreshInterval = Duration.seconds(5 * 60)
 
-    init(reviews: PRReviews, walkthroughs: PRWalkthroughs, chats: PRChats, approvalNotifier: ApprovalNotifier) {
+    init(
+        reviews: PRReviews = PRReviews(),
+        walkthroughs: PRWalkthroughs = PRWalkthroughs(),
+        chats: PRChats = PRChats(),
+        approvalNotifier: ApprovalNotifier = ApprovalNotifier()
+    ) {
         self.reviews = reviews
         self.walkthroughs = walkthroughs
         self.chats = chats

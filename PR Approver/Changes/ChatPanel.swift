@@ -4,7 +4,6 @@ import SwiftUI
 /// The conversation with Claude about a pull request.
 struct ChatPanel: View {
     let pr: PullRequest
-    let chats: PRChats
     let review: PRReview?
     /// What the next question is about.
     let subject: PRChat.Subject
@@ -12,6 +11,7 @@ struct ChatPanel: View {
     let choices: [QuestionScope]
     /// Shows the lines or file an earlier question was about.
     let show: (PRChat.Subject) -> Void
+    @Environment(PRChats.self) private var chats
     @State private var draft = ""
     @FocusState private var isDraftFocused: Bool
 

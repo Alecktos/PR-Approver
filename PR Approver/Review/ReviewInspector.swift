@@ -4,12 +4,11 @@ import SwiftUI
 /// Shows Claude's review of the selected pull request.
 struct ReviewInspector: View {
     let pr: PullRequest?
-    let reviews: PRReviews
 
     var body: some View {
         if let pr {
             ScrollView {
-                ReviewDetail(pr: pr, reviews: reviews)
+                ReviewDetail(pr: pr)
                     .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -25,7 +24,7 @@ struct ReviewInspector: View {
 
 private struct ReviewDetail: View {
     let pr: PullRequest
-    let reviews: PRReviews
+    @Environment(PRReviews.self) private var reviews
     @Environment(\.openWindow) private var openWindow
     @AppStorage(ContentLanguage.storageKey) private var language = ContentLanguage.app
 
@@ -47,7 +46,7 @@ private struct ReviewDetail: View {
                 ) {
                     Task { await reviews.translate(pr.id, to: language) }
                 }
-                ReviewContent(review: review.in(language) ?? review, pr: pr, reviews: reviews)
+                ReviewContent(review: review.in(language) ?? review, pr: pr)
             }
             ViewThatFits(in: .horizontal) {
                 HStack { actions }
@@ -93,7 +92,6 @@ private struct ReviewDetail: View {
 private struct ReviewContent: View {
     let review: PRReview
     let pr: PullRequest
-    let reviews: PRReviews
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -115,8 +113,7 @@ private struct ReviewContent: View {
                     finding: review.findings[index],
                     language: review.language,
                     id: PRReviews.FindingID(pr: pr.id, index: index),
-                    pr: pr,
-                    reviews: reviews
+                    pr: pr
                 )
             }
         }
@@ -128,7 +125,7 @@ private struct FindingView: View {
     let language: ContentLanguage
     let id: PRReviews.FindingID
     let pr: PullRequest
-    let reviews: PRReviews
+    @Environment(PRReviews.self) private var reviews
 
     var body: some View {
         GroupBox {

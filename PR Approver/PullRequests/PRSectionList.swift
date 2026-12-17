@@ -1,14 +1,14 @@
 import PRApproverCore
 import SwiftUI
 
-/// Lists pull requests in sections. Rows offer Approve when given the model
-/// that approves them and it is awaiting my approval, and show Claude's
-/// review when given the reviews.
+/// Lists pull requests in sections. Rows offer Approve when a PR is awaiting
+/// my approval, and show the state of Claude's review when asked to.
 struct PRSectionList: View {
     let sections: [PRSection]
     @Binding var selection: Set<PullRequest.ID>
-    var approvals: PRList?
-    var reviews: PRReviews?
+    let showsReviews: Bool
+    @Environment(PRList.self) private var prList
+    @Environment(PRReviews.self) private var reviews
     @Environment(\.openURL) private var openURL
     @Environment(\.openWindow) private var openWindow
 
@@ -17,21 +17,19 @@ struct PRSectionList: View {
             ForEach(sections) { section in
                 Section(section.title) {
                     ForEach(section.prs) { pr in
-                        PRRow(pr: pr, approvals: approvals, reviews: reviews)
+                        PRRow(pr: pr, showsReview: showsReviews)
                     }
                 }
             }
         }
         .contextMenu(forSelectionType: PullRequest.ID.self) { ids in
-            if let approvals {
-                let approvable = approvals.approvable(pullRequests(ids))
-                if !approvable.isEmpty {
-                    Button(approvable.count == 1 ? "Approve" : "Approve \(approvable.count) PRs") {
-                        Task { await approvals.approve(approvable) }
-                    }
+            let approvable = prList.approvable(pullRequests(ids))
+            if !approvable.isEmpty {
+                Button(approvable.count == 1 ? "Approve" : "Approve \(approvable.count) PRs") {
+                    Task { await prList.approve(approvable) }
                 }
             }
-            if let reviews {
+            if showsReviews {
                 Button("Review with Claude") { reviews.reviewAgain(pullRequests(ids)) }
             }
             Button("Walk Through Code") { ids.forEach { openWindow(id: WalkthroughWindow.id, value: $0) } }
@@ -53,8 +51,8 @@ struct PRSectionList: View {
 
 private struct PRRow: View {
     let pr: PullRequest
-    let approvals: PRList?
-    let reviews: PRReviews?
+    let showsReview: Bool
+    @Environment(PRList.self) private var prList
 
     var body: some View {
         HStack(spacing: 16) {
@@ -66,7 +64,7 @@ private struct PRRow: View {
                     .foregroundStyle(OffSelectionColor.muted)
                     .lineLimit(1)
                 statuses
-                if let approvalError = approvals?.approvalErrors[pr.id] {
+                if let approvalError = prList.approvalErrors[pr.id] {
                     Label(approvalError, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(OffSelectionColor(color: .attention))
                 }
@@ -77,10 +75,8 @@ private struct PRRow: View {
                 .frame(width: 140, alignment: .leading)
             ChecksLabel(state: pr.checks)
                 .frame(width: 120, alignment: .leading)
-            if let approvals {
-                ApproveButton(pr: pr, approvals: approvals)
-                    .frame(width: 80)
-            }
+            ApproveButton(pr: pr)
+                .frame(width: 80)
         }
         .padding(.vertical, 6)
     }
@@ -95,8 +91,8 @@ private struct PRRow: View {
                 Label("Approved by \(pr.approvedBy.formatted(.list(type: .and)))", systemImage: "person.fill.checkmark")
                     .foregroundStyle(OffSelectionColor(color: .positive))
             }
-            if let reviews {
-                ReviewStatusLabel(pr: pr, reviews: reviews)
+            if showsReview {
+                ReviewStatusLabel(pr: pr)
             }
         }
         .lineLimit(1)
@@ -105,16 +101,16 @@ private struct PRRow: View {
 
 private struct ApproveButton: View {
     let pr: PullRequest
-    let approvals: PRList
+    @Environment(PRList.self) private var prList
 
     var body: some View {
-        if approvals.approving.contains(pr.id) {
+        if prList.approving.contains(pr.id) {
             ProgressView()
                 .controlSize(.small)
-        } else if approvals.isAwaitingMyApproval(pr) {
-            Button("Approve") { Task { await approvals.approve([pr]) } }
+        } else if prList.isAwaitingMyApproval(pr) {
+            Button("Approve") { Task { await prList.approve([pr]) } }
                 .buttonStyle(.borderedProminent)
-                .disabled(!approvals.canApprove(pr))
+                .disabled(!prList.canApprove(pr))
                 .help(pr.checks == .failure ? "CI is failing, so the PR can’t be approved." : "")
         } else {
             Color.clear.frame(height: 0)
@@ -124,7 +120,7 @@ private struct ApproveButton: View {
 
 private struct ReviewStatusLabel: View {
     let pr: PullRequest
-    let reviews: PRReviews
+    @Environment(PRReviews.self) private var reviews
 
     var body: some View {
         if reviews.reviewing == pr.id {

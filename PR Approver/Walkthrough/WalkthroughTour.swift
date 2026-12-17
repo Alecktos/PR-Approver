@@ -4,7 +4,6 @@ import SwiftUI
 struct WalkthroughTour: View {
     let walkthrough: PRWalkthrough
     let pr: PullRequest
-    let walkthroughs: PRWalkthroughs
     @State private var position = 0
     @State private var isMovingForward = true
 
@@ -40,7 +39,7 @@ struct WalkthroughTour: View {
         if let stop = currentStop {
             StopPage(stop: stop, number: position, count: walkthrough.stops.count, pr: pr)
         } else {
-            OverviewPage(walkthrough: walkthrough, pr: pr, walkthroughs: walkthroughs) { go(to: 1) }
+            OverviewPage(walkthrough: walkthrough, pr: pr) { go(to: 1) }
         }
     }
 

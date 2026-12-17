@@ -7,14 +7,15 @@ struct ChangesWindow: View {
     static let id = "changes"
 
     let pr: PullRequest.ID?
-    let model: PRList
+    @Environment(PRList.self) private var prList
+    @Environment(PRReviews.self) private var reviews
 
     var body: some View {
-        if let pr = pr.flatMap(model.pullRequest) {
-            PRExplorer(pr: pr, chats: model.chats, review: model.reviews.reviews[pr.id])
+        if let pr = pr.flatMap(prList.pullRequest) {
+            PRExplorer(pr: pr, review: reviews.reviews[pr.id])
                 .navigationTitle(pr.title)
                 .navigationSubtitle(pr.repository)
-        } else if model.isLoading {
+        } else if prList.isLoading {
             ProgressView("Loading PRs…")
         } else {
             ContentUnavailableView(
@@ -28,7 +29,6 @@ struct ChangesWindow: View {
 
 private struct PRExplorer: View {
     let pr: PullRequest
-    let chats: PRChats
     let review: PRReview?
     @State private var changes = PRChanges()
     @State private var isChatShown = true
@@ -43,7 +43,7 @@ private struct PRExplorer: View {
         }
         .inspector(isPresented: $isChatShown) {
             ChatPanel(
-                pr: pr, chats: chats, review: review, subject: changes.subject,
+                pr: pr, review: review, subject: changes.subject,
                 scope: $changes.scope, choices: changes.scopeChoices, show: changes.show
             )
             .inspectorColumnWidth(min: 320, ideal: 420, max: 640)

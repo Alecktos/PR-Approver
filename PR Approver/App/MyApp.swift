@@ -8,12 +8,13 @@ import SwiftUI
         updaterDelegate: nil,
         userDriverDelegate: nil
     )
-    @State private var model = PRList(reviews: PRReviews(), walkthroughs: PRWalkthroughs(), chats: PRChats(), approvalNotifier: ApprovalNotifier())
+    @State private var prList = PRList()
 
     var body: some Scene {
         WindowGroup {
-            ContentView(model: model)
+            ContentView()
         }
+        .environment(models: prList)
         .commands {
             CommandGroup(after: .appInfo) {
                 CheckForUpdatesButton(updater: updaterController.updater)
@@ -21,13 +22,15 @@ import SwiftUI
         }
 
         WindowGroup("Code Walkthrough", id: WalkthroughWindow.id, for: PullRequest.ID.self) { $pr in
-            WalkthroughWindow(pr: pr, model: model)
+            WalkthroughWindow(pr: pr)
         }
+        .environment(models: prList)
         .defaultSize(width: 1100, height: 760)
 
         WindowGroup("Explore Changes", id: ChangesWindow.id, for: PullRequest.ID.self) { $pr in
-            ChangesWindow(pr: pr, model: model)
+            ChangesWindow(pr: pr)
         }
+        .environment(models: prList)
         .defaultSize(width: 720, height: 760)
 
         Settings {

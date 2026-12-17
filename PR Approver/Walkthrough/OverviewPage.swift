@@ -4,8 +4,8 @@ import SwiftUI
 struct OverviewPage: View {
     let walkthrough: PRWalkthrough
     let pr: PullRequest
-    let walkthroughs: PRWalkthroughs
     let start: () -> Void
+    @Environment(PRWalkthroughs.self) private var walkthroughs
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {

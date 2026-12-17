@@ -13,7 +13,7 @@ enum PRListKind: CaseIterable {
 }
 
 struct ContentView: View {
-    @Bindable var model: PRList
+    @Environment(PRList.self) private var prList
     @State private var listKind = PRListKind.dependabot
     @AppStorage("approvalFilter") private var approvalFilter = ApprovalFilter.notApproved
     @AppStorage("showsReview") private var showsReview = true
@@ -24,20 +24,20 @@ struct ContentView: View {
             .frame(minWidth: 600, minHeight: 380)
             .navigationTitle("Version \(Bundle.main.installedVersion)")
             .inspector(isPresented: isReviewShown) {
-                ReviewInspector(pr: selectedPR, reviews: model.reviews)
+                ReviewInspector(pr: selectedPR)
                     .inspectorColumnWidth(min: 280, ideal: 360, max: 560)
             }
             .toolbar { toolbar }
-            .onAppear { model.startAutoRefresh() }
-            .onChange(of: listKind) { model.selection = [] }
-            .onChange(of: approvalFilter) { model.selection = [] }
+            .onAppear { prList.startAutoRefresh() }
+            .onChange(of: listKind) { prList.selection = [] }
+            .onChange(of: approvalFilter) { prList.selection = [] }
             .confirmationDialog(
-                "Approve all \(model.approvableDependabotPRs.count) PRs?",
+                "Approve all \(prList.approvableDependabotPRs.count) PRs?",
                 isPresented: $isConfirmingApproveAll
             ) {
-                Button("Approve All") { Task { await model.approve(model.approvableDependabotPRs) } }
+                Button("Approve All") { Task { await prList.approve(prList.approvableDependabotPRs) } }
             } message: {
-                if model.approvableDependabotPRs.count < model.prs.count {
+                if prList.approvableDependabotPRs.count < prList.prs.count {
                     Text("PRs with failing CI are left out.")
                 }
             }
@@ -45,16 +45,12 @@ struct ContentView: View {
 
     @ViewBuilder
     private var content: some View {
-        let sections = model.sections(listKind, approvalFilter)
+        @Bindable var prList = prList
+        let sections = prList.sections(listKind, approvalFilter)
         if sections.isEmpty {
             emptyState(nothingToShow: nothingToShow)
         } else {
-            PRSectionList(
-                sections: sections,
-                selection: $model.selection,
-                approvals: model,
-                reviews: listKind == .involved ? model.reviews : nil
-            )
+            PRSectionList(sections: sections, selection: $prList.selection, showsReviews: listKind == .involved)
         }
     }
 
@@ -67,8 +63,8 @@ struct ContentView: View {
     }
 
     private var selectedPR: PullRequest? {
-        guard model.selection.count == 1, let id = model.selection.first else { return nil }
-        return model.sections(listKind, approvalFilter).flatMap(\.prs).first { $0.id == id }
+        guard prList.selection.count == 1, let id = prList.selection.first else { return nil }
+        return prList.sections(listKind, approvalFilter).flatMap(\.prs).first { $0.id == id }
     }
 
     private var nothingToShow: LocalizedStringKey {
@@ -82,15 +78,15 @@ struct ContentView: View {
 
     @ViewBuilder
     private func emptyState(nothingToShow: LocalizedStringKey) -> some View {
-        if model.isLoading {
+        if prList.isLoading {
             ProgressView("Loading PRs…")
-        } else if let loadError = model.loadError {
+        } else if let loadError = prList.loadError {
             ContentUnavailableView {
                 Label("Couldn’t Load PRs", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(loadError)
             } actions: {
-                Button("Try Again") { Task { await model.refresh() } }
+                Button("Try Again") { Task { await prList.refresh() } }
             }
         } else {
             ContentUnavailableView(nothingToShow, systemImage: "checkmark.seal")
@@ -102,7 +98,7 @@ struct ContentView: View {
         ToolbarItem(placement: .principal) {
             Picker("View", selection: $listKind) {
                 ForEach(PRListKind.allCases, id: \.self) { list in
-                    Text("\(list.title) (\(model.sections(list, approvalFilter).prCount))")
+                    Text("\(list.title) (\(prList.sections(list, approvalFilter).prCount))")
                 }
             }
             .pickerStyle(.segmented)
@@ -110,10 +106,10 @@ struct ContentView: View {
 
         ToolbarItem {
             Button("Refresh", systemImage: "arrow.clockwise") {
-                Task { await model.refresh() }
+                Task { await prList.refresh() }
             }
             .keyboardShortcut("r")
-            .disabled(model.isLoading)
+            .disabled(prList.isLoading)
         }
 
         if listKind == .involved {
@@ -134,12 +130,13 @@ struct ContentView: View {
                 Button("Approve All", systemImage: "checkmark.circle") {
                     isConfirmingApproveAll = true
                 }
-                .disabled(model.approvableDependabotPRs.isEmpty)
+                .disabled(prList.approvableDependabotPRs.isEmpty)
             }
         }
     }
 }
 
 #Preview {
-    ContentView(model: PRList(reviews: PRReviews(), walkthroughs: PRWalkthroughs(), chats: PRChats(), approvalNotifier: ApprovalNotifier()))
+    ContentView()
+        .environment(models: PRList())
 }

@@ -6,14 +6,14 @@ struct WalkthroughWindow: View {
     static let id = "walkthrough"
 
     let pr: PullRequest.ID?
-    let model: PRList
+    @Environment(PRList.self) private var prList
 
     var body: some View {
-        if let pr = pr.flatMap(model.pullRequest) {
-            WalkthroughLoader(pr: pr, walkthroughs: model.walkthroughs)
+        if let pr = pr.flatMap(prList.pullRequest) {
+            WalkthroughLoader(pr: pr)
                 .navigationTitle(pr.title)
                 .navigationSubtitle(pr.repository)
-        } else if model.isLoading {
+        } else if prList.isLoading {
             ProgressView("Loading PRs…")
         } else {
             ContentUnavailableView(
@@ -27,7 +27,7 @@ struct WalkthroughWindow: View {
 
 private struct WalkthroughLoader: View {
     let pr: PullRequest
-    let walkthroughs: PRWalkthroughs
+    @Environment(PRWalkthroughs.self) private var walkthroughs
     @AppStorage(ContentLanguage.storageKey) private var language = ContentLanguage.app
 
     private var translation: TranslationID { TranslationID(pr: pr.id, language: language) }
@@ -35,7 +35,7 @@ private struct WalkthroughLoader: View {
     var body: some View {
         Group {
             if let walkthrough = walkthroughs.walkthroughs[pr.id] {
-                WalkthroughTour(walkthrough: walkthrough.in(language) ?? walkthrough, pr: pr, walkthroughs: walkthroughs)
+                WalkthroughTour(walkthrough: walkthrough.in(language) ?? walkthrough, pr: pr)
                     .id(walkthrough.date)
                     .safeAreaInset(edge: .top, spacing: 0) { translationBar }
             } else if walkthroughs.making.contains(pr.id) {
