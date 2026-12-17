@@ -19,6 +19,12 @@ Open `PR Approver.xcodeproj` in Xcode and run the `PR Approver` scheme. Or from 
 xcodebuild -project "PR Approver.xcodeproj" -scheme "PR Approver" -configuration Release build
 ```
 
+The app's logic, without its UI, lives in the local Swift package `PRApproverCore`: the models, the GitHub and Claude Code clients, diff parsing and syntax highlighting. Its tests use Swift Testing:
+
+```sh
+swift test --package-path PRApproverCore
+```
+
 The app icon is drawn in `Design/AppIcon.svg`. After changing it, run `scripts/render-app-icon.sh` (needs `rsvg-convert`, from `brew install librsvg`) to regenerate the PNGs in the asset catalog.
 
 ## Releasing

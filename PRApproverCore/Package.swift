@@ -19,6 +19,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "PRApproverCore", swiftSettings: swiftSettings),
+        .testTarget(name: "PRApproverCoreTests", dependencies: ["PRApproverCore"], swiftSettings: swiftSettings),
     ],
     swiftLanguageModes: [.v5]
 )
