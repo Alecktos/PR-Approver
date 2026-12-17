@@ -7,7 +7,7 @@ import SwiftUI
         updaterDelegate: nil,
         userDriverDelegate: nil
     )
-    @State private var model = ApprovalModel(reviews: PRReviews(), walkthroughs: PRWalkthroughs(), chats: PRChats(), approvalNotifier: ApprovalNotifier())
+    @State private var model = PRList(reviews: PRReviews(), walkthroughs: PRWalkthroughs(), chats: PRChats(), approvalNotifier: ApprovalNotifier())
 
     var body: some Scene {
         WindowGroup {

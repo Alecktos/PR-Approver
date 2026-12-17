@@ -12,7 +12,7 @@ enum PRListKind: CaseIterable {
 }
 
 struct ContentView: View {
-    @Bindable var model: ApprovalModel
+    @Bindable var model: PRList
     @State private var listKind = PRListKind.dependabot
     @AppStorage("approvalFilter") private var approvalFilter = ApprovalFilter.notApproved
     @AppStorage("showsReview") private var showsReview = true
@@ -140,5 +140,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView(model: ApprovalModel(reviews: PRReviews(), walkthroughs: PRWalkthroughs(), chats: PRChats(), approvalNotifier: ApprovalNotifier()))
+    ContentView(model: PRList(reviews: PRReviews(), walkthroughs: PRWalkthroughs(), chats: PRChats(), approvalNotifier: ApprovalNotifier()))
 }

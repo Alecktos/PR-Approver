@@ -1,0 +1,81 @@
+import Foundation
+
+/// Makes walkthroughs of pull requests with Claude Code.
+enum ClaudeWalkthrough {
+    static func make(_ pr: PullRequest, in language: ContentLanguage) async throws -> PRWalkthrough {
+        let content: Content = try await ClaudeCode.structuredOutput(
+            prompt: ClaudePrompt.walkingThrough(pr.url, in: language), schema: outputSchema
+        )
+        return PRWalkthrough(commit: pr.headCommit, date: .now, language: language, overview: content.overview, stops: content.stops)
+    }
+
+    static func translate(_ walkthrough: PRWalkthrough, to language: ContentLanguage) async throws -> PRWalkthrough.Wording {
+        try await ClaudeTranslator.translate(walkthrough.wording, from: walkthrough.language, to: language, schema: wordingSchema)
+    }
+
+    private struct Content: Decodable {
+        let overview: String
+        let stops: [PRWalkthrough.Stop]
+    }
+
+    private static let outputSchema = """
+        {
+          "type": "object",
+          "properties": {
+            "overview": { "type": "string" },
+            "stops": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": { "type": "string" },
+                  "role": {
+                    "type": "string",
+                    "enum": ["entryPoint", "coreLogic", "data", "userInterface", "integration", "tests", "configuration"]
+                  },
+                  "path": { "type": "string" },
+                  "explanation": { "type": "string" },
+                  "watchFor": { "type": "string" },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": { "type": "string", "enum": ["added", "removed", "context"] },
+                        "number": { "type": "integer" },
+                        "text": { "type": "string" }
+                      },
+                      "required": ["kind", "text"]
+                    }
+                  }
+                },
+                "required": ["title", "role", "path", "explanation", "lines"]
+              }
+            }
+          },
+          "required": ["overview", "stops"]
+        }
+        """
+
+    private static let wordingSchema = """
+        {
+          "type": "object",
+          "properties": {
+            "overview": { "type": "string" },
+            "stops": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": { "type": "string" },
+                  "explanation": { "type": "string" },
+                  "watchFor": { "type": "string" }
+                },
+                "required": ["title", "explanation"]
+              }
+            }
+          },
+          "required": ["overview", "stops"]
+        }
+        """
+}

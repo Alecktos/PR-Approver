@@ -54,9 +54,7 @@ private struct ReviewDetail: View {
             }
         }
         .textSelection(.enabled)
-        .task(id: [AnyHashable(translation), AnyHashable(reviews.reviews[pr.id]?.date)]) {
-            await reviews.translate(pr.id, to: language)
-        }
+        .task(id: translation) { await reviews.show(pr.id, in: language) }
     }
 
     @ViewBuilder
@@ -189,9 +187,4 @@ private struct LevelLabel: View {
         case .nit: Label(String(localized: level.title), systemImage: "lightbulb").foregroundStyle(.muted)
         }
     }
-}
-
-func markdown(_ text: String) -> AttributedString {
-    let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-    return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
 }

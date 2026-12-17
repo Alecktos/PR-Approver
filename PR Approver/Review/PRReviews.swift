@@ -12,6 +12,8 @@ final class PRReviews {
     private(set) var commentErrors: [FindingID: String] = [:]
     private(set) var translating: Set<TranslationID> = []
     private(set) var translationErrors: [TranslationID: String] = [:]
+    /// The language each PR's review was last shown in, so a new review written in another one is translated.
+    private var shownLanguages: [PullRequest.ID: ContentLanguage] = [:]
     private var queue: [PullRequest] = []
     private var worker: Task<Void, Never>?
 
@@ -67,10 +69,17 @@ final class PRReviews {
     /// Drops the reviews and queued reviews of PRs that are no longer open.
     func keepOnly(_ openPRs: Set<PullRequest.ID>) {
         queue.removeAll { !openPRs.contains($0.id) }
+        shownLanguages = shownLanguages.filter { openPRs.contains($0.key) }
         let closed = reviews.keys.filter { !openPRs.contains($0) }
         guard !closed.isEmpty else { return }
         closed.forEach { reviews[$0] = nil }
         save()
+    }
+
+    /// Shows the PR's review in the language, which Claude translates it into when it was written in another.
+    func show(_ pr: PullRequest.ID, in language: ContentLanguage) async {
+        shownLanguages[pr] = language
+        await translate(pr, to: language)
     }
 
     /// Asks Claude to translate the PR's review, unless it already has the language.
@@ -128,6 +137,9 @@ final class PRReviews {
             reviews[pr.id] = try await ClaudeReviewer.review(pr, in: .chosen)
             failures[pr.id] = nil
             save()
+            if let language = shownLanguages[pr.id] {
+                Task { await translate(pr.id, to: language) }
+            }
         } catch {
             failures[pr.id] = Failure(commit: pr.headCommit, message: error.localizedDescription)
         }

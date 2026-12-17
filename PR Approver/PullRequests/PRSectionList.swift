@@ -6,7 +6,7 @@ import SwiftUI
 struct PRSectionList: View {
     let sections: [PRSection]
     @Binding var selection: Set<PullRequest.ID>
-    var approvals: ApprovalModel?
+    var approvals: PRList?
     var reviews: PRReviews?
     @Environment(\.openURL) private var openURL
     @Environment(\.openWindow) private var openWindow
@@ -52,7 +52,7 @@ struct PRSectionList: View {
 
 private struct PRRow: View {
     let pr: PullRequest
-    let approvals: ApprovalModel?
+    let approvals: PRList?
     let reviews: PRReviews?
 
     var body: some View {
@@ -104,7 +104,7 @@ private struct PRRow: View {
 
 private struct ApproveButton: View {
     let pr: PullRequest
-    let approvals: ApprovalModel
+    let approvals: PRList
 
     var body: some View {
         if approvals.approving.contains(pr.id) {

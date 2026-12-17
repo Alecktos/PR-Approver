@@ -10,6 +10,8 @@ final class PRWalkthroughs {
     private(set) var failures: [PullRequest.ID: String] = [:]
     private(set) var translating: Set<TranslationID> = []
     private(set) var translationErrors: [TranslationID: String] = [:]
+    /// The language each PR's walkthrough was last shown in, so a new one written in another is translated.
+    private var shownLanguages: [PullRequest.ID: ContentLanguage] = [:]
 
     private static let archive = URL.appSupportFolder.appending(path: "walkthroughs.json")
 
@@ -26,10 +28,19 @@ final class PRWalkthroughs {
             do {
                 walkthroughs[pr.id] = try await ClaudeWalkthrough.make(pr, in: .chosen)
                 save()
+                if let language = shownLanguages[pr.id] {
+                    Task { await translate(pr.id, to: language) }
+                }
             } catch {
                 failures[pr.id] = error.localizedDescription
             }
         }
+    }
+
+    /// Shows the PR's walkthrough in the language, which Claude translates it into when it was written in another.
+    func show(_ pr: PullRequest.ID, in language: ContentLanguage) async {
+        shownLanguages[pr] = language
+        await translate(pr, to: language)
     }
 
     /// Asks Claude to translate the PR's walkthrough, unless it already has the language.
@@ -50,6 +61,7 @@ final class PRWalkthroughs {
 
     /// Drops the walkthroughs of PRs that are no longer open.
     func keepOnly(_ openPRs: Set<PullRequest.ID>) {
+        shownLanguages = shownLanguages.filter { openPRs.contains($0.key) }
         let closed = walkthroughs.keys.filter { !openPRs.contains($0) }
         guard !closed.isEmpty else { return }
         closed.forEach { walkthroughs[$0] = nil }
