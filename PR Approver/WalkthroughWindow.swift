@@ -27,12 +27,16 @@ struct WalkthroughWindow: View {
 private struct WalkthroughLoader: View {
     let pr: PullRequest
     let walkthroughs: PRWalkthroughs
+    @AppStorage(ContentLanguage.storageKey) private var language = ContentLanguage.app
+
+    private var translation: TranslationID { TranslationID(pr: pr.id, language: language) }
 
     var body: some View {
         Group {
             if let walkthrough = walkthroughs.walkthroughs[pr.id] {
-                WalkthroughTour(walkthrough: walkthrough, pr: pr, walkthroughs: walkthroughs)
+                WalkthroughTour(walkthrough: walkthrough.in(language) ?? walkthrough, pr: pr, walkthroughs: walkthroughs)
                     .id(walkthrough.date)
+                    .safeAreaInset(edge: .top, spacing: 0) { translationBar }
             } else if walkthroughs.making.contains(pr.id) {
                 PlanningRoute()
             } else if let failure = walkthroughs.failures[pr.id] {
@@ -48,10 +52,37 @@ private struct WalkthroughLoader: View {
             }
         }
         .frame(minWidth: 820, minHeight: 520)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                ContentLanguagePicker()
+            }
+        }
         .onAppear {
             if walkthroughs.walkthroughs[pr.id] == nil, walkthroughs.failures[pr.id] == nil {
                 walkthroughs.make(pr)
             }
+        }
+        .task(id: [AnyHashable(translation), AnyHashable(walkthroughs.walkthroughs[pr.id]?.date)]) {
+            await walkthroughs.translate(pr.id, to: language)
+        }
+    }
+
+    @ViewBuilder
+    private var translationBar: some View {
+        if walkthroughs.translating.contains(translation) || walkthroughs.translationErrors[translation] != nil {
+            VStack(spacing: 0) {
+                TranslationStatus(
+                    language: language,
+                    isTranslating: walkthroughs.translating.contains(translation),
+                    error: walkthroughs.translationErrors[translation]
+                ) {
+                    Task { await walkthroughs.translate(pr.id, to: language) }
+                }
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity)
+                Divider()
+            }
+            .background(.bar)
         }
     }
 }

@@ -8,6 +8,8 @@ final class PRWalkthroughs {
     private(set) var walkthroughs: [PullRequest.ID: PRWalkthrough]
     private(set) var making: Set<PullRequest.ID> = []
     private(set) var failures: [PullRequest.ID: String] = [:]
+    private(set) var translating: Set<TranslationID> = []
+    private(set) var translationErrors: [TranslationID: String] = [:]
 
     private static let archive = URL.appSupportFolder.appending(path: "walkthroughs.json")
 
@@ -22,11 +24,27 @@ final class PRWalkthroughs {
         Task {
             defer { making.remove(pr.id) }
             do {
-                walkthroughs[pr.id] = try await ClaudeWalkthrough.make(pr)
+                walkthroughs[pr.id] = try await ClaudeWalkthrough.make(pr, in: .chosen)
                 save()
             } catch {
                 failures[pr.id] = error.localizedDescription
             }
+        }
+    }
+
+    /// Asks Claude to translate the PR's walkthrough, unless it already has the language.
+    func translate(_ pr: PullRequest.ID, to language: ContentLanguage) async {
+        let id = TranslationID(pr: pr, language: language)
+        guard let walkthrough = walkthroughs[pr], !walkthrough.hasWording(in: language), translating.insert(id).inserted else { return }
+        translationErrors[id] = nil
+        defer { translating.remove(id) }
+        do {
+            let translation = try await ClaudeWalkthrough.translate(walkthrough, to: language)
+            guard walkthroughs[pr]?.date == walkthrough.date else { return }
+            try walkthroughs[pr]?.add(translation, in: language)
+            save()
+        } catch {
+            translationErrors[id] = error.localizedDescription
         }
     }
 

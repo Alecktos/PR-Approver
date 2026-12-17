@@ -441,6 +441,16 @@
         }
       }
     },
+    "Claude is translating into %@…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude översätter till %@…"
+          }
+        }
+      }
+    },
     "Claude: %@%@": {
       "localizations": {
         "en": {
@@ -468,6 +478,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claudes granskning misslyckades"
+          }
+        }
+      }
+    },
+    "Claude’s translation didn’t match the original.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claudes översättning stämde inte med originalet."
           }
         }
       }
@@ -1117,6 +1137,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "PR:en är inte längre öppen."
+          }
+        }
+      }
+    },
+    "The language Claude’s text is shown in": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Språket som Claudes text visas på"
           }
         }
       }

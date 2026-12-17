@@ -10,6 +10,8 @@ final class PRReviews {
     private(set) var reviewing: PullRequest.ID?
     private(set) var commenting: Set<FindingID> = []
     private(set) var commentErrors: [FindingID: String] = [:]
+    private(set) var translating: Set<TranslationID> = []
+    private(set) var translationErrors: [TranslationID: String] = [:]
     private var queue: [PullRequest] = []
     private var worker: Task<Void, Never>?
 
@@ -71,9 +73,26 @@ final class PRReviews {
         save()
     }
 
-    /// Adds the finding to the user's pending review of the PR, on its line when it has one.
-    func comment(on finding: FindingID, of pr: PullRequest) async {
-        guard let review = reviews[pr.id], review.findings.indices.contains(finding.index),
+    /// Asks Claude to translate the PR's review, unless it already has the language.
+    func translate(_ pr: PullRequest.ID, to language: ContentLanguage) async {
+        let id = TranslationID(pr: pr, language: language)
+        guard let review = reviews[pr], !review.hasWording(in: language), translating.insert(id).inserted else { return }
+        translationErrors[id] = nil
+        defer { translating.remove(id) }
+        do {
+            let translation = try await ClaudeReviewer.translate(review, to: language)
+            guard reviews[pr]?.date == review.date else { return }
+            try reviews[pr]?.add(translation, in: language)
+            save()
+        } catch {
+            translationErrors[id] = error.localizedDescription
+        }
+    }
+
+    /// Adds the finding, in the language it's shown in, to the user's pending
+    /// review of the PR, on its line when it has one.
+    func comment(on finding: FindingID, of pr: PullRequest, in language: ContentLanguage) async {
+        guard let review = reviews[pr.id]?.in(language), review.findings.indices.contains(finding.index),
               review.findings[finding.index].comment == nil, !commenting.contains(finding) else { return }
         let published = review.findings[finding.index]
         commenting.insert(finding)
@@ -82,7 +101,7 @@ final class PRReviews {
         do {
             let client = GitHubClient(token: try await GitHubToken.load())
             let url = try await client.comment(
-                published.commentBody, on: pr, path: published.path, line: published.line, commit: review.commit
+                published.commentBody(in: language), on: pr, path: published.path, line: published.line, commit: review.commit
             )
             guard reviews[pr.id]?.date == review.date else { return }
             reviews[pr.id]?.findings[finding.index].comment = url
@@ -106,7 +125,7 @@ final class PRReviews {
         reviewing = pr.id
         defer { reviewing = nil }
         do {
-            reviews[pr.id] = try await ClaudeReviewer.review(pr)
+            reviews[pr.id] = try await ClaudeReviewer.review(pr, in: .chosen)
             failures[pr.id] = nil
             save()
         } catch {

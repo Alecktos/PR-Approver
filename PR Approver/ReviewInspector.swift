@@ -26,6 +26,9 @@ private struct ReviewDetail: View {
     let pr: PullRequest
     let reviews: PRReviews
     @Environment(\.openWindow) private var openWindow
+    @AppStorage(ContentLanguage.storageKey) private var language = ContentLanguage.app
+
+    private var translation: TranslationID { TranslationID(pr: pr.id, language: language) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -35,7 +38,15 @@ private struct ReviewDetail: View {
             }
             activity
             if let review = reviews.reviews[pr.id] {
-                ReviewContent(review: review, pr: pr, reviews: reviews)
+                ContentLanguagePicker()
+                TranslationStatus(
+                    language: language,
+                    isTranslating: reviews.translating.contains(translation),
+                    error: reviews.translationErrors[translation]
+                ) {
+                    Task { await reviews.translate(pr.id, to: language) }
+                }
+                ReviewContent(review: review.in(language) ?? review, pr: pr, reviews: reviews)
             }
             HStack {
                 Button(reviews.reviews[pr.id] == nil ? "Review with Claude" : "Review Again") {
@@ -48,6 +59,9 @@ private struct ReviewDetail: View {
             }
         }
         .textSelection(.enabled)
+        .task(id: [AnyHashable(translation), AnyHashable(reviews.reviews[pr.id]?.date)]) {
+            await reviews.translate(pr.id, to: language)
+        }
     }
 
     @ViewBuilder
@@ -91,6 +105,7 @@ private struct ReviewContent: View {
             ForEach(review.findings.indices, id: \.self) { index in
                 FindingView(
                     finding: review.findings[index],
+                    language: review.language,
                     id: PRReviews.FindingID(pr: pr.id, index: index),
                     pr: pr,
                     reviews: reviews
@@ -102,6 +117,7 @@ private struct ReviewContent: View {
 
 private struct FindingView: View {
     let finding: PRReview.Finding
+    let language: ContentLanguage
     let id: PRReviews.FindingID
     let pr: PullRequest
     let reviews: PRReviews
@@ -111,7 +127,7 @@ private struct FindingView: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
                     LevelLabel(level: finding.level)
-                    Text(finding.localizedCategory).foregroundStyle(.secondary)
+                    Text(finding.categoryTitle).foregroundStyle(.secondary)
                 }
                 .font(.subheadline.weight(.medium))
                 Text(finding.title).font(.headline)
@@ -144,7 +160,7 @@ private extension FindingView {
             }
         } else {
             Button(finding.path == nil ? "Comment on PR" : "Comment on Line", systemImage: "text.bubble") {
-                Task { await reviews.comment(on: id, of: pr) }
+                Task { await reviews.comment(on: id, of: pr, in: language) }
             }
             if let error = reviews.commentErrors[id] {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
@@ -159,9 +175,9 @@ private struct LevelLabel: View {
 
     var body: some View {
         switch level {
-        case .blocking: Label(level.title, systemImage: "xmark.octagon.fill").foregroundStyle(.attention)
-        case .shouldFix: Label(level.title, systemImage: "exclamationmark.triangle.fill")
-        case .nit: Label(level.title, systemImage: "lightbulb").foregroundStyle(.muted)
+        case .blocking: Label(String(localized: level.title), systemImage: "xmark.octagon.fill").foregroundStyle(.attention)
+        case .shouldFix: Label(String(localized: level.title), systemImage: "exclamationmark.triangle.fill")
+        case .nit: Label(String(localized: level.title), systemImage: "lightbulb").foregroundStyle(.muted)
         }
     }
 }
