@@ -27,8 +27,12 @@ enum GitHubAPIError: LocalizedError {
     }
 }
 
-struct GitHubClient {
+public struct GitHubClient {
     let token: String
+
+    public init(token: String) {
+        self.token = token
+    }
 
     private static let endpoint = URL(string: "https://api.github.com/graphql")!
 
@@ -133,7 +137,7 @@ struct GitHubClient {
         }
         """
 
-    func fetchDependabotReviewRequested() async throws -> [PullRequest] {
+    public func fetchDependabotReviewRequested() async throws -> [PullRequest] {
         let data: SearchData = try await send(
             Self.searchQuery,
             variables: ["q": "\(Self.openDependabotPRs) review-requested:@me"]
@@ -141,7 +145,7 @@ struct GitHubClient {
         return data.search.pullRequests
     }
 
-    func fetchInvolved() async throws -> [Involvement: [PullRequest]] {
+    public func fetchInvolved() async throws -> [Involvement: [PullRequest]] {
         let data: InvolvedData = try await send(Self.involvedQuery, variables: [
             "reviewRequested": "\(Self.openHumanPRs) review-requested:@me",
             "authored": "\(Self.openHumanPRs) author:@me",
@@ -154,11 +158,11 @@ struct GitHubClient {
         ]
     }
 
-    func fetchApprovedByMe() async throws -> [PullRequest] {
+    public func fetchApprovedByMe() async throws -> [PullRequest] {
         try await fetchApprovedByMe(among: Self.openHumanPRs)
     }
 
-    func fetchDependabotApprovedByMe() async throws -> [PullRequest] {
+    public func fetchDependabotApprovedByMe() async throws -> [PullRequest] {
         try await fetchApprovedByMe(among: Self.openDependabotPRs)
     }
 
@@ -172,7 +176,7 @@ struct GitHubClient {
 
     /// Approves the PR's current head, after checking that its CI isn't failing:
     /// the checks shown in the list may be older than the last push.
-    func approve(_ pr: PullRequest) async throws {
+    public func approve(_ pr: PullRequest) async throws {
         let head: HeadData = try await send(Self.headQuery, variables: ["id": pr.id])
         guard head.node.checks != .failure else { throw ApprovalError.failingChecks }
         let _: IgnoredData = try await send(Self.approveMutation, variables: ["id": pr.id, "commit": head.node.headRefOid])
@@ -182,7 +186,7 @@ struct GitHubClient {
     /// the commit it was written for when there is none, and returns the
     /// review's URL. The comment goes on its line, or into the review's body
     /// when it names no line. The user submits the review on GitHub.
-    func comment(_ body: String, on pr: PullRequest, path: String?, line: Int?, commit: String) async throws -> URL {
+    public func comment(_ body: String, on pr: PullRequest, path: String?, line: Int?, commit: String) async throws -> URL {
         let thread = path.flatMap { path in line.map { DraftThread(path: path, line: $0, body: body) } }
         guard let pending = try await pendingReview(of: pr) else {
             let variables = StartReviewVariables(

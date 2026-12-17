@@ -1,3 +1,4 @@
+import PRApproverCore
 import Sparkle
 import SwiftUI
 

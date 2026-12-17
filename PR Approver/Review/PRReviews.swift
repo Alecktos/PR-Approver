@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PRApproverCore
 
 /// Claude's reviews of pull requests. Reviews run one at a time, and finished
 /// ones are saved so they are still there the next time the app opens.

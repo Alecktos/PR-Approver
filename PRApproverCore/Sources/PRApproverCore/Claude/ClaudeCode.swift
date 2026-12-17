@@ -15,7 +15,7 @@ enum ClaudeCodeError: LocalizedError {
 }
 
 /// Runs Claude Code on a pull request, allowed at most to read the PR and code on GitHub.
-enum ClaudeCode {
+public enum ClaudeCode {
     enum Access {
         case readGitHub
         /// For work on text that's already in the prompt, such as translating it.
@@ -23,11 +23,16 @@ enum ClaudeCode {
     }
 
     /// A conversation that Claude Code saves between runs, so each run can continue it.
-    struct Session {
+    public struct Session {
         let id: UUID
         let isNew: Bool
 
-        fileprivate var arguments: [String] {
+        public init(id: UUID, isNew: Bool) {
+            self.id = id
+            self.isNew = isNew
+        }
+
+        var arguments: [String] {
             [isNew ? "--session-id" : "--resume", id.uuidString.lowercased()]
         }
     }
@@ -41,17 +46,16 @@ enum ClaudeCode {
     }
 
     /// Claude's answer to the prompt, as the next turn of the session.
-    static func reply(to prompt: String, in session: Session) async throws -> String {
+    public static func reply(to prompt: String, in session: Session) async throws -> String {
         let output: Output<String> = try await run(session.arguments, access: .readGitHub, prompt: prompt)
         guard let reply = output.result, !reply.isEmpty else { throw ClaudeCodeError.failed(details: "") }
         return reply
     }
 
-    /// The tool options come first because they take lists, which would otherwise swallow the arguments after them.
     private static func run<Content: Decodable>(_ arguments: [String], access: Access, prompt: String) async throws -> Output<Content> {
         guard let claude = CommandLineTool.locate("claude") else { throw ClaudeCodeError.claudeNotFound }
         try FileManager.default.createDirectory(at: workingFolder, withIntermediateDirectories: true)
-        let result = try await claude.run(commonArguments + toolArguments(for: access) + arguments + [prompt], in: workingFolder)
+        let result = try await claude.run(commandLine(arguments, access: access, prompt: prompt), in: workingFolder)
 
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
@@ -60,6 +64,11 @@ enum ClaudeCode {
         }
         guard !output.isError else { throw ClaudeCodeError.failed(details: output.result ?? "") }
         return output
+    }
+
+    /// The tool options come first because they take lists, which would otherwise swallow the arguments after them.
+    static func commandLine(_ arguments: [String], access: Access, prompt: String) -> [String] {
+        commonArguments + toolArguments(for: access) + arguments + [prompt]
     }
 
     /// An empty folder, so that no project's settings or instructions apply.

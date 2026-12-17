@@ -1,4 +1,5 @@
 import AppKit
+import PRApproverCore
 import UserNotifications
 
 /// Notifies the user when someone approves one of their PRs. The approvers

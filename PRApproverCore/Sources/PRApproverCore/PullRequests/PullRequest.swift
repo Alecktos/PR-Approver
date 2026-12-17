@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-enum CheckState {
+public nonisolated enum CheckState {
     case success, pending, failure, none
 
     init(rollupState: String?) {
@@ -14,7 +14,7 @@ enum CheckState {
     }
 }
 
-enum ReviewDecision {
+public nonisolated enum ReviewDecision {
     case approved, changesRequested, reviewRequired, none
 
     init(rawDecision: String?) {
@@ -27,25 +27,25 @@ enum ReviewDecision {
     }
 }
 
-struct PullRequest: Identifiable, Hashable {
-    let id: String
-    let repository: String
-    let number: Int
-    let title: String
-    let author: String
-    let url: URL
-    let createdAt: Date
-    let isDraft: Bool
-    let headCommit: String
-    let checks: CheckState
-    let review: ReviewDecision
-    let approvedBy: [String]
+public nonisolated struct PullRequest: Identifiable, Hashable {
+    public let id: String
+    public let repository: String
+    public let number: Int
+    public let title: String
+    public let author: String
+    public let url: URL
+    public let createdAt: Date
+    public let isDraft: Bool
+    public let headCommit: String
+    public let checks: CheckState
+    public let review: ReviewDecision
+    public let approvedBy: [String]
 }
 
 extension PullRequest {
     /// Links to the file, or its line, in the PR's Files Changed view, where
     /// GitHub anchors each file by the SHA-256 of its path.
-    func changesURL(path: String, line: Int?) -> URL? {
+    public func changesURL(path: String, line: Int?) -> URL? {
         let fileAnchor = SHA256.hash(data: Data(path.utf8)).map { String(format: "%02x", $0) }.joined()
         let lineAnchor = line.map { "R\($0)" } ?? ""
         return URL(string: "\(url.absoluteString)/files#diff-\(fileAnchor)\(lineAnchor)")

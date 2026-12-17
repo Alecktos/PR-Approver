@@ -1,3 +1,4 @@
+import PRApproverCore
 import SwiftUI
 
 /// Shows Claude's review of the selected pull request.

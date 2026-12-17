@@ -1,13 +1,13 @@
 import Foundation
 
 /// Claude's review of a pull request at one commit.
-struct PRReview: Codable {
-    let commit: String
-    let date: Date
+public nonisolated struct PRReview: Codable {
+    public let commit: String
+    public let date: Date
     /// The language Claude wrote the review in.
-    let language: ContentLanguage
-    let summary: String
-    var findings: [Finding]
+    public let language: ContentLanguage
+    public let summary: String
+    public var findings: [Finding]
     private(set) var translations: [ContentLanguage: Wording] = [:]
 
     init(commit: String, date: Date, language: ContentLanguage, summary: String, findings: [Finding]) {
@@ -19,7 +19,7 @@ struct PRReview: Codable {
     }
 
     /// Reviews saved before they could be translated were all written in English.
-    init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         commit = try container.decode(String.self, forKey: .commit)
         date = try container.decode(Date.self, forKey: .date)
@@ -30,8 +30,8 @@ struct PRReview: Codable {
     }
 
     /// The text of a review, apart from what stays the same in every language.
-    struct Wording: Codable {
-        let summary: String
+    public struct Wording: Codable {
+        public let summary: String
         let findings: [FindingWording]
     }
 
@@ -41,22 +41,22 @@ struct PRReview: Codable {
         let fix: String
     }
 
-    struct Finding: Codable, Hashable {
-        let level: Level
+    public struct Finding: Codable, Hashable {
+        public let level: Level
         let category: String
-        let title: String
-        let path: String?
-        let line: Int?
-        let details: String
-        let fix: String
+        public let title: String
+        public let path: String?
+        public let line: Int?
+        public let details: String
+        public let fix: String
         /// The pending GitHub review it was added to.
-        var comment: URL?
+        public var comment: URL?
     }
 
-    enum Level: String, Codable, CaseIterable {
+    public enum Level: String, Codable, CaseIterable {
         case blocking, shouldFix, nit
 
-        var title: LocalizedStringResource {
+        public var title: LocalizedStringResource {
             switch self {
             case .blocking: "Blocking"
             case .shouldFix: "Should fix"
@@ -65,11 +65,11 @@ struct PRReview: Codable {
         }
     }
 
-    func isOutdated(for pr: PullRequest) -> Bool {
+    public func isOutdated(for pr: PullRequest) -> Bool {
         commit != pr.headCommit
     }
 
-    func count(_ level: Level) -> Int {
+    public func count(_ level: Level) -> Int {
         findings.count { $0.level == level }
     }
 
@@ -77,12 +77,12 @@ struct PRReview: Codable {
         Wording(summary: summary, findings: findings.map { FindingWording(title: $0.title, details: $0.details, fix: $0.fix) })
     }
 
-    func hasWording(in language: ContentLanguage) -> Bool {
+    public func hasWording(in language: ContentLanguage) -> Bool {
         language == self.language || translations[language] != nil
     }
 
     /// The review written in the language, or nil until it's been translated into it.
-    func `in`(_ language: ContentLanguage) -> PRReview? {
+    public func `in`(_ language: ContentLanguage) -> PRReview? {
         guard language != self.language else { return self }
         guard let translation = translations[language] else { return nil }
         var translated = PRReview(commit: commit, date: date, language: language, summary: translation.summary, findings: [])
@@ -95,7 +95,7 @@ struct PRReview: Codable {
         return translated
     }
 
-    mutating func add(_ translation: Wording, in language: ContentLanguage) throws {
+    public mutating func add(_ translation: Wording, in language: ContentLanguage) throws {
         guard translation.findings.count == findings.count else { throw TranslationError.changedStructure }
         translations[language] = translation
     }
@@ -103,7 +103,7 @@ struct PRReview: Codable {
 
 extension PRReview.Finding {
     /// The comment on GitHub, in the language the finding is written in.
-    func commentBody(in language: ContentLanguage) -> String {
+    public func commentBody(in language: ContentLanguage) -> String {
         """
         **\(language.string(level.title)) · \(language.string(categoryTitle)): \(title)**
 
@@ -114,7 +114,7 @@ extension PRReview.Finding {
     }
 
     /// Claude names the category in English, from the review schema's list.
-    var categoryTitle: LocalizedStringResource {
+    public var categoryTitle: LocalizedStringResource {
         switch category {
         case "Bug": "Bug"
         case "Security": "Security"
@@ -127,12 +127,12 @@ extension PRReview.Finding {
         }
     }
 
-    var location: String? {
+    public var location: String? {
         guard let path else { return nil }
         return line.map { "\(path):\($0)" } ?? path
     }
 
-    func url(in pr: PullRequest) -> URL? {
+    public func url(in pr: PullRequest) -> URL? {
         path.flatMap { pr.changesURL(path: $0, line: line) }
     }
 }

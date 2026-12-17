@@ -1,13 +1,13 @@
 import Foundation
 
 /// Claude's guided route through a pull request's changes at one commit.
-struct PRWalkthrough: Codable {
-    let commit: String
-    let date: Date
+public nonisolated struct PRWalkthrough: Codable {
+    public let commit: String
+    public let date: Date
     /// The language Claude wrote the walkthrough in.
-    let language: ContentLanguage
-    let overview: String
-    let stops: [Stop]
+    public let language: ContentLanguage
+    public let overview: String
+    public let stops: [Stop]
     private(set) var translations: [ContentLanguage: Wording] = [:]
 
     init(commit: String, date: Date, language: ContentLanguage, overview: String, stops: [Stop]) {
@@ -19,7 +19,7 @@ struct PRWalkthrough: Codable {
     }
 
     /// Walkthroughs saved before they could be translated were written in the app's language.
-    init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         commit = try container.decode(String.self, forKey: .commit)
         date = try container.decode(Date.self, forKey: .date)
@@ -30,8 +30,8 @@ struct PRWalkthrough: Codable {
     }
 
     /// The text of a walkthrough, apart from the code and what stays the same in every language.
-    struct Wording: Codable {
-        let overview: String
+    public struct Wording: Codable {
+        public let overview: String
         let stops: [StopWording]
     }
 
@@ -41,34 +41,34 @@ struct PRWalkthrough: Codable {
         let watchFor: String?
     }
 
-    struct Stop: Codable, Hashable {
-        let title: String
-        let role: Role
-        let path: String
-        let explanation: String
-        let watchFor: String?
-        let lines: [Line]
+    public struct Stop: Codable, Hashable {
+        public let title: String
+        public let role: Role
+        public let path: String
+        public let explanation: String
+        public let watchFor: String?
+        public let lines: [Line]
 
-        var firstLineNumber: Int? {
+        public var firstLineNumber: Int? {
             lines.lazy.compactMap(\.number).first
         }
     }
 
-    enum Role: String, Codable {
+    public enum Role: String, Codable {
         case entryPoint, coreLogic, data, userInterface, integration, tests, configuration
     }
 
-    struct Line: Codable, Hashable {
-        let kind: Kind
-        let number: Int?
-        let text: String
+    public struct Line: Codable, Hashable {
+        public let kind: Kind
+        public let number: Int?
+        public let text: String
     }
 
-    enum Kind: String, Codable {
+    public enum Kind: String, Codable {
         case added, removed, context
     }
 
-    func isOutdated(for pr: PullRequest) -> Bool {
+    public func isOutdated(for pr: PullRequest) -> Bool {
         commit != pr.headCommit
     }
 
@@ -76,12 +76,12 @@ struct PRWalkthrough: Codable {
         Wording(overview: overview, stops: stops.map { StopWording(title: $0.title, explanation: $0.explanation, watchFor: $0.watchFor) })
     }
 
-    func hasWording(in language: ContentLanguage) -> Bool {
+    public func hasWording(in language: ContentLanguage) -> Bool {
         language == self.language || translations[language] != nil
     }
 
     /// The walkthrough written in the language, or nil until it's been translated into it.
-    func `in`(_ language: ContentLanguage) -> PRWalkthrough? {
+    public func `in`(_ language: ContentLanguage) -> PRWalkthrough? {
         guard language != self.language else { return self }
         guard let translation = translations[language] else { return nil }
         let translatedStops = zip(stops, translation.stops).map { stop, wording in
@@ -93,7 +93,7 @@ struct PRWalkthrough: Codable {
         return PRWalkthrough(commit: commit, date: date, language: language, overview: translation.overview, stops: translatedStops)
     }
 
-    mutating func add(_ translation: Wording, in language: ContentLanguage) throws {
+    public mutating func add(_ translation: Wording, in language: ContentLanguage) throws {
         guard translation.stops.count == stops.count else { throw TranslationError.changedStructure }
         translations[language] = translation
     }

@@ -1,3 +1,4 @@
+import PRApproverCore
 import SwiftUI
 
 /// Switches the language reviews and walkthroughs are shown in.

@@ -1,3 +1,4 @@
+import PRApproverCore
 import SwiftUI
 
 /// Claude's Markdown, with fenced code blocks shown as code and the rest as

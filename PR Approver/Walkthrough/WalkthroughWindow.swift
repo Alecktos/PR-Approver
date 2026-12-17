@@ -1,3 +1,4 @@
+import PRApproverCore
 import SwiftUI
 
 /// Claude's guided route through a pull request's changes, one stop at a time.

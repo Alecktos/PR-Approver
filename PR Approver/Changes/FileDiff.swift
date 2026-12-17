@@ -1,3 +1,4 @@
+import PRApproverCore
 import SwiftUI
 
 struct FileDiff: View {
@@ -234,16 +235,5 @@ private struct DiffLineRow: View {
         if isSelected { return AnyShapeStyle(.tint.opacity(0.25)) }
         if line.kind == .hunk { return AnyShapeStyle(.background.secondary) }
         return AnyShapeStyle((tint ?? .clear).opacity(0.12))
-    }
-}
-
-private extension DiffLine.Kind {
-    var side: DiffSide {
-        switch self {
-        case .hunk: .hunk
-        case .added: .added
-        case .removed: .removed
-        case .context: .both
-        }
     }
 }

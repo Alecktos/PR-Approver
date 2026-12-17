@@ -2,13 +2,13 @@ import Foundation
 
 /// A folder or file in the tree of changed files. Folders with a single
 /// subfolder are merged into one row, as GitHub does.
-struct FileTreeNode: Identifiable, Hashable {
-    let id: String
-    let name: String
-    let file: ChangedFile?
-    let children: [FileTreeNode]?
+public nonisolated struct FileTreeNode: Identifiable, Hashable {
+    public let id: String
+    public let name: String
+    public let file: ChangedFile?
+    public let children: [FileTreeNode]?
 
-    static func tree(of files: [ChangedFile]) -> [FileTreeNode] {
+    public static func tree(of files: [ChangedFile]) -> [FileTreeNode] {
         nodes(for: files.map { ($0.path.split(separator: "/"), $0) }, under: "")
     }
 

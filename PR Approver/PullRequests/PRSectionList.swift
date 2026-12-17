@@ -1,3 +1,4 @@
+import PRApproverCore
 import SwiftUI
 
 /// Lists pull requests in sections. Rows offer Approve when given the model

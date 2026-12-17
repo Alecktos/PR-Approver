@@ -1,38 +1,38 @@
 import Foundation
 
 /// A file the pull request changes, with its diff as GitHub shows it.
-struct ChangedFile: Identifiable, Hashable {
-    let path: String
-    let previousPath: String?
-    let status: Status
-    let additions: Int
-    let deletions: Int
+public nonisolated struct ChangedFile: Identifiable, Hashable {
+    public let path: String
+    public let previousPath: String?
+    public let status: Status
+    public let additions: Int
+    public let deletions: Int
     /// Nil when GitHub shows no diff, as for binary files and very large diffs.
-    let lines: [DiffLine]?
+    public let lines: [DiffLine]?
 
-    var id: String { path }
+    public var id: String { path }
 
-    enum Status: Hashable {
+    public enum Status: Hashable {
         case added, removed, modified, renamed, other
     }
 }
 
-struct DiffLine: Hashable {
-    let kind: Kind
-    let oldNumber: Int?
-    let newNumber: Int?
-    let text: String
+public nonisolated struct DiffLine: Hashable {
+    public let kind: Kind
+    public let oldNumber: Int?
+    public let newNumber: Int?
+    public let text: String
 
-    enum Kind: Hashable {
+    public enum Kind: Hashable {
         case hunk, added, removed, context
     }
 
-    var number: Int? { newNumber ?? oldNumber }
+    public var number: Int? { newNumber ?? oldNumber }
 }
 
-extension DiffLine {
+nonisolated extension DiffLine {
     /// The lines of a unified diff patch, numbered as in the old and new file.
-    static func lines(ofPatch patch: String) -> [DiffLine] {
+    public static func lines(ofPatch patch: String) -> [DiffLine] {
         var oldNumber = 0
         var newNumber = 0
         var lines: [DiffLine] = []
@@ -67,22 +67,33 @@ extension DiffLine {
     }
 }
 
-extension [DiffLine] {
+nonisolated extension [DiffLine] {
     /// The line numbers of the lines in the range, as the developer sees them, such as `42–45`.
-    func numbers(in range: ClosedRange<Int>) -> String? {
+    public func numbers(in range: ClosedRange<Int>) -> String? {
         let numbers = self[range].compactMap { $0.kind == .hunk ? nil : $0.number }
         guard let first = numbers.first, let last = numbers.last else { return nil }
         return first == last ? "\(first)" : "\(first)–\(last)"
     }
 }
 
-extension DiffLine {
+nonisolated extension DiffLine {
     /// The line as a diff shows it, marked `+`, `-` or a space.
-    var diffText: String {
+    public var diffText: String {
         switch kind {
         case .added: "+\(text)"
         case .removed: "-\(text)"
         case .context, .hunk: " \(text)"
+        }
+    }
+}
+
+nonisolated extension DiffLine.Kind {
+    public var side: DiffSide {
+        switch self {
+        case .hunk: .hunk
+        case .added: .added
+        case .removed: .removed
+        case .context: .both
         }
     }
 }

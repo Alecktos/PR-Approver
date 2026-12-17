@@ -1,3 +1,4 @@
+import PRApproverCore
 import SwiftUI
 
 /// Lines from the diff, with added lines in blue marked + and removed lines in

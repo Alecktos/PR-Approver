@@ -2,7 +2,7 @@ import Foundation
 
 extension GitHubClient {
     /// The files the PR changes. GitHub lists at most 3,000 of them.
-    func changedFiles(of pr: PullRequest) async throws -> [ChangedFile] {
+    public func changedFiles(of pr: PullRequest) async throws -> [ChangedFile] {
         var files: [ChangedFile] = []
         for page in 1...Self.maxChangedFilePages {
             let entries: [FileEntry] = try await get("repos/\(pr.repository)/pulls/\(pr.number)/files", query: [

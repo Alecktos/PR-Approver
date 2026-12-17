@@ -2,22 +2,22 @@ import Foundation
 
 /// The language Claude writes reviews and walkthroughs in, which the user can
 /// switch between without changing the language of the rest of the app.
-enum ContentLanguage: String, Codable, CaseIterable, CodingKeyRepresentable {
+public nonisolated enum ContentLanguage: String, Codable, CaseIterable, CodingKeyRepresentable {
     case english, swedish
 
-    static let storageKey = "contentLanguage"
+    public static let storageKey = "contentLanguage"
 
     /// The choice in the review and walkthrough switches, which starts out as the app's own language.
-    static var chosen: ContentLanguage {
+    public static var chosen: ContentLanguage {
         UserDefaults.standard.string(forKey: storageKey).flatMap(ContentLanguage.init) ?? app
     }
 
-    static var app: ContentLanguage {
+    public static var app: ContentLanguage {
         Bundle.main.preferredLocalizations.first == "sv" ? .swedish : .english
     }
 
     /// The language's own name, as the switch shows it.
-    var name: String {
+    public var name: String {
         switch self {
         case .english: "English"
         case .swedish: "Svenska"

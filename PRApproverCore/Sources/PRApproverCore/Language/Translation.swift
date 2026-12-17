@@ -1,9 +1,14 @@
 import Foundation
 
 /// A translation of a PR's review or walkthrough into a language.
-struct TranslationID: Hashable {
+public nonisolated struct TranslationID: Hashable {
     let pr: PullRequest.ID
-    let language: ContentLanguage
+    public let language: ContentLanguage
+
+    public init(pr: PullRequest.ID, language: ContentLanguage) {
+        self.pr = pr
+        self.language = language
+    }
 }
 
 enum TranslationError: LocalizedError {

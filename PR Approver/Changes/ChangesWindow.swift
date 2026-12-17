@@ -1,3 +1,4 @@
+import PRApproverCore
 import SwiftUI
 
 /// The pull request's changed files, with a conversation with Claude about

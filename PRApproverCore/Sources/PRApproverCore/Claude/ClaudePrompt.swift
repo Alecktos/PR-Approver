@@ -1,7 +1,7 @@
 import Foundation
 
 /// What Claude is asked to do with a pull request.
-enum ClaudePrompt {
+public enum ClaudePrompt {
     static func reviewing(_ pr: URL, in language: ContentLanguage) -> String {
         """
         Review the GitHub pull request \(pr.absoluteString) and return the findings. PR Approver shows them in the app, so the result is data, not a document: never write a file, publish an artifact or post anything.
@@ -110,7 +110,7 @@ enum ClaudePrompt {
     }
 
     /// The first message of a conversation about a PR, with Claude's review of it when there is one.
-    static func chatting(about pr: URL, review: PRReview?, firstMessage: String) -> String {
+    public static func chatting(about pr: URL, review: PRReview?, firstMessage: String) -> String {
         """
         You are talking with a developer about the GitHub pull request \(pr.absoluteString), in PR Approver, an app for reviewing PRs. Answer their questions about the PR: what it changes, why, how parts of it work, what could go wrong, and what to ask its author. Read the PR and its code to answer, and say which file and line you mean. Never post, comment, approve or change anything.
 
@@ -137,7 +137,7 @@ enum ClaudePrompt {
     }
 
     /// A developer's question, with what it's about.
-    static func question(_ text: String, about subject: PRChat.Subject) -> String {
+    public static func question(_ text: String, about subject: PRChat.Subject) -> String {
         let context = switch subject {
         case .pullRequest:
             "About the PR as a whole:"

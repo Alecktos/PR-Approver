@@ -14,6 +14,10 @@
   },
   "packages": [
     {
+      "kind": "local",
+      "path": "PRApproverCore",
+    },
+    {
       "kind": "remote",
       "repository": "https://github.com/sparkle-project/Sparkle",
       "version": {
@@ -43,6 +47,11 @@
         "resources",
       ],
       "package-product-members": [
+        {
+          "package": "PRApproverCore",
+          "product-name": "PRApproverCore",
+          "build-phase": { "build-phase": "frameworks" },
+        },
         {
           "package": "Sparkle",
           "product-name": "Sparkle",

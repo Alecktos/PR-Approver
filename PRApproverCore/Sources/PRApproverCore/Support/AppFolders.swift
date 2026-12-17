@@ -1,7 +1,7 @@
 import Foundation
 
 extension URL {
-    static var appSupportFolder: URL {
+    public static var appSupportFolder: URL {
         applicationSupportDirectory.appending(path: appFolderName, directoryHint: .isDirectory)
     }
 

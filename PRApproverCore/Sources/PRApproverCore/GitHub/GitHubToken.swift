@@ -21,8 +21,8 @@ extension CommandLineTool {
     }
 }
 
-enum GitHubToken {
-    static func load() async throws -> String {
+public enum GitHubToken {
+    public static func load() async throws -> String {
         let result = try await CommandLineTool.gh().run(["auth", "token"])
         guard result.exitStatus == 0, !result.standardOutput.isEmpty else {
             throw GitHubTokenError.notLoggedIn(details: result.standardError)

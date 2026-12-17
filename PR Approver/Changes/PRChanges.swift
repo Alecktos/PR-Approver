@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PRApproverCore
 
 /// A pull request's changed files, what the developer has picked among them,
 /// and so what their next question to Claude is about.

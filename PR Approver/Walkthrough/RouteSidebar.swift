@@ -1,3 +1,4 @@
+import PRApproverCore
 import SwiftUI
 
 struct RouteSidebar: View {

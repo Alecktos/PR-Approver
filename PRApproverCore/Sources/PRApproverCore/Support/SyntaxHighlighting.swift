@@ -1,10 +1,10 @@
 import SwiftUI
 
 /// The languages whose code is shown with syntax highlighting.
-enum SyntaxLanguage {
+public nonisolated enum SyntaxLanguage {
     case go, typeScript, javaScript, java, php, swift
 
-    init?(path: String) {
+    public init?(path: String) {
         guard let fileExtension = path.split(separator: "/").last?.split(separator: ".").last?.lowercased() else { return nil }
         switch fileExtension {
         case "go": self = .go
@@ -18,7 +18,7 @@ enum SyntaxLanguage {
     }
 
     /// The language named after the backticks that open a Markdown code block.
-    init?(fenceInfo: String) {
+    public init?(fenceInfo: String) {
         switch fenceInfo.split(separator: " ").first?.lowercased() {
         case "go", "golang": self = .go
         case "ts", "typescript", "tsx": self = .typeScript
@@ -153,8 +153,12 @@ enum SyntaxLanguage {
 
 /// Colours code token by token. Comments and strings that span lines carry
 /// over from one line to the next through `State`.
-struct SyntaxHighlighter {
-    let language: SyntaxLanguage
+public nonisolated struct SyntaxHighlighter {
+    public let language: SyntaxLanguage
+
+    public init(language: SyntaxLanguage) {
+        self.language = language
+    }
 
     enum State: Equatable {
         case code
@@ -233,11 +237,11 @@ struct SyntaxHighlighter {
     }
 }
 
-extension SyntaxHighlighter {
+nonisolated extension SyntaxHighlighter {
     /// Highlights a diff's lines, following the old file through removed lines
     /// and the new file through added ones, so that a comment opened on one side
     /// doesn't colour the other. A hunk starts both afresh.
-    func highlight(_ lines: [(side: DiffSide, text: String)]) -> [AttributedString] {
+    public func highlight(_ lines: [(side: DiffSide, text: String)]) -> [AttributedString] {
         var old = State.code
         var new = State.code
         return lines.map { side, text in
@@ -258,20 +262,20 @@ extension SyntaxHighlighter {
     }
 
     /// Highlights code without a diff, line by line.
-    func highlight(_ code: String) -> AttributedString {
+    public func highlight(_ code: String) -> AttributedString {
         var state = State.code
         let lines = code.split(separator: "\n", omittingEmptySubsequences: false).map { highlight(String($0), state: &state) }
         return lines.dropFirst().reduce(lines.first ?? AttributedString()) { $0 + AttributedString("\n") + $1 }
     }
 }
 
-enum DiffSide {
+public nonisolated enum DiffSide {
     case hunk, removed, added, both
 }
 
 /// Colours that differ in lightness and style as well as hue: keywords are
 /// bold and comments italic, so they don't rely on telling hues apart.
-private extension SyntaxHighlighter.Token {
+private nonisolated extension SyntaxHighlighter.Token {
     var attributes: AttributeContainer {
         var attributes = AttributeContainer()
         switch self {
@@ -298,7 +302,7 @@ private extension SyntaxHighlighter.Token {
     }
 }
 
-private struct LineScanner {
+private nonisolated struct LineScanner {
     let characters: [Character]
     private(set) var position = 0
 
@@ -362,7 +366,7 @@ private struct LineScanner {
     }
 }
 
-private extension Character {
+private nonisolated extension Character {
     var isIdentifierStart: Bool { isLetter || self == "_" || self == "$" }
     var isIdentifierPart: Bool { isIdentifierStart || isNumber }
 }

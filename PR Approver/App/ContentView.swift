@@ -1,3 +1,4 @@
+import PRApproverCore
 import SwiftUI
 
 enum PRListKind: CaseIterable {

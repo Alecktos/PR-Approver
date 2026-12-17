@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PRApproverCore
 
 @Observable
 final class PRList {

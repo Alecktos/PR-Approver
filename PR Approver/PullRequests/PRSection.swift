@@ -1,4 +1,5 @@
 import Foundation
+import PRApproverCore
 
 struct PRSection: Identifiable {
     let title: String
@@ -13,9 +14,7 @@ extension [PRSection] {
     }
 }
 
-nonisolated enum Involvement: CaseIterable {
-    case reviewRequested, authored, participating
-
+extension Involvement {
     var title: String {
         switch self {
         case .reviewRequested: String(localized: "Review Requested")

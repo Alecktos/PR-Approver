@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PRApproverCore
 
 /// Claude's walkthroughs of pull requests, saved so they are still there the
 /// next time the app opens.
