@@ -1,129 +1,129 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "": {
-      "shouldTranslate": false
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+      "shouldTranslate" : false
     },
-    " · earlier commit": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " · tidigare commit"
+    " · earlier commit" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · tidigare commit"
           }
         }
       }
     },
-    "%@ %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ %2$@"
+    "%@ · by %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · by %2$@ · %3$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · av %@ · %@"
+          }
+        }
+      }
+    },
+    "%@ · by %@ · made %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · by %2$@ · made %3$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · av %@ · skapad %@"
+          }
+        }
+      }
+    },
+    "%@ (%lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (%2$lld)"
           }
         }
       },
-      "shouldTranslate": false
+      "shouldTranslate" : false
     },
-    "%@ (%lld)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ (%2$lld)"
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
           }
         }
       },
-      "shouldTranslate": false
+      "shouldTranslate" : false
     },
-    "%@ · by %@ · %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ · by %2$@ · %3$@"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · av %@ · %@"
+    "%lld" : {
+      "shouldTranslate" : false
+    },
+    "%lld blocking" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld blockerande"
           }
         }
       }
     },
-    "%@ · by %@ · made %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ · by %2$@ · made %3$@"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · av %@ · skapad %@"
+    "%lld changed files" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ändrade filer"
           }
         }
       }
     },
-    "%lld": {
-      "shouldTranslate": false
-    },
-    "%lld blocking": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld blockerande"
-          }
-        }
-      }
-    },
-    "%lld changed files": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld ändrade filer"
-          }
-        }
-      }
-    },
-    "%lld nits": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld nit"
+    "%lld nits" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nit"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld nits"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nits"
                 }
               }
             }
           }
         },
-        "sv": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld petitess"
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld petitess"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld petitesser"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld petitesser"
                 }
               }
             }
@@ -131,139 +131,49 @@
         }
       }
     },
-    "%lld should fix": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld bör åtgärdas"
+    "%lld should fix" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld bör åtgärdas"
           }
         }
       }
     },
-    "%lld stops": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld stop"
+    "%lld stops" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld stop"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld stops"
-                }
-              }
-            }
-          }
-        },
-        "sv": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld stopp"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld stopp"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Added": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tillagd"
-          }
-        }
-      }
-    },
-    "Added to Your Review on GitHub": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tillagd i din granskning på GitHub"
-          }
-        }
-      }
-    },
-    "Approve": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Godkänn"
-          }
-        }
-      }
-    },
-    "Approve %lld PRs": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Godkänn %lld PR:er"
-          }
-        }
-      }
-    },
-    "Approve All": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Godkänn alla"
-          }
-        }
-      }
-    },
-    "Approve all %lld PRs?": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Approve %lld PR?"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Approve all %lld PRs?"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld stops"
                 }
               }
             }
           }
         },
-        "sv": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Godkänna %lld PR?"
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld stopp"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Godkänna alla %lld PR:er?"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld stopp"
                 }
               }
             }
@@ -271,1389 +181,1309 @@
         }
       }
     },
-    "Approved": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Godkänd"
+    "Added" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillagd"
           }
         }
       }
     },
-    "Approved by %@": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Godkänd av %@"
+    "Added to Your Review on GitHub" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillagd i din granskning på GitHub"
           }
         }
       }
     },
-    "Approved by Me": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Godkända av mig"
+    "Approve" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkänn"
           }
         }
       }
     },
-    "Ask About File": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fråga om filen"
+    "Approve %lld PRs" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkänn %lld PR:er"
           }
         }
       }
     },
-    "Ask Claude About This PR": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fråga Claude om den här PR:en"
+    "Approve All" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkänn alla"
           }
         }
       }
     },
-    "Ask Claude a question": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ställ en fråga till Claude"
+    "Approve all %lld PRs?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Approve %lld PR?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Approve all %lld PRs?"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Godkänna %lld PR?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Godkänna alla %lld PR:er?"
+                }
+              }
+            }
           }
         }
       }
     },
-    "Ask about": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fråga om"
+    "Approved" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkänd"
           }
         }
       }
     },
-    "Authored by Me": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skapade av mig"
+    "Approved by %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkänd av %@"
           }
         }
       }
     },
-    "Back to Start": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Till början"
+    "Approved by Me" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkända av mig"
           }
         }
       }
     },
-    "Blocking": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Blockerande"
+    "Ask about" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fråga om"
           }
         }
       }
     },
-    "Bug": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bugg"
+    "Ask About File" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fråga om filen"
           }
         }
       }
     },
-    "CI failing": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CI misslyckas"
+    "Ask Claude a question" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ställ en fråga till Claude"
           }
         }
       }
     },
-    "CI is failing, so the PR can’t be approved.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CI misslyckas, så PR:en kan inte godkännas."
+    "Ask Claude About This PR" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fråga Claude om den här PR:en"
           }
         }
       }
     },
-    "CI passed": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CI godkänd"
+    "Authored by Me" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skapade av mig"
           }
         }
       }
     },
-    "Changed": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ändrad"
+    "Back to Start" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Till början"
           }
         }
       }
     },
-    "Changes requested": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ändringar begärda"
+    "Changed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändrad"
           }
         }
       }
     },
-    "Chat": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chatt"
+    "Changes requested" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändringar begärda"
           }
         }
       }
     },
-    "Check for Updates…": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sök efter uppdateringar…"
+    "Chat" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chatt"
           }
         }
       }
     },
-    "Claude": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude"
+    "Check for Updates…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sök efter uppdateringar…"
           }
         }
       }
     },
-    "Claude Review": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claudes granskning"
+    "CI failing" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CI misslyckas"
           }
         }
       }
     },
-    "Claude couldn’t finish.\n%@": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude kunde inte slutföra.\n%@"
+    "CI is failing, so the PR can’t be approved." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CI misslyckas, så PR:en kan inte godkännas."
           }
         }
       }
     },
-    "Claude hasn’t reviewed this PR.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude har inte granskat den här PR:en."
+    "CI passed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CI godkänd"
           }
         }
       }
     },
-    "Claude is making a new walkthrough…": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude gör en ny genomgång…"
+    "Claude" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude"
           }
         }
       }
     },
-    "Claude is planning a route through the PR…": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude planerar en rutt genom PR:en…"
+    "Claude hasn’t reviewed this PR." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude har inte granskat den här PR:en."
           }
         }
       }
     },
-    "Claude is reading the PR…": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude läser PR:en…"
+    "Claude is making a new walkthrough…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude gör en ny genomgång…"
           }
         }
       }
     },
-    "Claude is reviewing this PR…": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude granskar den här PR:en…"
+    "Claude is planning a route through the PR…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude planerar en rutt genom PR:en…"
           }
         }
       }
     },
-    "Claude is reviewing…": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude granskar…"
+    "Claude is reading the PR…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude läser PR:en…"
           }
         }
       }
     },
-    "Claude is translating into %@…": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude översätter till %@…"
+    "Claude is reviewing this PR…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude granskar den här PR:en…"
           }
         }
       }
     },
-    "Claude: %@%@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Claude: %1$@%2$@"
+    "Claude is reviewing…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude granskar…"
+          }
+        }
+      }
+    },
+    "Claude is translating into %@…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude översätter till %@…"
+          }
+        }
+      }
+    },
+    "Claude Review" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claudes granskning"
+          }
+        }
+      }
+    },
+    "Claude: %@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Claude: %1$@%2$@"
           }
         }
       },
-      "shouldTranslate": false
+      "shouldTranslate" : false
     },
-    "Claude: no findings%@": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude: inga fynd%@"
+    "Claude: no findings%@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude: inga fynd%@"
           }
         }
       }
     },
-    "Claude’s review failed": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claudes granskning misslyckades"
+    "Claude’s review failed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claudes granskning misslyckades"
           }
         }
       }
     },
-    "Claude’s translation didn’t match the original.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claudes översättning stämde inte med originalet."
+    "Clear" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avmarkera"
           }
         }
       }
     },
-    "Clear": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avmarkera"
+    "Click a line, or drag or Shift-click to pick several, to ask Claude about them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicka på en rad, eller dra eller skift-klicka för att markera flera, för att fråga Claude om dem."
           }
         }
       }
     },
-    "Click a line, or drag or Shift-click to pick several, to ask Claude about them.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klicka på en rad, eller dra eller skift-klicka för att markera flera, för att fråga Claude om dem."
+    "Code Walkthrough" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kodgenomgång"
           }
         }
       }
     },
-    "Code Walkthrough": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kodgenomgång"
+    "Comment on Line" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommentera raden"
           }
         }
       }
     },
-    "Comment on Line": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kommentera raden"
+    "Comment on PR" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommentera PR:en"
           }
         }
       }
     },
-    "Comment on PR": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kommentera PR:en"
+    "Commenting…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommenterar…"
           }
         }
       }
     },
-    "Commenting…": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kommenterar…"
+    "Configuration" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguration"
           }
         }
       }
     },
-    "Configuration": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konfiguration"
+    "Core logic" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kärnlogik"
           }
         }
       }
     },
-    "Core logic": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kärnlogik"
+    "Couldn’t Load PRs" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunde inte läsa in PR:er"
           }
         }
       }
     },
-    "Couldn’t Load PRs": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunde inte läsa in PR:er"
+    "Couldn’t Load the Changes" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunde inte hämta ändringarna"
           }
         }
       }
     },
-    "Couldn’t Load the Changes": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunde inte hämta ändringarna"
+    "Couldn’t Make a Walkthrough" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunde inte göra en genomgång"
           }
         }
       }
     },
-    "Couldn’t Make a Walkthrough": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunde inte göra en genomgång"
+    "Data" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
           }
         }
       }
     },
-    "Couldn’t find Claude Code. Install it from https://claude.com/claude-code.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hittade inte Claude Code. Installera det från https://claude.com/claude-code."
+    "Deleted" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borttagen"
           }
         }
       }
     },
-    "Couldn’t find the gh CLI. Install it with `brew install gh`.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hittade inte gh CLI. Installera det med `brew install gh`."
-          }
-        }
-      }
-    },
-    "Data": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Data"
-          }
-        }
-      }
-    },
-    "Deleted": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Borttagen"
-          }
-        }
-      }
-    },
-    "Dependabot": {
-      "shouldTranslate": false
-    },
-    "Design": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Design"
-          }
-        }
-      }
-    },
-    "Docs": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dokumentation"
-          }
-        }
-      }
-    },
-    "Draft": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utkast"
-          }
-        }
-      }
-    },
-    "Entry point": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Startpunkt"
-          }
-        }
-      }
-    },
-    "Explore Changes": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utforska ändringar"
-          }
-        }
-      }
-    },
-    "Files on the Route": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filer längs rutten"
-          }
-        }
-      }
-    },
-    "Fix:": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Åtgärd:"
-          }
-        }
-      }
-    },
-    "Forget this conversation and start a new one": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glöm konversationen och börja en ny"
-          }
-        }
-      }
-    },
-    "GitHub doesn’t show a diff of this file, for example because it’s binary or very large.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub visar ingen diff för den här filen, till exempel för att den är binär eller väldigt stor."
-          }
-        }
-      }
+    "Dependabot" : {
+      "shouldTranslate" : false
     },
-    "GitHub rejected the token (401). Run `gh auth refresh` and try again.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub nekade token (401). Kör `gh auth refresh` och försök igen."
+    "Draft" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utkast"
           }
         }
       }
     },
-    "GitHub responded with HTTP %lld.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub svarade med HTTP %lld."
+    "Entry point" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startpunkt"
           }
         }
       }
     },
-    "GitHub sent an empty response.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub skickade ett tomt svar."
+    "Explore Changes" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utforska ändringar"
           }
         }
       }
     },
-    "How are the changes tested?": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hur testas ändringarna?"
+    "Files on the Route" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filer längs rutten"
           }
         }
       }
     },
-    "How do the changes fit into the rest of the codebase?": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hur passar ändringarna in i resten av kodbasen?"
+    "Fix:" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åtgärd:"
           }
         }
       }
     },
-    "Integration": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Integration"
+    "Forget this conversation and start a new one" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glöm konversationen och börja en ny"
           }
         }
       }
     },
-    "It reads the changes and picks the parts worth understanding. This usually takes a minute or two.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude läser ändringarna och väljer ut det som är värt att förstå. Det brukar ta en minut eller två."
+    "GitHub doesn’t show a diff of this file, for example because it’s binary or very large." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub visar ingen diff för den här filen, till exempel för att den är binär eller väldigt stor."
           }
         }
       }
     },
-    "Language": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Språk"
+    "How are the changes tested?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur testas ändringarna?"
           }
         }
       }
     },
-    "Lines %@ in %@": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rad %1$@ i %2$@"
+    "How do the changes fit into the rest of the codebase?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur passar ändringarna in i resten av kodbasen?"
           }
         }
       }
     },
-    "Lines %@ picked. Ask Claude about them in the chat.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rad %@ markerade. Fråga Claude om dem i chatten."
+    "Integration" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Integration"
           }
         }
       }
     },
-    "Loading PRs…": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Läser in PR:er…"
+    "It reads the changes and picks the parts worth understanding. This usually takes a minute or two." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude läser ändringarna och väljer ut det som är värt att förstå. Det brukar ta en minut eller två."
           }
         }
       }
     },
-    "Make Again": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gör om"
+    "Language" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Språk"
           }
         }
       }
     },
-    "Modified": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ändrad"
+    "Lines %@ in %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rad %1$@ i %2$@"
           }
         }
       }
     },
-    "My PRs": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mina PR:er"
+    "Lines %@ picked. Ask Claude about them in the chat." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rad %@ markerade. Fråga Claude om dem i chatten."
           }
         }
       }
     },
-    "Next": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nästa"
+    "Loading PRs…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läser in PR:er…"
           }
         }
       }
     },
-    "Nit": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Petitess"
+    "Make Again" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gör om"
           }
         }
       }
     },
-    "No Dependabot PRs are waiting for you": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inga Dependabot-PR:er väntar på dig"
+    "Modified" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändrad"
           }
         }
       }
     },
-    "No Diff to Show": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ingen diff att visa"
+    "My PRs" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mina PR:er"
           }
         }
       }
     },
-    "No PR Selected": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ingen PR vald"
+    "Next" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nästa"
           }
         }
       }
     },
-    "No checks": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inga kontroller"
+    "No checks" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga kontroller"
           }
         }
       }
     },
-    "No findings": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inga fynd"
+    "No Dependabot PRs are waiting for you" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga Dependabot-PR:er väntar på dig"
           }
         }
       }
     },
-    "Not Approved by Me": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inte godkända av mig"
+    "No Diff to Show" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen diff att visa"
           }
         }
       }
     },
-    "Open in Browser": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öppna i webbläsaren"
+    "No findings" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga fynd"
           }
         }
       }
     },
-    "Open in the PR’s Files Changed on GitHub": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öppna bland PR:ens ändrade filer på GitHub"
+    "No PR Selected" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen PR vald"
           }
         }
       }
     },
-    "Open on GitHub": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öppna på GitHub"
+    "Not Approved by Me" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte godkända av mig"
           }
         }
       }
     },
-    "Overview": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Översikt"
+    "Open in Browser" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna i webbläsaren"
           }
         }
       }
     },
-    "PR Approver changes language when it restarts.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PR Approver byter språk när appen startar om."
+    "Open in the PR’s Files Changed on GitHub" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna bland PR:ens ändrade filer på GitHub"
           }
         }
       }
     },
-    "PR Not Found": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PR:en hittades inte"
+    "Open on GitHub" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna på GitHub"
           }
         }
       }
     },
-    "PRs with failing CI are left out.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PR:er där CI misslyckas tas inte med."
+    "Overview" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Översikt"
           }
         }
       }
     },
-    "Participating": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deltar i"
+    "Participating" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deltar i"
           }
         }
       }
     },
-    "Pending": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pågår"
+    "Pending" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pågår"
           }
         }
       }
     },
-    "Performance": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prestanda"
+    "Pick a changed file to see its diff." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj en ändrad fil för att se dess diff."
           }
         }
       }
     },
-    "Pick a changed file to see its diff.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Välj en ändrad fil för att se dess diff."
+    "Pick lines in the diff or a file to ask about them, or ask about the whole PR or the codebase. Claude reads the code on GitHub to answer, and knows its own review of the PR." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj rader i diffen eller en fil för att fråga om dem, eller fråga om hela PR:en eller kodbasen. Claude läser koden på GitHub för att svara och känner till sin egen granskning av PR:en."
           }
         }
       }
     },
-    "Pick lines in the diff or a file to ask about them, or ask about the whole PR or the codebase. Claude reads the code on GitHub to answer, and knows its own review of the PR.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Välj rader i diffen eller en fil för att fråga om dem, eller fråga om hela PR:en eller kodbasen. Claude läser koden på GitHub för att svara och känner till sin egen granskning av PR:en."
+    "PR Approver changes language when it restarts." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR Approver byter språk när appen startar om."
           }
         }
       }
     },
-    "Previous": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Föregående"
+    "PR Not Found" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR:en hittades inte"
           }
         }
       }
     },
-    "Refresh": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uppdatera"
+    "Previous" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Föregående"
           }
         }
       }
     },
-    "Renamed": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Omdöpt"
+    "PRs with failing CI are left out." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR:er där CI misslyckas tas inte med."
           }
         }
       }
     },
-    "Renamed from %@": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Omdöpt från %@"
+    "Refresh" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppdatera"
           }
         }
       }
     },
-    "Restart Now": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Starta om nu"
+    "Renamed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omdöpt"
           }
         }
       }
     },
-    "Review Again": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Granska igen"
+    "Renamed from %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omdöpt från %@"
           }
         }
       }
     },
-    "Review Requested": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Granskning begärd"
+    "Restart Now" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta om nu"
           }
         }
       }
     },
-    "Review required": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Granskning krävs"
+    "Review Again" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Granska igen"
           }
         }
       }
     },
-    "Review with Claude": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Granska med Claude"
+    "Review Requested" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Granskning begärd"
           }
         }
       }
     },
-    "Reviewed %@": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Granskad %@"
+    "Review required" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Granskning krävs"
           }
         }
       }
     },
-    "Route": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rutt"
+    "Review with Claude" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Granska med Claude"
           }
         }
       }
     },
-    "Security": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Säkerhet"
+    "Reviewed %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Granskad %@"
           }
         }
       }
     },
-    "Select a File": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Välj en fil"
+    "Route" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rutt"
           }
         }
       }
     },
-    "Select a PR to see Claude’s review of it.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Välj en PR för att se Claudes granskning av den."
+    "Select a File" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj en fil"
           }
         }
       }
     },
-    "Send": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skicka"
+    "Select a PR to see Claude’s review of it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj en PR för att se Claudes granskning av den."
           }
         }
       }
     },
-    "Should fix": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bör åtgärdas"
+    "Send" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skicka"
           }
         }
       }
     },
-    "Show": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Visa"
+    "Show" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa"
           }
         }
       }
     },
-    "Show or hide the conversation with Claude": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Visa eller dölj konversationen med Claude"
+    "Show or hide the conversation with Claude" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa eller dölj konversationen med Claude"
           }
         }
       }
     },
-    "Start": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Börja"
+    "Start" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja"
           }
         }
       }
     },
-    "Start Over": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Börja om"
+    "Start Over" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja om"
           }
         }
       }
     },
-    "Start the Walkthrough": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Börja genomgången"
+    "Start the Walkthrough" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja genomgången"
           }
         }
       }
     },
-    "Stop %lld of %lld": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Stop %1$lld of %2$lld"
+    "Stop %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stop %1$lld of %2$lld"
           }
         },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stopp %lld av %lld"
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp %lld av %lld"
           }
         }
       }
     },
-    "Style": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stil"
+    "System Language" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemets språk"
           }
         }
       }
     },
-    "System Language": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Systemets språk"
+    "Tests" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tester"
           }
         }
       }
     },
-    "Tests": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tester"
+    "The codebase" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kodbasen"
           }
         }
       }
     },
-    "The Codebase": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kodbasen"
+    "The Codebase" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kodbasen"
           }
         }
       }
     },
-    "The File": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filen"
+    "The File" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filen"
           }
         }
       }
     },
-    "The PR has new commits since this review.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PR:en har nya commits sedan den här granskningen."
+    "The language Claude’s text is shown in" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Språket som Claudes text visas på"
           }
         }
       }
     },
-    "The PR has new commits since this walkthrough.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PR:en har nya commits sedan den här genomgången."
+    "The Picked Lines" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De valda raderna"
           }
         }
       }
     },
-    "The PR is no longer open.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PR:en är inte längre öppen."
+    "The PR has new commits since this review." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR:en har nya commits sedan den här granskningen."
           }
         }
       }
     },
-    "The Picked Lines": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De valda raderna"
+    "The PR has new commits since this walkthrough." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR:en har nya commits sedan den här genomgången."
           }
         }
       }
     },
-    "The Whole PR": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hela PR:en"
+    "The PR is no longer open." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR:en är inte längre öppen."
           }
         }
       }
     },
-    "The codebase": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kodbasen"
+    "The whole PR" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hela PR:en"
           }
         }
       }
     },
-    "The language Claude’s text is shown in": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Språket som Claudes text visas på"
+    "The Whole PR" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hela PR:en"
           }
         }
       }
     },
-    "The whole PR": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hela PR:en"
+    "Try Again" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Försök igen"
           }
         }
       }
     },
-    "Try Again": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Försök igen"
+    "User interface" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Användargränssnitt"
           }
         }
       }
     },
-    "User interface": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Användargränssnitt"
+    "Version %@" : {
+      "shouldTranslate" : false
+    },
+    "View" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vy"
           }
         }
       }
     },
-    "Version %@": {
-      "shouldTranslate": false
-    },
-    "View": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vy"
+    "Waiting for Claude’s review" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Väntar på Claudes granskning"
           }
         }
       }
     },
-    "Waiting for Claude’s review": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Väntar på Claudes granskning"
+    "Walk Through Code" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå igenom koden"
           }
         }
       }
     },
-    "Walk Through Code": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gå igenom koden"
+    "Watch For" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Var uppmärksam på"
           }
         }
       }
     },
-    "Watch For": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Var uppmärksam på"
+    "What does this PR change, and why?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vad ändrar den här PR:en, och varför?"
           }
         }
       }
     },
-    "What does this PR change, and why?": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vad ändrar den här PR:en, och varför?"
+    "Which changes are the riskiest?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vilka ändringar är mest riskabla?"
           }
         }
       }
     },
-    "Which changes are the riskiest?": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vilka ändringar är mest riskabla?"
+    "You have no active approvals on unmerged PRs" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har inga aktiva godkännanden på osammanslagna PR:er"
           }
         }
       }
     },
-    "You have no active approvals on unmerged PRs": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Du har inga aktiva godkännanden på osammanslagna PR:er"
+    "You have no approvals on unmerged Dependabot PRs" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har inga godkännanden på osammanslagna Dependabot-PR:er"
           }
         }
       }
     },
-    "You have no approvals on unmerged Dependabot PRs": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Du har inga godkännanden på osammanslagna Dependabot-PR:er"
-          }
-        }
-      }
-    },
-    "You’re not involved in any other open PRs": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Du är inte inblandad i några andra öppna PR:er"
-          }
-        }
-      }
-    },
-    "gh isn’t logged in. Run `gh auth login` in Terminal.\n%@": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "gh är inte inloggat. Kör `gh auth login` i Terminal.\n%@"
+    "You’re not involved in any other open PRs" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du är inte inblandad i några andra öppna PR:er"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The languages whose code is shown with syntax highlighting.
-public nonisolated enum SyntaxLanguage {
+public nonisolated enum SyntaxLanguage: Sendable {
     case go, typeScript, javaScript, java, php, swift
 
     public init?(path: String) {

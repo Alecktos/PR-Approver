@@ -13,12 +13,13 @@ let swiftSettings: [SwiftSetting] = [
 
 let package = Package(
     name: "PRApproverCore",
+    defaultLocalization: "en",
     platforms: [.macOS("27.2")],
     products: [
         .library(name: "PRApproverCore", targets: ["PRApproverCore"]),
     ],
     targets: [
-        .target(name: "PRApproverCore", swiftSettings: swiftSettings),
+        .target(name: "PRApproverCore", resources: [.process("Resources")], swiftSettings: swiftSettings),
         .testTarget(name: "PRApproverCoreTests", dependencies: ["PRApproverCore"], swiftSettings: swiftSettings),
     ],
     swiftLanguageModes: [.v5]

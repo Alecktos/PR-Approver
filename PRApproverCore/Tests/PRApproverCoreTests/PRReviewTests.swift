@@ -69,4 +69,9 @@ struct PRReviewTests {
             **Fix:** Use `<=`.
             """)
     }
+
+    @Test func labelsAGitHubCommentInTheFindingsLanguage() {
+        #expect(review.findings[0].commentBody(in: .swedish).hasPrefix("**Bör åtgärdas · Bugg: "))
+        #expect(review.findings[0].commentBody(in: .swedish).contains("**Åtgärd:** "))
+    }
 }

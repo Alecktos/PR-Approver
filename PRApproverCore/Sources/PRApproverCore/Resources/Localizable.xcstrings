@@ -1,0 +1,206 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Blocking" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blockerande"
+          }
+        }
+      }
+    },
+    "Bug" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugg"
+          }
+        }
+      }
+    },
+    "CI is failing, so the PR can’t be approved." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CI misslyckas, så PR:en kan inte godkännas."
+          }
+        }
+      }
+    },
+    "Claude couldn’t finish.\n%@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude kunde inte slutföra.\n%@"
+          }
+        }
+      }
+    },
+    "Claude’s translation didn’t match the original." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claudes översättning stämde inte med originalet."
+          }
+        }
+      }
+    },
+    "Couldn’t find Claude Code. Install it from https://claude.com/claude-code." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hittade inte Claude Code. Installera det från https://claude.com/claude-code."
+          }
+        }
+      }
+    },
+    "Couldn’t find the gh CLI. Install it with `brew install gh`." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hittade inte gh CLI. Installera det med `brew install gh`."
+          }
+        }
+      }
+    },
+    "Design" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Design"
+          }
+        }
+      }
+    },
+    "Docs" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumentation"
+          }
+        }
+      }
+    },
+    "Fix:" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åtgärd:"
+          }
+        }
+      }
+    },
+    "gh isn’t logged in. Run `gh auth login` in Terminal.\n%@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gh är inte inloggat. Kör `gh auth login` i Terminal.\n%@"
+          }
+        }
+      }
+    },
+    "GitHub rejected the token (401). Run `gh auth refresh` and try again." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub nekade token (401). Kör `gh auth refresh` och försök igen."
+          }
+        }
+      }
+    },
+    "GitHub responded with HTTP %lld." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub svarade med HTTP %lld."
+          }
+        }
+      }
+    },
+    "GitHub sent an empty response." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub skickade ett tomt svar."
+          }
+        }
+      }
+    },
+    "Nit" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petitess"
+          }
+        }
+      }
+    },
+    "Performance" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prestanda"
+          }
+        }
+      }
+    },
+    "Security" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säkerhet"
+          }
+        }
+      }
+    },
+    "Should fix" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bör åtgärdas"
+          }
+        }
+      }
+    },
+    "Style" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stil"
+          }
+        }
+      }
+    },
+    "Tests" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tester"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

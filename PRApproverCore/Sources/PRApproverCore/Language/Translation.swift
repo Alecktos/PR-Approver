@@ -15,6 +15,6 @@ enum TranslationError: LocalizedError {
     case changedStructure
 
     var errorDescription: String? {
-        String(localized: "Claude’s translation didn’t match the original.")
+        String(localized: "Claude’s translation didn’t match the original.", bundle: .module)
     }
 }

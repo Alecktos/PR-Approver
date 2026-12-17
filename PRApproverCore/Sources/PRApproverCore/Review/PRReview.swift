@@ -58,9 +58,9 @@ public nonisolated struct PRReview: Codable {
 
         public var title: LocalizedStringResource {
             switch self {
-            case .blocking: "Blocking"
-            case .shouldFix: "Should fix"
-            case .nit: "Nit"
+            case .blocking: LocalizedStringResource("Blocking", bundle: .module)
+            case .shouldFix: LocalizedStringResource("Should fix", bundle: .module)
+            case .nit: LocalizedStringResource("Nit", bundle: .module)
             }
         }
     }
@@ -109,21 +109,21 @@ extension PRReview.Finding {
 
         \(details)
 
-        **\(language.string("Fix:"))** \(fix)
+        **\(language.string(LocalizedStringResource("Fix:", bundle: .module)))** \(fix)
         """
     }
 
     /// Claude names the category in English, from the review schema's list.
     public var categoryTitle: LocalizedStringResource {
         switch category {
-        case "Bug": "Bug"
-        case "Security": "Security"
-        case "Performance": "Performance"
-        case "Design": "Design"
-        case "Tests": "Tests"
-        case "Docs": "Docs"
-        case "Style": "Style"
-        default: LocalizedStringResource(String.LocalizationValue(category))
+        case "Bug": LocalizedStringResource("Bug", bundle: .module)
+        case "Security": LocalizedStringResource("Security", bundle: .module)
+        case "Performance": LocalizedStringResource("Performance", bundle: .module)
+        case "Design": LocalizedStringResource("Design", bundle: .module)
+        case "Tests": LocalizedStringResource("Tests", bundle: .module)
+        case "Docs": LocalizedStringResource("Docs", bundle: .module)
+        case "Style": LocalizedStringResource("Style", bundle: .module)
+        default: LocalizedStringResource(String.LocalizationValue(category), bundle: .module)
         }
     }
 
