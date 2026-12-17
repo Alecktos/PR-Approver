@@ -25,6 +25,13 @@ The app's logic, without its UI, lives in the local Swift package `PRApproverCor
 swift test --package-path PRApproverCore
 ```
 
+The code is formatted with `swift format`, which comes with Xcode, using the settings in `.swift-format`. To format everything and check it:
+
+```sh
+swift format format --in-place --recursive "PR Approver" PRApproverCore
+swift format lint --strict --recursive "PR Approver" PRApproverCore
+```
+
 The app icon is drawn in `Design/AppIcon.svg`. After changing it, run `scripts/render-app-icon.sh` (needs `rsvg-convert`, from `brew install librsvg`) to regenerate the PNGs in the asset catalog.
 
 ## Releasing
@@ -55,4 +62,4 @@ To release automatically each time you push to `main`, turn on the repo's git ho
 git config core.hooksPath scripts/git-hooks
 ```
 
-The `pre-push` hook starts `scripts/release-after-push.sh` in the background. It waits for the push to land on `origin/main`, then runs `scripts/release.sh` in a separate worktree, so you can keep working meanwhile. A failed push means no release. You get a macOS notification when the release is done or has failed, and the log is in `~/Library/Logs/PR Approver/release.log`. To push without releasing, use `git push --no-verify`.
+The `pre-commit` hook stops a commit whose Swift files `swift format lint` finds fault with. The `pre-push` hook starts `scripts/release-after-push.sh` in the background. It waits for the push to land on `origin/main`, then runs `scripts/release.sh` in a separate worktree, so you can keep working meanwhile. A failed push means no release. You get a macOS notification when the release is done or has failed, and the log is in `~/Library/Logs/PR Approver/release.log`. To push without releasing, use `git push --no-verify`.

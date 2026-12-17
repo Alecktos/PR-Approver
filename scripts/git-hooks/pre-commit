@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Stops a commit whose Swift files don't follow .swift-format.
+# `swift format format --in-place <file>` fixes most of what it reports.
+set -euo pipefail
+
+files=()
+while IFS= read -r -d '' file; do
+  files+=("$file")
+done < <(git diff --cached --name-only -z --diff-filter=ACMR -- '*.swift')
+
+(( ${#files[@]} )) || exit 0
+swift format lint --strict "${files[@]}"
