@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 readonly SOURCE="Design/AppIcon.svg"
-readonly ICONSET="PR Approver/Assets.xcassets/AppIcon.appiconset"
+readonly ICONSET="PR Approver/Resources/Assets.xcassets/AppIcon.appiconset"
 
 for points in 16 32 128 256 512; do
   rsvg-convert -w "$points" -h "$points" "$SOURCE" -o "$ICONSET/icon_${points}x${points}.png"
