@@ -61,7 +61,13 @@ private struct PRExplorer: View {
     @ViewBuilder
     private var sidebar: some View {
         if let files = changes.files {
-            FileTree(files: files, selection: Binding { changes.selectedPath } set: { changes.select($0) })
+            FileTree(
+                files: files,
+                selection: Binding {
+                    changes.selectedPath
+                } set: {
+                    changes.select($0)
+                })
         } else if let loadError = changes.loadError {
             ContentUnavailableView {
                 Label("Couldn’t Load the Changes", systemImage: "exclamationmark.triangle")
@@ -78,7 +84,14 @@ private struct PRExplorer: View {
     @ViewBuilder
     private var detail: some View {
         if let file = changes.selectedFile {
-            FileDiff(file: file, pr: pr, selection: Binding { changes.lineSelection } set: { changes.select($0) }) {
+            FileDiff(
+                file: file, pr: pr,
+                selection: Binding {
+                    changes.lineSelection
+                } set: {
+                    changes.select($0)
+                }
+            ) {
                 changes.scope = .file
             }
             .id(file.path)

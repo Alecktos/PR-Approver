@@ -272,11 +272,13 @@ nonisolated extension SyntaxHighlighter {
 public nonisolated enum DiffSide: Sendable {
     case hunk, removed, added, both
 }
+nonisolated
 
-/// Colours that differ in lightness and style as well as hue: keywords are
-/// bold and comments italic, so they don't rely on telling hues apart.
-private nonisolated extension SyntaxHighlighter.Token {
-    var attributes: AttributeContainer {
+    /// Colours that differ in lightness and style as well as hue: keywords are
+    /// bold and comments italic, so they don't rely on telling hues apart.
+    extension SyntaxHighlighter.Token
+{
+    fileprivate var attributes: AttributeContainer {
         var attributes = AttributeContainer()
         switch self {
         case .plain:
@@ -365,8 +367,10 @@ private nonisolated struct LineScanner {
         return false
     }
 }
+nonisolated
 
-private nonisolated extension Character {
-    var isIdentifierStart: Bool { isLetter || self == "_" || self == "$" }
-    var isIdentifierPart: Bool { isIdentifierStart || isNumber }
+    extension Character
+{
+    fileprivate var isIdentifierStart: Bool { isLetter || self == "_" || self == "$" }
+    fileprivate var isIdentifierPart: Bool { isIdentifierStart || isNumber }
 }

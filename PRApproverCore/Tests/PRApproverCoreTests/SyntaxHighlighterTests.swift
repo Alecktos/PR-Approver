@@ -1,5 +1,6 @@
 import SwiftUI
 import Testing
+
 @testable import PRApproverCore
 
 struct SyntaxHighlighterTests {
@@ -66,15 +67,15 @@ struct SyntaxHighlighterTests {
     }
 }
 
-private extension AttributedString {
-    var keywords: [String] { text { $0.inlinePresentationIntent == .stronglyEmphasized } }
-    var comments: [String] { text { $0.inlinePresentationIntent == .emphasized } }
+extension AttributedString {
+    fileprivate var keywords: [String] { text { $0.inlinePresentationIntent == .stronglyEmphasized } }
+    fileprivate var comments: [String] { text { $0.inlinePresentationIntent == .emphasized } }
 
-    func text(coloured color: Color) -> [String] {
+    fileprivate func text(coloured color: Color) -> [String] {
         text { $0.swiftUI.foregroundColor == color }
     }
 
-    func text(where matches: (Runs.Run) -> Bool) -> [String] {
+    fileprivate func text(where matches: (Runs.Run) -> Bool) -> [String] {
         runs.filter(matches).map { String(self[$0.range].characters) }
     }
 }

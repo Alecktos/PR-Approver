@@ -82,8 +82,8 @@ struct ChangeCounts: View {
     }
 }
 
-private extension ChangedFile.Status {
-    var symbol: String {
+extension ChangedFile.Status {
+    fileprivate var symbol: String {
         switch self {
         case .added: "plus.square"
         case .removed: "minus.square"
@@ -93,7 +93,7 @@ private extension ChangedFile.Status {
         }
     }
 
-    var description: String {
+    fileprivate var description: String {
         switch self {
         case .added: String(localized: "Added")
         case .removed: String(localized: "Deleted")

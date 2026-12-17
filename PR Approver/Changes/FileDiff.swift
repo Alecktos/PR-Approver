@@ -81,7 +81,9 @@ private struct DiffLines: View {
                             DiffLineRow(line: lines[index], text: text(at: index), isSelected: isSelected(index))
                                 .frame(minWidth: viewport.size.width, alignment: .leading)
                                 .contentShape(Rectangle())
-                                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.coordinateSpace)) } action: {
+                                .onGeometryChange(for: CGRect.self) {
+                                    $0.frame(in: .named(Self.coordinateSpace))
+                                } action: {
                                     rowFrames[index] = $0
                                 }
                                 .id(index)
@@ -114,7 +116,8 @@ private struct DiffLines: View {
             .onEnded { value in
                 defer { drag = nil }
                 guard let drag, row(at: value.location.y) == drag.start,
-                      drag.previous == LineSelection(path: path, anchor: drag.start, end: drag.start) else { return }
+                    drag.previous == LineSelection(path: path, anchor: drag.start, end: drag.start)
+                else { return }
                 selection = nil
             }
     }
@@ -158,7 +161,8 @@ private struct SelectionBar: View {
     var body: some View {
         HStack {
             if let selection, selection.path == path, let numbers = lines.numbers(in: selection.range) {
-                Label("Lines \(numbers) picked. Ask Claude about them in the chat.", systemImage: "text.line.first.and.arrowtriangle.forward")
+                Label(
+                    "Lines \(numbers) picked. Ask Claude about them in the chat.", systemImage: "text.line.first.and.arrowtriangle.forward")
                 Spacer()
                 Button("Clear") { self.selection = nil }
             } else {

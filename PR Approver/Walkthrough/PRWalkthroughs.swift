@@ -65,7 +65,7 @@ final class PRWalkthroughs {
         shownLanguages = shownLanguages.filter { openPRs.contains($0.key) }
         let closed = walkthroughs.keys.filter { !openPRs.contains($0) }
         guard !closed.isEmpty else { return }
-        closed.forEach { walkthroughs[$0] = nil }
+        for pr in closed { walkthroughs[pr] = nil }
         save()
     }
 

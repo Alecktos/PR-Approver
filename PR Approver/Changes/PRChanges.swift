@@ -82,8 +82,9 @@ final class PRChanges {
 
     private var pickedLines: PRChat.Lines? {
         guard let lineSelection, let lines = files?.first(where: { $0.path == lineSelection.path })?.lines,
-              lines.indices.contains(lineSelection.range.upperBound),
-              let numbers = lines.numbers(in: lineSelection.range) else { return nil }
+            lines.indices.contains(lineSelection.range.upperBound),
+            let numbers = lines.numbers(in: lineSelection.range)
+        else { return nil }
         return PRChat.Lines(
             path: lineSelection.path,
             range: lineSelection.range,

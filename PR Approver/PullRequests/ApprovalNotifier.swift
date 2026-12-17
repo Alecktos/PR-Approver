@@ -73,7 +73,8 @@ extension ApprovalNotifier: UNUserNotificationCenterDelegate {
         didReceive response: UNNotificationResponse
     ) async {
         guard let link = response.notification.request.content.userInfo[Self.urlKey] as? String,
-              let url = URL(string: link) else { return }
+            let url = URL(string: link)
+        else { return }
         NSWorkspace.shared.open(url)
     }
 }

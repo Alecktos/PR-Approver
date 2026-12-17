@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import PRApproverCore
 
 struct PRChatTests {
@@ -30,9 +31,11 @@ struct PRChatTests {
     }
 
     @Test func readsMessagesSavedBeforeTheyHadASubject() throws {
-        let message = try decode(PRChat.Message.self, from: """
-            {"id": "6F1D7E2A-3C4B-4E5F-8A9B-0C1D2E3F4A5B", "author": "developer", "text": "Why?", "date": 0}
-            """)
+        let message = try decode(
+            PRChat.Message.self,
+            from: """
+                {"id": "6F1D7E2A-3C4B-4E5F-8A9B-0C1D2E3F4A5B", "author": "developer", "text": "Why?", "date": 0}
+                """)
         #expect(message.subject == nil)
     }
 

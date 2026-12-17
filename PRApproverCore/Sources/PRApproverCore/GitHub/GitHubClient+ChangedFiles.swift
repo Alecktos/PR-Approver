@@ -5,10 +5,12 @@ extension GitHubClient {
     public func changedFiles(of pr: PullRequest) async throws -> [ChangedFile] {
         var files: [ChangedFile] = []
         for page in 1...Self.maxChangedFilePages {
-            let entries: [FileEntry] = try await get("repos/\(pr.repository)/pulls/\(pr.number)/files", query: [
-                URLQueryItem(name: "per_page", value: String(Self.changedFilesPerPage)),
-                URLQueryItem(name: "page", value: String(page)),
-            ])
+            let entries: [FileEntry] = try await get(
+                "repos/\(pr.repository)/pulls/\(pr.number)/files",
+                query: [
+                    URLQueryItem(name: "per_page", value: String(Self.changedFilesPerPage)),
+                    URLQueryItem(name: "page", value: String(page)),
+                ])
             files += entries.map(\.changedFile)
             if entries.count < Self.changedFilesPerPage { break }
         }

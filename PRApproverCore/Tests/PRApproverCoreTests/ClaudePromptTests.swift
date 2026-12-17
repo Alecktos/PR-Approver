@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import PRApproverCore
 
 struct ClaudePromptTests {
@@ -21,7 +22,7 @@ struct ClaudePromptTests {
                 PRReview.Finding(
                     level: .blocking, category: "Bug", title: "Crash", path: "main.go", line: 3,
                     details: "It crashes.", fix: "Don't.", comment: nil
-                ),
+                )
             ]
         )
         let prompt = ClaudePrompt.chatting(about: pr, review: review, firstMessage: "Hi")

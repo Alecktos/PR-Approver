@@ -32,8 +32,8 @@ struct PRSectionList: View {
             if showsReviews {
                 Button("Review with Claude") { reviews.reviewAgain(pullRequests(ids)) }
             }
-            Button("Walk Through Code") { ids.forEach { openWindow(id: WalkthroughWindow.id, value: $0) } }
-            Button("Explore Changes") { ids.forEach { openWindow(id: ChangesWindow.id, value: $0) } }
+            Button("Walk Through Code") { open(ids, in: WalkthroughWindow.id) }
+            Button("Explore Changes") { open(ids, in: ChangesWindow.id) }
             Button("Open in Browser") { open(ids) }
         } primaryAction: { ids in
             open(ids)
@@ -41,7 +41,11 @@ struct PRSectionList: View {
     }
 
     private func open(_ ids: Set<PullRequest.ID>) {
-        pullRequests(ids).forEach { openURL($0.url) }
+        for pr in pullRequests(ids) { openURL(pr.url) }
+    }
+
+    private func open(_ ids: Set<PullRequest.ID>, in window: String) {
+        for id in ids { openWindow(id: window, value: id) }
     }
 
     private func pullRequests(_ ids: Set<PullRequest.ID>) -> [PullRequest] {
@@ -128,13 +132,19 @@ private struct ReviewStatusLabel: View {
         } else if reviews.isQueued(pr.id) {
             reviewLabel(String(localized: "Waiting for Claude’s review"), symbol: "clock", style: .muted)
         } else if reviews.failures[pr.id] != nil {
-            reviewLabel(String(localized: "Claude’s review failed"), symbol: "exclamationmark.triangle.fill", style: OffSelectionColor(color: .attention))
+            reviewLabel(
+                String(localized: "Claude’s review failed"), symbol: "exclamationmark.triangle.fill",
+                style: OffSelectionColor(color: .attention))
         } else if let review = reviews.reviews[pr.id] {
             let outdated = review.isOutdated(for: pr) ? String(localized: " · earlier commit") : ""
             if review.count(.blocking) > 0 {
-                reviewLabel(String(localized: "Claude: \(findingCounts(review))\(outdated)"), symbol: "xmark.octagon.fill", style: OffSelectionColor(color: .attention))
+                reviewLabel(
+                    String(localized: "Claude: \(findingCounts(review))\(outdated)"), symbol: "xmark.octagon.fill",
+                    style: OffSelectionColor(color: .attention))
             } else if review.findings.isEmpty {
-                reviewLabel(String(localized: "Claude: no findings\(outdated)"), symbol: "checkmark.bubble.fill", style: OffSelectionColor(color: .positive))
+                reviewLabel(
+                    String(localized: "Claude: no findings\(outdated)"), symbol: "checkmark.bubble.fill",
+                    style: OffSelectionColor(color: .positive))
             } else {
                 reviewLabel(String(localized: "Claude: \(findingCounts(review))\(outdated)"), symbol: "text.bubble.fill", style: .muted)
             }
@@ -164,7 +174,8 @@ private struct ReviewLabel: View {
     var body: some View {
         switch decision {
         case .approved: statusLabel("Approved", symbol: "checkmark.seal.fill", style: OffSelectionColor(color: .positive))
-        case .changesRequested: statusLabel("Changes requested", symbol: "exclamationmark.bubble.fill", style: OffSelectionColor(color: .attention))
+        case .changesRequested:
+            statusLabel("Changes requested", symbol: "exclamationmark.bubble.fill", style: OffSelectionColor(color: .attention))
         case .reviewRequired: statusLabel("Review required", symbol: "eye.fill", style: .muted)
         case .none: EmptyView()
         }

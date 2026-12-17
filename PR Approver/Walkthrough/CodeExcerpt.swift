@@ -73,8 +73,8 @@ private struct CodeLine: View {
     }
 }
 
-private extension PRWalkthrough.Kind {
-    var side: DiffSide {
+extension PRWalkthrough.Kind {
+    fileprivate var side: DiffSide {
         switch self {
         case .added: .added
         case .removed: .removed

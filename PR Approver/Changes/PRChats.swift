@@ -40,7 +40,7 @@ final class PRChats {
     func keepOnly(_ openPRs: Set<PullRequest.ID>) {
         let closed = chats.keys.filter { !openPRs.contains($0) }
         guard !closed.isEmpty else { return }
-        closed.forEach { chats[$0] = nil }
+        for pr in closed { chats[pr] = nil }
         save()
     }
 

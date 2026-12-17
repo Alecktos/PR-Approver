@@ -54,8 +54,9 @@ final class PRReviews {
 
     private func needsReview(_ pr: PullRequest) -> Bool {
         guard reviewing != pr.id,
-              failures[pr.id]?.commit != pr.headCommit,
-              !queue.contains(where: { $0.id == pr.id && $0.headCommit == pr.headCommit }) else { return false }
+            failures[pr.id]?.commit != pr.headCommit,
+            !queue.contains(where: { $0.id == pr.id && $0.headCommit == pr.headCommit })
+        else { return false }
         return reviews[pr.id]?.isOutdated(for: pr) ?? true
     }
 
@@ -73,7 +74,7 @@ final class PRReviews {
         shownLanguages = shownLanguages.filter { openPRs.contains($0.key) }
         let closed = reviews.keys.filter { !openPRs.contains($0) }
         guard !closed.isEmpty else { return }
-        closed.forEach { reviews[$0] = nil }
+        for pr in closed { reviews[pr] = nil }
         save()
     }
 
@@ -103,7 +104,8 @@ final class PRReviews {
     /// review of the PR, on its line when it has one.
     func comment(on finding: FindingID, of pr: PullRequest, in language: ContentLanguage) async {
         guard let review = reviews[pr.id]?.in(language), review.findings.indices.contains(finding.index),
-              review.findings[finding.index].comment == nil, !commenting.contains(finding) else { return }
+            review.findings[finding.index].comment == nil, !commenting.contains(finding)
+        else { return }
         let published = review.findings[finding.index]
         commenting.insert(finding)
         commentErrors[finding] = nil

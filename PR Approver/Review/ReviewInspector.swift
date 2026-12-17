@@ -151,9 +151,9 @@ private struct FindingView: View {
     }
 }
 
-private extension FindingView {
+extension FindingView {
     @ViewBuilder
-    var commentAction: some View {
+    fileprivate var commentAction: some View {
         if let comment = finding.comment {
             Link(destination: comment) {
                 Label("Added to Your Review on GitHub", systemImage: "checkmark.bubble.fill")

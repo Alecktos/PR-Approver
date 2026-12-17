@@ -55,7 +55,9 @@ struct WalkthroughTour: View {
                 Button("Back to Start", systemImage: "arrow.uturn.backward") { go(to: 0) }
                     .keyboardShortcut(.rightArrow, modifiers: [])
             } else {
-                Button { go(to: position + 1) } label: {
+                Button {
+                    go(to: position + 1)
+                } label: {
                     Label(position == 0 ? "Start" : "Next", systemImage: "chevron.right")
                         .labelStyle(TrailingIconLabelStyle())
                 }

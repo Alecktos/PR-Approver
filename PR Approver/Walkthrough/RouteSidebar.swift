@@ -54,7 +54,9 @@ private struct RouteRow<Content: View, Marker: View>: View {
     private var isVisited: Bool { position <= current }
 
     var body: some View {
-        Button { select(position) } label: {
+        Button {
+            select(position)
+        } label: {
             HStack(alignment: .top, spacing: 12) {
                 marker
                     .foregroundStyle(isVisited ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))

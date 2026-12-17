@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import PRApproverCore
 
 struct PRReviewTests {
@@ -9,7 +10,7 @@ struct PRReviewTests {
             PRReview.Finding(
                 level: .shouldFix, category: "Bug", title: "Off by one", path: "main.go", line: 3,
                 details: "The loop skips the last item.", fix: "Use `<=`.", comment: nil
-            ),
+            )
         ]
     )
 
@@ -19,9 +20,11 @@ struct PRReviewTests {
     )
 
     @Test func readsReviewsSavedBeforeTranslationsAsEnglish() throws {
-        let old = try decode(PRReview.self, from: """
-            {"commit": "abc123", "date": 0, "summary": "Adds a thing.", "findings": []}
-            """)
+        let old = try decode(
+            PRReview.self,
+            from: """
+                {"commit": "abc123", "date": 0, "summary": "Adds a thing.", "findings": []}
+                """)
         #expect(old.language == .english)
         #expect(!old.hasWording(in: .swedish))
     }
@@ -61,13 +64,14 @@ struct PRReviewTests {
     }
 
     @Test func writesAGitHubComment() {
-        #expect(review.findings[0].commentBody(in: .english) == """
-            **Should fix · Bug: Off by one**
+        #expect(
+            review.findings[0].commentBody(in: .english) == """
+                **Should fix · Bug: Off by one**
 
-            The loop skips the last item.
+                The loop skips the last item.
 
-            **Fix:** Use `<=`.
-            """)
+                **Fix:** Use `<=`.
+                """)
     }
 
     @Test func labelsAGitHubCommentInTheFindingsLanguage() {

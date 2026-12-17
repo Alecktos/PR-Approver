@@ -16,7 +16,7 @@ let package = Package(
     defaultLocalization: "en",
     platforms: [.macOS("27.2")],
     products: [
-        .library(name: "PRApproverCore", targets: ["PRApproverCore"]),
+        .library(name: "PRApproverCore", targets: ["PRApproverCore"])
     ],
     targets: [
         .target(name: "PRApproverCore", resources: [.process("Resources")], swiftSettings: swiftSettings),

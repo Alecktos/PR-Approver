@@ -154,9 +154,11 @@ private struct Suggestions: View {
                 .foregroundStyle(.tint)
             Text("Ask Claude About This PR")
                 .font(.title3.weight(.semibold))
-            Text("Pick lines in the diff or a file to ask about them, or ask about the whole PR or the codebase. Claude reads the code on GitHub to answer, and knows its own review of the PR.")
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+            Text(
+                "Pick lines in the diff or a file to ask about them, or ask about the whole PR or the codebase. Claude reads the code on GitHub to answer, and knows its own review of the PR."
+            )
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(questions, id: \.0) { question, subject in
                     Button(question) { ask(question, subject) }
@@ -212,13 +214,17 @@ private struct SubjectLabel: View {
         case .codebase:
             Label("The codebase", systemImage: "folder").labelStyle(SubjectLabelStyle())
         case .file(let path):
-            Button { show(subject) } label: {
+            Button {
+                show(subject)
+            } label: {
                 Label(path.fileName, systemImage: "doc.text").labelStyle(SubjectLabelStyle())
             }
             .buttonStyle(.plain)
             .help(path)
         case .lines(let lines):
-            Button { show(subject) } label: {
+            Button {
+                show(subject)
+            } label: {
                 Label(lines.path.fileName + ":" + lines.numbers, systemImage: "text.line.first.and.arrowtriangle.forward")
                     .labelStyle(SubjectLabelStyle())
             }

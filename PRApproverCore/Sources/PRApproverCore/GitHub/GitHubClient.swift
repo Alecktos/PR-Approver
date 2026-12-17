@@ -146,11 +146,13 @@ public struct GitHubClient {
     }
 
     public func fetchInvolved() async throws -> [Involvement: [PullRequest]] {
-        let data: InvolvedData = try await send(Self.involvedQuery, variables: [
-            "reviewRequested": "\(Self.openHumanPRs) review-requested:@me",
-            "authored": "\(Self.openHumanPRs) author:@me",
-            "participating": "\(Self.openHumanPRs) involves:@me -author:@me",
-        ])
+        let data: InvolvedData = try await send(
+            Self.involvedQuery,
+            variables: [
+                "reviewRequested": "\(Self.openHumanPRs) review-requested:@me",
+                "authored": "\(Self.openHumanPRs) author:@me",
+                "participating": "\(Self.openHumanPRs) involves:@me -author:@me",
+            ])
         return [
             .reviewRequested: data.reviewRequested.pullRequests,
             .authored: data.authored.pullRequests,
@@ -230,7 +232,9 @@ public struct GitHubClient {
         if let errors = decoded.errors, !errors.isEmpty {
             throw GitHubAPIError.graphQL(messages: errors.map(\.message))
         }
-        guard let data = decoded.data else { throw GitHubAPIError.graphQL(messages: [String(localized: "GitHub sent an empty response.", bundle: .module)]) }
+        guard let data = decoded.data else {
+            throw GitHubAPIError.graphQL(messages: [String(localized: "GitHub sent an empty response.", bundle: .module)])
+        }
         return data
     }
 }

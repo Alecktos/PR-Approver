@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import PRApproverCore
 
 struct PRWalkthroughTests {
@@ -8,15 +9,20 @@ struct PRWalkthroughTests {
         stops: [
             PRWalkthrough.Stop(
                 title: "Startpunkt", role: .entryPoint, path: "main.go", explanation: "Här börjar det.", watchFor: nil,
-                lines: [PRWalkthrough.Line(kind: .removed, number: nil, text: "old()"), PRWalkthrough.Line(kind: .added, number: 4, text: "new()")]
-            ),
+                lines: [
+                    PRWalkthrough.Line(kind: .removed, number: nil, text: "old()"),
+                    PRWalkthrough.Line(kind: .added, number: 4, text: "new()"),
+                ]
+            )
         ]
     )
 
     @Test func readsWalkthroughsSavedBeforeTranslationsInTheAppsLanguage() throws {
-        let old = try decode(PRWalkthrough.self, from: """
-            {"commit": "abc123", "date": 0, "overview": "Adds a thing.", "stops": []}
-            """)
+        let old = try decode(
+            PRWalkthrough.self,
+            from: """
+                {"commit": "abc123", "date": 0, "overview": "Adds a thing.", "stops": []}
+                """)
         #expect(old.language == .app)
     }
 

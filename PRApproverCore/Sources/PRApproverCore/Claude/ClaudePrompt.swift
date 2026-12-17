@@ -138,22 +138,23 @@ public enum ClaudePrompt {
 
     /// A developer's question, with what it's about.
     public static func question(_ text: String, about subject: PRChat.Subject) -> String {
-        let context = switch subject {
-        case .pullRequest:
-            "About the PR as a whole:"
-        case .codebase:
-            "About the repository's codebase as a whole, not only this PR's changes:"
-        case .file(let path):
-            "About the changed file `\(path)`:"
-        case .lines(let lines):
-            """
-            About these lines of `\(lines.path)` in the PR's diff, lines \(lines.numbers) (`+` added, `-` removed):
+        let context =
+            switch subject {
+            case .pullRequest:
+                "About the PR as a whole:"
+            case .codebase:
+                "About the repository's codebase as a whole, not only this PR's changes:"
+            case .file(let path):
+                "About the changed file `\(path)`:"
+            case .lines(let lines):
+                """
+                About these lines of `\(lines.path)` in the PR's diff, lines \(lines.numbers) (`+` added, `-` removed):
 
-            ```diff
-            \(lines.excerpt)
-            ```
-            """
-        }
+                ```diff
+                \(lines.excerpt)
+                ```
+                """
+            }
         return "\(context)\n\n\(text)"
     }
 
