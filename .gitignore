@@ -21,6 +21,8 @@ DerivedData/
 ._*
 
 # Editors
+.index-build/
+-Xcc/
 .vscode/
 .idea/
 *.swp
