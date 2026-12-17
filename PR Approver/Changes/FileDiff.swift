@@ -70,7 +70,7 @@ private struct DiffLines: View {
         let start: Int
     }
 
-    private static let coordinateSpace = "diffLines"
+    nonisolated private static let coordinateSpace = "diffLines"
 
     var body: some View {
         GeometryReader { viewport in

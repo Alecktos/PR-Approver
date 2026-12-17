@@ -192,11 +192,11 @@ private func statusLabel(_ title: LocalizedStringKey, symbol: String, style: Off
 
 /// Colored text is unreadable on a selected row's accent background, so there
 /// it takes the row's own text color instead, keeping muted text a level below.
-private struct OffSelectionColor: ShapeStyle {
+private nonisolated struct OffSelectionColor: ShapeStyle {
     let color: Color
     var whenSelected: HierarchicalShapeStyle = .primary
 
-    static let muted = OffSelectionColor(color: .muted, whenSelected: .secondary)
+    @MainActor static let muted = OffSelectionColor(color: .muted, whenSelected: .secondary)
 
     func resolve(in environment: EnvironmentValues) -> AnyShapeStyle {
         environment.backgroundProminence == .increased ? AnyShapeStyle(whenSelected) : AnyShapeStyle(color)
