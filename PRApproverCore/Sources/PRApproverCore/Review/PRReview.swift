@@ -1,7 +1,7 @@
 import Foundation
 
 /// Claude's review of a pull request at one commit.
-public nonisolated struct PRReview: Codable {
+public nonisolated struct PRReview: Codable, Sendable {
     public let commit: String
     public let date: Date
     /// The language Claude wrote the review in.
@@ -30,18 +30,18 @@ public nonisolated struct PRReview: Codable {
     }
 
     /// The text of a review, apart from what stays the same in every language.
-    public struct Wording: Codable {
+    public struct Wording: Codable, Sendable {
         public let summary: String
         let findings: [FindingWording]
     }
 
-    struct FindingWording: Codable {
+    struct FindingWording: Codable, Sendable {
         let title: String
         let details: String
         let fix: String
     }
 
-    public struct Finding: Codable, Hashable {
+    public struct Finding: Codable, Hashable, Sendable {
         public let level: Level
         let category: String
         public let title: String
@@ -53,7 +53,7 @@ public nonisolated struct PRReview: Codable {
         public var comment: URL?
     }
 
-    public enum Level: String, Codable, CaseIterable {
+    public enum Level: String, Codable, CaseIterable, Sendable {
         case blocking, shouldFix, nit
 
         public var title: LocalizedStringResource {

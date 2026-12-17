@@ -23,7 +23,7 @@ public enum ClaudeCode {
     }
 
     /// A conversation that Claude Code saves between runs, so each run can continue it.
-    public struct Session {
+    public struct Session: Sendable {
         let id: UUID
         let isNew: Bool
 

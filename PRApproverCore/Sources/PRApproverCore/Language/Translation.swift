@@ -1,7 +1,7 @@
 import Foundation
 
 /// A translation of a PR's review or walkthrough into a language.
-public nonisolated struct TranslationID: Hashable {
+public nonisolated struct TranslationID: Hashable, Sendable {
     let pr: PullRequest.ID
     public let language: ContentLanguage
 

@@ -1,7 +1,7 @@
 import Foundation
 
 /// A file the pull request changes, with its diff as GitHub shows it.
-public nonisolated struct ChangedFile: Identifiable, Hashable {
+public nonisolated struct ChangedFile: Identifiable, Hashable, Sendable {
     public let path: String
     public let previousPath: String?
     public let status: Status
@@ -12,18 +12,18 @@ public nonisolated struct ChangedFile: Identifiable, Hashable {
 
     public var id: String { path }
 
-    public enum Status: Hashable {
+    public enum Status: Hashable, Sendable {
         case added, removed, modified, renamed, other
     }
 }
 
-public nonisolated struct DiffLine: Hashable {
+public nonisolated struct DiffLine: Hashable, Sendable {
     public let kind: Kind
     public let oldNumber: Int?
     public let newNumber: Int?
     public let text: String
 
-    public enum Kind: Hashable {
+    public enum Kind: Hashable, Sendable {
         case hunk, added, removed, context
     }
 

@@ -1,7 +1,7 @@
 import Foundation
 
 /// A conversation with Claude about one pull request.
-public nonisolated struct PRChat: Codable {
+public nonisolated struct PRChat: Codable, Sendable {
     public private(set) var session = UUID()
     public private(set) var messages: [Message] = []
     /// Whether Claude Code has saved the session, so the next message continues it.
@@ -9,7 +9,7 @@ public nonisolated struct PRChat: Codable {
 
     public init() {}
 
-    public struct Message: Codable, Identifiable {
+    public struct Message: Codable, Identifiable, Sendable {
         public let id: UUID
         public let author: Author
         public let text: String
@@ -19,7 +19,7 @@ public nonisolated struct PRChat: Codable {
     }
 
     /// What a question is about.
-    public enum Subject: Codable, Hashable {
+    public enum Subject: Codable, Hashable, Sendable {
         case pullRequest
         case codebase
         case file(path: String)
@@ -27,7 +27,7 @@ public nonisolated struct PRChat: Codable {
     }
 
     /// Lines picked in a file's diff.
-    public struct Lines: Codable, Hashable {
+    public struct Lines: Codable, Hashable, Sendable {
         public let path: String
         /// The positions of the first and last line in the file's diff.
         public let range: ClosedRange<Int>
@@ -44,7 +44,7 @@ public nonisolated struct PRChat: Codable {
         }
     }
 
-    public enum Author: String, Codable {
+    public enum Author: String, Codable, Sendable {
         case developer, claude
     }
 

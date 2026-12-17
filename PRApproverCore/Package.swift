@@ -22,5 +22,5 @@ let package = Package(
         .target(name: "PRApproverCore", resources: [.process("Resources")], swiftSettings: swiftSettings),
         .testTarget(name: "PRApproverCoreTests", dependencies: ["PRApproverCore"], swiftSettings: swiftSettings),
     ],
-    swiftLanguageModes: [.v5]
+    swiftLanguageModes: [.v6]
 )

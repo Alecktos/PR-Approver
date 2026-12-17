@@ -2,7 +2,7 @@ import Foundation
 
 /// The language Claude writes reviews and walkthroughs in, which the user can
 /// switch between without changing the language of the rest of the app.
-public nonisolated enum ContentLanguage: String, Codable, CaseIterable, CodingKeyRepresentable {
+public nonisolated enum ContentLanguage: String, Codable, CaseIterable, CodingKeyRepresentable, Sendable {
     case english, swedish
 
     public static let storageKey = "contentLanguage"

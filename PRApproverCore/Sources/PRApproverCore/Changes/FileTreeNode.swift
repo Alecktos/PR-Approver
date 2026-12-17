@@ -2,7 +2,7 @@ import Foundation
 
 /// A folder or file in the tree of changed files. Folders with a single
 /// subfolder are merged into one row, as GitHub does.
-public nonisolated struct FileTreeNode: Identifiable, Hashable {
+public nonisolated struct FileTreeNode: Identifiable, Hashable, Sendable {
     public let id: String
     public let name: String
     public let file: ChangedFile?

@@ -153,7 +153,7 @@ public nonisolated enum SyntaxLanguage: Sendable {
 
 /// Colours code token by token. Comments and strings that span lines carry
 /// over from one line to the next through `State`.
-public nonisolated struct SyntaxHighlighter {
+public nonisolated struct SyntaxHighlighter: Sendable {
     public let language: SyntaxLanguage
 
     public init(language: SyntaxLanguage) {
@@ -269,7 +269,7 @@ nonisolated extension SyntaxHighlighter {
     }
 }
 
-public nonisolated enum DiffSide {
+public nonisolated enum DiffSide: Sendable {
     case hunk, removed, added, both
 }
 

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Claude's guided route through a pull request's changes at one commit.
-public nonisolated struct PRWalkthrough: Codable {
+public nonisolated struct PRWalkthrough: Codable, Sendable {
     public let commit: String
     public let date: Date
     /// The language Claude wrote the walkthrough in.
@@ -30,18 +30,18 @@ public nonisolated struct PRWalkthrough: Codable {
     }
 
     /// The text of a walkthrough, apart from the code and what stays the same in every language.
-    public struct Wording: Codable {
+    public struct Wording: Codable, Sendable {
         public let overview: String
         let stops: [StopWording]
     }
 
-    struct StopWording: Codable {
+    struct StopWording: Codable, Sendable {
         let title: String
         let explanation: String
         let watchFor: String?
     }
 
-    public struct Stop: Codable, Hashable {
+    public struct Stop: Codable, Hashable, Sendable {
         public let title: String
         public let role: Role
         public let path: String
@@ -54,17 +54,17 @@ public nonisolated struct PRWalkthrough: Codable {
         }
     }
 
-    public enum Role: String, Codable {
+    public enum Role: String, Codable, Sendable {
         case entryPoint, coreLogic, data, userInterface, integration, tests, configuration
     }
 
-    public struct Line: Codable, Hashable {
+    public struct Line: Codable, Hashable, Sendable {
         public let kind: Kind
         public let number: Int?
         public let text: String
     }
 
-    public enum Kind: String, Codable {
+    public enum Kind: String, Codable, Sendable {
         case added, removed, context
     }
 

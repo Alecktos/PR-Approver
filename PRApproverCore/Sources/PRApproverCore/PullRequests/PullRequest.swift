@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-public nonisolated enum CheckState {
+public nonisolated enum CheckState: Sendable {
     case success, pending, failure, none
 
     init(rollupState: String?) {
@@ -14,7 +14,7 @@ public nonisolated enum CheckState {
     }
 }
 
-public nonisolated enum ReviewDecision {
+public nonisolated enum ReviewDecision: Sendable {
     case approved, changesRequested, reviewRequired, none
 
     init(rawDecision: String?) {
@@ -27,7 +27,7 @@ public nonisolated enum ReviewDecision {
     }
 }
 
-public nonisolated struct PullRequest: Identifiable, Hashable {
+public nonisolated struct PullRequest: Identifiable, Hashable, Sendable {
     public let id: String
     public let repository: String
     public let number: Int
