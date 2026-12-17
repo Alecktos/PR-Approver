@@ -7,7 +7,7 @@ import SwiftUI
         updaterDelegate: nil,
         userDriverDelegate: nil
     )
-    @State private var model = ApprovalModel(reviews: PRReviews(), walkthroughs: PRWalkthroughs(), approvalNotifier: ApprovalNotifier())
+    @State private var model = ApprovalModel(reviews: PRReviews(), walkthroughs: PRWalkthroughs(), chats: PRChats(), approvalNotifier: ApprovalNotifier())
 
     var body: some Scene {
         WindowGroup {
@@ -23,6 +23,11 @@ import SwiftUI
             WalkthroughWindow(pr: pr, model: model)
         }
         .defaultSize(width: 1100, height: 760)
+
+        WindowGroup("Explore Changes", id: ChangesWindow.id, for: PullRequest.ID.self) { $pr in
+            ChangesWindow(pr: pr, model: model)
+        }
+        .defaultSize(width: 720, height: 760)
 
         Settings {
             LanguageSettings()

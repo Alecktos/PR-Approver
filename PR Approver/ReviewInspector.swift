@@ -48,19 +48,28 @@ private struct ReviewDetail: View {
                 }
                 ReviewContent(review: review.in(language) ?? review, pr: pr, reviews: reviews)
             }
-            HStack {
-                Button(reviews.reviews[pr.id] == nil ? "Review with Claude" : "Review Again") {
-                    reviews.reviewAgain([pr])
-                }
-                .disabled(reviews.reviewing == pr.id || reviews.isQueued(pr.id))
-                Button("Walk Through Code", systemImage: "map") {
-                    openWindow(id: WalkthroughWindow.id, value: pr.id)
-                }
+            ViewThatFits(in: .horizontal) {
+                HStack { actions }
+                VStack(alignment: .leading) { actions }
             }
         }
         .textSelection(.enabled)
         .task(id: [AnyHashable(translation), AnyHashable(reviews.reviews[pr.id]?.date)]) {
             await reviews.translate(pr.id, to: language)
+        }
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        Button(reviews.reviews[pr.id] == nil ? "Review with Claude" : "Review Again") {
+            reviews.reviewAgain([pr])
+        }
+        .disabled(reviews.reviewing == pr.id || reviews.isQueued(pr.id))
+        Button("Walk Through Code", systemImage: "map") {
+            openWindow(id: WalkthroughWindow.id, value: pr.id)
+        }
+        Button("Explore Changes", systemImage: "doc.text.magnifyingglass") {
+            openWindow(id: ChangesWindow.id, value: pr.id)
         }
     }
 

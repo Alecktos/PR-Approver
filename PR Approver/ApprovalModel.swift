@@ -51,15 +51,17 @@ final class ApprovalModel {
     private var authoredByMe: Set<PullRequest.ID> = []
     let reviews: PRReviews
     let walkthroughs: PRWalkthroughs
+    let chats: PRChats
     private let approvalNotifier: ApprovalNotifier
     private var client: GitHubClient?
     private var autoRefresh: Task<Void, Never>?
 
     private static let autoRefreshInterval = Duration.seconds(5 * 60)
 
-    init(reviews: PRReviews, walkthroughs: PRWalkthroughs, approvalNotifier: ApprovalNotifier) {
+    init(reviews: PRReviews, walkthroughs: PRWalkthroughs, chats: PRChats, approvalNotifier: ApprovalNotifier) {
         self.reviews = reviews
         self.walkthroughs = walkthroughs
+        self.chats = chats
         self.approvalNotifier = approvalNotifier
     }
 
@@ -122,6 +124,7 @@ final class ApprovalModel {
             selection.formIntersection(listedIDs)
             reviews.keepOnly(listedIDs)
             walkthroughs.keepOnly(listedIDs)
+            chats.keepOnly(listedIDs)
             let authored = involvement[.authored] ?? []
             authoredByMe = Set(authored.map(\.id))
             approvalNotifier.notifyAboutNewApprovals(on: authored)

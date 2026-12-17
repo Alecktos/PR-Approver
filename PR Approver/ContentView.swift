@@ -140,5 +140,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView(model: ApprovalModel(reviews: PRReviews(), walkthroughs: PRWalkthroughs(), approvalNotifier: ApprovalNotifier()))
+    ContentView(model: ApprovalModel(reviews: PRReviews(), walkthroughs: PRWalkthroughs(), chats: PRChats(), approvalNotifier: ApprovalNotifier()))
 }

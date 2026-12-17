@@ -81,6 +81,16 @@
         }
       }
     },
+    "%lld changed files": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ändrade filer"
+          }
+        }
+      }
+    },
     "%lld nits": {
       "localizations": {
         "en": {
@@ -167,6 +177,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Added": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tillagd"
           }
         }
       }
@@ -281,6 +301,46 @@
         }
       }
     },
+    "Ask About File": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fråga om filen"
+          }
+        }
+      }
+    },
+    "Ask Claude About This PR": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fråga Claude om den här PR:en"
+          }
+        }
+      }
+    },
+    "Ask Claude a question": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ställ en fråga till Claude"
+          }
+        }
+      }
+    },
+    "Ask about": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fråga om"
+          }
+        }
+      }
+    },
     "Authored by Me": {
       "localizations": {
         "sv": {
@@ -351,6 +411,16 @@
         }
       }
     },
+    "Changed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändrad"
+          }
+        }
+      }
+    },
     "Changes requested": {
       "localizations": {
         "sv": {
@@ -361,12 +431,32 @@
         }
       }
     },
+    "Chat": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chatt"
+          }
+        }
+      }
+    },
     "Check for Updates…": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Sök efter uppdateringar…"
+          }
+        }
+      }
+    },
+    "Claude": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude"
           }
         }
       }
@@ -417,6 +507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude planerar en rutt genom PR:en…"
+          }
+        }
+      }
+    },
+    "Claude is reading the PR…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude läser PR:en…"
           }
         }
       }
@@ -492,6 +592,26 @@
         }
       }
     },
+    "Clear": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avmarkera"
+          }
+        }
+      }
+    },
+    "Click a line, or drag or Shift-click to pick several, to ask Claude about them.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicka på en rad, eller dra eller skift-klicka för att markera flera, för att fråga Claude om dem."
+          }
+        }
+      }
+    },
     "Code Walkthrough": {
       "localizations": {
         "sv": {
@@ -562,6 +682,16 @@
         }
       }
     },
+    "Couldn’t Load the Changes": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunde inte hämta ändringarna"
+          }
+        }
+      }
+    },
     "Couldn’t Make a Walkthrough": {
       "localizations": {
         "sv": {
@@ -598,6 +728,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Data"
+          }
+        }
+      }
+    },
+    "Deleted": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borttagen"
           }
         }
       }
@@ -645,6 +785,16 @@
         }
       }
     },
+    "Explore Changes": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utforska ändringar"
+          }
+        }
+      }
+    },
     "Files on the Route": {
       "localizations": {
         "sv": {
@@ -661,6 +811,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Åtgärd:"
+          }
+        }
+      }
+    },
+    "Forget this conversation and start a new one": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glöm konversationen och börja en ny"
+          }
+        }
+      }
+    },
+    "GitHub doesn’t show a diff of this file, for example because it’s binary or very large.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub visar ingen diff för den här filen, till exempel för att den är binär eller väldigt stor."
           }
         }
       }
@@ -695,6 +865,26 @@
         }
       }
     },
+    "How are the changes tested?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hur testas ändringarna?"
+          }
+        }
+      }
+    },
+    "How do the changes fit into the rest of the codebase?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hur passar ändringarna in i resten av kodbasen?"
+          }
+        }
+      }
+    },
     "Integration": {
       "localizations": {
         "sv": {
@@ -725,6 +915,26 @@
         }
       }
     },
+    "Lines %@ in %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rad %1$@ i %2$@"
+          }
+        }
+      }
+    },
+    "Lines %@ picked. Ask Claude about them in the chat.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rad %@ markerade. Fråga Claude om dem i chatten."
+          }
+        }
+      }
+    },
     "Loading PRs…": {
       "localizations": {
         "sv": {
@@ -741,6 +951,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gör om"
+          }
+        }
+      }
+    },
+    "Modified": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändrad"
           }
         }
       }
@@ -781,6 +1001,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inga Dependabot-PR:er väntar på dig"
+          }
+        }
+      }
+    },
+    "No Diff to Show": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen diff att visa"
           }
         }
       }
@@ -841,6 +1071,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Öppna bland PR:ens ändrade filer på GitHub"
+          }
+        }
+      }
+    },
+    "Open on GitHub": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna på GitHub"
           }
         }
       }
@@ -915,6 +1155,26 @@
         }
       }
     },
+    "Pick a changed file to see its diff.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj en ändrad fil för att se dess diff."
+          }
+        }
+      }
+    },
+    "Pick lines in the diff or a file to ask about them, or ask about the whole PR or the codebase. Claude reads the code on GitHub to answer, and knows its own review of the PR.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj rader i diffen eller en fil för att fråga om dem, eller fråga om hela PR:en eller kodbasen. Claude läser koden på GitHub för att svara och känner till sin egen granskning av PR:en."
+          }
+        }
+      }
+    },
     "Previous": {
       "localizations": {
         "sv": {
@@ -931,6 +1191,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uppdatera"
+          }
+        }
+      }
+    },
+    "Renamed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omdöpt"
+          }
+        }
+      }
+    },
+    "Renamed from %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omdöpt från %@"
           }
         }
       }
@@ -1015,12 +1295,32 @@
         }
       }
     },
+    "Select a File": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj en fil"
+          }
+        }
+      }
+    },
     "Select a PR to see Claude’s review of it.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Välj en PR för att se Claudes granskning av den."
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skicka"
           }
         }
       }
@@ -1045,12 +1345,32 @@
         }
       }
     },
+    "Show or hide the conversation with Claude": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa eller dölj konversationen med Claude"
+          }
+        }
+      }
+    },
     "Start": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Börja"
+          }
+        }
+      }
+    },
+    "Start Over": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Börja om"
           }
         }
       }
@@ -1111,6 +1431,26 @@
         }
       }
     },
+    "The Codebase": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kodbasen"
+          }
+        }
+      }
+    },
+    "The File": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filen"
+          }
+        }
+      }
+    },
     "The PR has new commits since this review.": {
       "localizations": {
         "sv": {
@@ -1141,12 +1481,52 @@
         }
       }
     },
+    "The Picked Lines": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De valda raderna"
+          }
+        }
+      }
+    },
+    "The Whole PR": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hela PR:en"
+          }
+        }
+      }
+    },
+    "The codebase": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kodbasen"
+          }
+        }
+      }
+    },
     "The language Claude’s text is shown in": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Språket som Claudes text visas på"
+          }
+        }
+      }
+    },
+    "The whole PR": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hela PR:en"
           }
         }
       }
@@ -1210,6 +1590,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Var uppmärksam på"
+          }
+        }
+      }
+    },
+    "What does this PR change, and why?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vad ändrar den här PR:en, och varför?"
+          }
+        }
+      }
+    },
+    "Which changes are the riskiest?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilka ändringar är mest riskabla?"
           }
         }
       }

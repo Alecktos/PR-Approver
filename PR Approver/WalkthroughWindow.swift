@@ -429,7 +429,7 @@ private struct StopPage: View {
                 WatchFor(text: watchFor)
             }
             if !stop.lines.isEmpty {
-                CodeExcerpt(lines: stop.lines)
+                CodeExcerpt(lines: stop.lines, language: SyntaxLanguage(path: stop.path))
             }
         }
         .textSelection(.enabled)
@@ -480,11 +480,18 @@ private struct WatchFor: View {
 /// orange marked −, so the difference doesn't rest on red and green.
 private struct CodeExcerpt: View {
     let lines: [PRWalkthrough.Line]
+    let language: SyntaxLanguage?
+
+    private var texts: [AttributedString] {
+        guard let language else { return lines.map { AttributedString($0.text) } }
+        return SyntaxHighlighter(language: language).highlight(lines.map { ($0.kind.side, $0.text) })
+    }
 
     var body: some View {
+        let texts = texts
         VStack(alignment: .leading, spacing: 0) {
             ForEach(lines.indices, id: \.self) { index in
-                CodeLine(line: lines[index])
+                CodeLine(line: lines[index], text: texts[index])
             }
         }
         .padding(.vertical, 8)
@@ -499,6 +506,7 @@ private struct CodeExcerpt: View {
 
 private struct CodeLine: View {
     let line: PRWalkthrough.Line
+    let text: AttributedString
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
@@ -510,7 +518,7 @@ private struct CodeLine: View {
                 .fontWeight(.bold)
                 .foregroundStyle(tint ?? .secondary)
                 .frame(width: 18, alignment: .leading)
-            Text(line.text.isEmpty ? " " : line.text)
+            Text(line.text.isEmpty ? AttributedString(" ") : text)
                 .padding(.trailing, 12)
         }
         .padding(.vertical, 1)
@@ -536,6 +544,16 @@ private struct CodeLine: View {
         case .added: .positive
         case .removed: .attention
         case .context: nil
+        }
+    }
+}
+
+private extension PRWalkthrough.Kind {
+    var side: DiffSide {
+        switch self {
+        case .added: .added
+        case .removed: .removed
+        case .context: .both
         }
     }
 }
@@ -596,11 +614,5 @@ private extension PRWalkthrough.Role {
         case .tests: .pink
         case .configuration: .gray
         }
-    }
-}
-
-private extension String {
-    var fileName: String {
-        split(separator: "/").last.map(String.init) ?? self
     }
 }

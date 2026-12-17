@@ -22,45 +22,62 @@ enum ClaudeCode {
         case noTools
     }
 
+    /// A conversation that Claude Code saves between runs, so each run can continue it.
+    struct Session {
+        let id: UUID
+        let isNew: Bool
+
+        fileprivate var arguments: [String] {
+            [isNew ? "--session-id" : "--resume", id.uuidString.lowercased()]
+        }
+    }
+
     static func structuredOutput<Content: Decodable>(prompt: String, schema: String, access: Access = .readGitHub) async throws -> Content {
+        let output: Output<Content> = try await run(
+            ["--no-session-persistence", "--json-schema", schema], access: access, prompt: prompt
+        )
+        guard let content = output.structuredOutput else { throw ClaudeCodeError.failed(details: output.result ?? "") }
+        return content
+    }
+
+    /// Claude's answer to the prompt, as the next turn of the session.
+    static func reply(to prompt: String, in session: Session) async throws -> String {
+        let output: Output<String> = try await run(session.arguments, access: .readGitHub, prompt: prompt)
+        guard let reply = output.result, !reply.isEmpty else { throw ClaudeCodeError.failed(details: "") }
+        return reply
+    }
+
+    /// The tool options come first because they take lists, which would otherwise swallow the arguments after them.
+    private static func run<Content: Decodable>(_ arguments: [String], access: Access, prompt: String) async throws -> Output<Content> {
         guard let claude = CommandLineTool.locate("claude") else { throw ClaudeCodeError.claudeNotFound }
         try FileManager.default.createDirectory(at: workingFolder, withIntermediateDirectories: true)
-        let result = try await claude.run(arguments(prompt: prompt, schema: schema, access: access), in: workingFolder)
+        let result = try await claude.run(commonArguments + toolArguments(for: access) + arguments + [prompt], in: workingFolder)
 
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         guard let output = try? decoder.decode(Output<Content>.self, from: Data(result.standardOutput.utf8)) else {
             throw ClaudeCodeError.failed(details: [result.standardError, result.standardOutput].first { !$0.isEmpty } ?? "")
         }
-        guard !output.isError, let content = output.structuredOutput else {
-            throw ClaudeCodeError.failed(details: output.result ?? "")
-        }
-        return content
+        guard !output.isError else { throw ClaudeCodeError.failed(details: output.result ?? "") }
+        return output
     }
 
     /// An empty folder, so that no project's settings or instructions apply.
     private static let workingFolder = URL.appCachesFolder.appending(path: "Claude", directoryHint: .isDirectory)
 
+    /// Restricted mode leaves out the user's settings, whose permissions could
+    /// allow more than the tool options below.
+    private static let commonArguments = [
+        "--print",
+        "--restricted",
+        "--strict-mcp-config",
+        "--permission-mode", "dontAsk",
+        "--output-format", "json",
+    ]
+
     /// The PR's text and code come from other people and may try to instruct
     /// Claude, so the only commands it may run read code on GitHub: API calls
-    /// must be GETs, and changing the method is denied. Restricted mode leaves
-    /// out the user's settings, whose permissions could allow more.
-    private static func arguments(prompt: String, schema: String, access: Access) -> [String] {
-        [
-            "--print",
-            "--restricted",
-            "--strict-mcp-config",
-            "--no-session-persistence",
-            "--permission-mode", "dontAsk",
-        ]
-        + toolArguments(for: access)
-        + [
-            "--output-format", "json",
-            "--json-schema", schema,
-            prompt,
-        ]
-    }
-
+    /// must be GETs, and changing the method is denied.
     private static func toolArguments(for access: Access) -> [String] {
         switch access {
         case .readGitHub:
