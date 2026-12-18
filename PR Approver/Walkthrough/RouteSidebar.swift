@@ -5,22 +5,30 @@ struct RouteSidebar: View {
     let walkthrough: PRWalkthrough
     let pages: [TourPage]
     let position: Int
+    /// While the developer looks for something with Find, the positions of the pages that show it.
+    let matchingPositions: Set<Int>?
     let select: (Int) -> Void
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Flows")
+                Text(heading)
                     .font(.headline)
                     .foregroundStyle(.secondary)
                     .padding(.bottom, 14)
                 ForEach(pages.indices, id: \.self) { index in
                     row(for: pages[index], at: index)
+                        .opacity(matchingPositions?.contains(index) == false ? 0.35 : 1)
                 }
             }
             .padding(20)
         }
         .background(.background.secondary)
+    }
+
+    private var heading: String {
+        guard let matchingPositions else { return String(localized: "Flows") }
+        return String(localized: "Found on \(matchingPositions.count) pages")
     }
 
     @ViewBuilder
@@ -39,16 +47,16 @@ struct RouteSidebar: View {
                 Text("Flow \(flow + 1)")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
-                Text(walkthrough.flows[flow].title).font(.headline)
+                FindableText(walkthrough.flows[flow].title).font(.headline)
             } marker: {
                 Image(systemName: "point.topleft.down.to.point.bottomright.curvepath.fill").font(.caption.bold())
             }
         case .step(let flow, let step):
             let current = walkthrough.flows[flow].steps[step]
             RouteRow(position: index, current: position, isLast: isLast, select: select) {
-                Text(current.title).font(.headline)
+                FindableText(current.title).font(.headline)
                 RoleLabel(role: current.role).font(.caption)
-                Text(current.path.fileName)
+                FindableText(current.path.fileName)
                     .font(.caption.monospaced())
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

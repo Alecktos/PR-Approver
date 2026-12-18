@@ -19,6 +19,7 @@ import SwiftUI
             CommandGroup(after: .appInfo) {
                 CheckForUpdatesButton(updater: updaterController.updater)
             }
+            FindCommands()
         }
 
         WindowGroup("Code Walkthrough", id: WalkthroughWindow.id, for: PullRequest.ID.self) { $pr in

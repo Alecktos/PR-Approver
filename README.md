@@ -25,6 +25,8 @@ A macOS app for approving and keeping track of GitHub pull requests, with review
   <img alt="A PR's changed files and diff, with a conversation with Claude about the picked lines" src="docs/images/changes-light.png">
 </picture>
 
+**Find anything with ⌘F.** Search the PR list, every changed file of a PR, or a whole walkthrough. Matches are marked in yellow, and ⌘G or Return takes you to the next one.
+
 ## Requirements
 
 - macOS 27.2 or later

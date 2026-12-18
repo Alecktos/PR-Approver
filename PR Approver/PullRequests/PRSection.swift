@@ -12,6 +12,15 @@ extension [PRSection] {
     var prCount: Int {
         reduce(0) { $0 + $1.prs.count }
     }
+
+    /// The sections with only their PRs that match the query, leaving out any left empty.
+    func matching(_ query: SearchQuery) -> [PRSection] {
+        guard !query.isEmpty else { return self }
+        return compactMap { section in
+            let prs = section.prs.filter { $0.matches(query) }
+            return prs.isEmpty ? nil : PRSection(title: section.title, prs: prs)
+        }
+    }
 }
 
 extension Involvement {

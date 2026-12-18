@@ -84,12 +84,58 @@
       },
       "shouldTranslate" : false
     },
+    "%lld matching lines in %lld files" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld matching lines in %2$lld files"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld matchande rader i %2$lld filer"
+          }
+        }
+      }
+    },
     "Claude is following the flows through the PR…" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude följer flödena genom PR:en…"
+          }
+        }
+      }
+    },
+    "Find Next" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sök nästa"
+          }
+        }
+      }
+    },
+    "Find Previous" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sök föregående"
+          }
+        }
+      }
+    },
+    "Find…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sök…"
           }
         }
       }
@@ -152,6 +198,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flöden i berättelsen"
+          }
+        }
+      }
+    },
+    "Found on %lld pages" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hittades på %lld sidor"
           }
         }
       }
@@ -1209,6 +1265,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Granskad %@"
+          }
+        }
+      }
+    },
+    "Search Changes" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sök i ändringarna"
+          }
+        }
+      }
+    },
+    "Search PRs" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sök PR:er"
+          }
+        }
+      }
+    },
+    "Search the Walkthrough" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sök i genomgången"
           }
         }
       }

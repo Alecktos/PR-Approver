@@ -4,6 +4,9 @@ import SwiftUI
 struct FileDiff: View {
     let file: ChangedFile
     let pr: PullRequest
+    let search: SearchQuery
+    /// The line of the match Find shows, when it's in this file.
+    let currentMatch: Int?
     @Binding var selection: LineSelection?
 
     var body: some View {
@@ -11,7 +14,7 @@ struct FileDiff: View {
             header
             Divider()
             if let lines = file.lines, !lines.isEmpty {
-                DiffLines(lines: lines, path: file.path, selection: $selection)
+                DiffLines(lines: lines, path: file.path, search: search, currentMatch: currentMatch, selection: $selection)
                 Divider()
                 SelectionBar(lines: lines, path: file.path, selection: $selection)
             } else {
@@ -57,6 +60,8 @@ struct FileDiff: View {
 private struct DiffLines: View {
     let lines: [DiffLine]
     let path: String
+    let search: SearchQuery
+    let currentMatch: Int?
     @Binding var selection: LineSelection?
     @State private var highlighted: [AttributedString]?
     @State private var rowFrames: [Int: CGRect] = [:]
@@ -96,7 +101,10 @@ private struct DiffLines: View {
                     .font(.system(.callout, design: .monospaced))
                 }
                 .onAppear {
-                    if let selection, selection.path == path { proxy.scrollTo(selection.range.lowerBound, anchor: .leading) }
+                    if let line = currentMatch ?? pickedLine { proxy.scrollTo(line, anchor: .leading) }
+                }
+                .onChange(of: currentMatch) {
+                    if let currentMatch { proxy.scrollTo(currentMatch, anchor: .leading) }
                 }
             }
         }
@@ -148,8 +156,13 @@ private struct DiffLines: View {
         rowFrames.first { $0.value.minY <= y && y < $0.value.maxY }?.key
     }
 
+    private var pickedLine: Int? {
+        guard let selection, selection.path == path else { return nil }
+        return selection.range.lowerBound
+    }
+
     private func text(at index: Int) -> AttributedString {
-        highlighted?[index] ?? AttributedString(lines[index].text)
+        (highlighted?[index] ?? AttributedString(lines[index].text)).highlighting(search, isCurrent: index == currentMatch)
     }
 
     @concurrent

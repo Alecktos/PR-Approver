@@ -43,7 +43,7 @@ private struct CodeLine: View {
                 .fontWeight(.bold)
                 .foregroundStyle(tint ?? .secondary)
                 .frame(width: 18, alignment: .leading)
-            Text(line.text.isEmpty ? AttributedString(" ") : text)
+            FindableText(line.text.isEmpty ? AttributedString(" ") : text)
                 .padding(.trailing, 12)
         }
         .padding(.vertical, 1)

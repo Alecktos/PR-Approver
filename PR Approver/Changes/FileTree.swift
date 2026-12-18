@@ -3,6 +3,7 @@ import SwiftUI
 
 struct FileTree: View {
     let files: [ChangedFile]
+    let header: Text
     @Binding var selection: String?
 
     var body: some View {
@@ -10,7 +11,7 @@ struct FileTree: View {
             Section {
                 TreeRows(nodes: FileTreeNode.tree(of: files))
             } header: {
-                Text("\(files.count) changed files")
+                header
             }
         }
     }

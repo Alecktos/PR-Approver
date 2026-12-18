@@ -19,7 +19,7 @@ struct OverviewPage: View {
                     .foregroundStyle(.secondary)
             }
             freshness
-            Text(markdown(walkthrough.overview))
+            FindableText(markdown(walkthrough.overview))
                 .font(.title3)
                 .lineSpacing(3)
             FlowMap(flows: walkthrough.flows, open: open)
@@ -87,9 +87,9 @@ private struct FlowRow: View {
                     .frame(width: 26, height: 26)
                     .background(Circle().fill(.tint))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(flow.title).font(.headline)
-                    Text(markdown(flow.story))
-                    Text(route)
+                    FindableText(flow.title).font(.headline)
+                    FindableText(markdown(flow.story))
+                    FindableText(route)
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }

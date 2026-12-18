@@ -11,6 +11,13 @@ final class PRChanges {
     private(set) var selectedPath: String?
     private(set) var lineSelection: LineSelection?
     var scope = QuestionScope.pullRequest
+    /// What the developer looks for in the changed files with Find.
+    var searchText = "" {
+        didSet { findMatches() }
+    }
+    private(set) var searchMatches: [DiffMatch] = []
+    /// The match Find shows, which Find Next and Find Previous move on from.
+    private(set) var currentMatch: DiffMatch?
 
     /// Fetches the PR's changed files, keeping the picked file when it's still
     /// changed and picking the first otherwise, without changing what the next
@@ -28,6 +35,7 @@ final class PRChanges {
             if selectedPath == nil || !loaded.contains(where: { $0.path == selectedPath }) {
                 selectedPath = loaded.first?.path
             }
+            findMatches()
             if let demoLines = Demo.pickedLines, pr.id == Demo.featuredPR {
                 show(.lines(demoLines))
             }
@@ -40,9 +48,17 @@ final class PRChanges {
         files?.first { $0.path == selectedPath }
     }
 
+    var searchQuery: SearchQuery { SearchQuery(searchText) }
+
+    /// The changed files, or while the developer looks for something, those that hold it.
+    var shownFiles: [ChangedFile]? {
+        searchQuery.isEmpty ? files : files?.matching(searchQuery)
+    }
+
     /// The developer picks a file, which their next question is then about.
     func select(_ path: String?) {
         selectedPath = path
+        if currentMatch?.path != path { currentMatch = searchMatches.first { $0.path == path } }
         if lineSelection?.path != path { lineSelection = nil }
         scope = path == nil ? .pullRequest : .file
     }
@@ -51,6 +67,31 @@ final class PRChanges {
     func select(_ lines: LineSelection?) {
         lineSelection = lines
         scope = lines == nil ? .file : .lines
+    }
+
+    func findNext() {
+        moveMatch(by: 1)
+    }
+
+    func findPrevious() {
+        moveMatch(by: -1)
+    }
+
+    /// Finds what the developer looks for, showing its first match in the picked file, or else the first anywhere.
+    private func findMatches() {
+        searchMatches = files?.matches(of: searchQuery) ?? []
+        show(searchMatches.first { $0.path == selectedPath } ?? searchMatches.first)
+    }
+
+    private func moveMatch(by step: Int) {
+        guard !searchMatches.isEmpty else { return }
+        let index = currentMatch.flatMap(searchMatches.firstIndex) ?? (step > 0 ? -1 : 0)
+        show(searchMatches[(index + step + searchMatches.count) % searchMatches.count])
+    }
+
+    private func show(_ match: DiffMatch?) {
+        currentMatch = match
+        if let match, match.path != selectedPath { select(match.path) }
     }
 
     /// Picks again what an earlier question was about.

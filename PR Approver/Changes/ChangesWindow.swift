@@ -32,6 +32,7 @@ private struct PRExplorer: View {
     let review: PRReview?
     @State private var changes = PRChanges()
     @State private var isChatShown = true
+    @FocusState private var isSearchFocused: Bool
 
     var body: some View {
         @Bindable var changes = changes
@@ -54,15 +55,31 @@ private struct PRExplorer: View {
                     .help("Show or hide the conversation with Claude")
             }
         }
+        .searchable(text: $changes.searchText, placement: .toolbar, prompt: "Search Changes")
+        .searchFocused($isSearchFocused)
+        .onSubmit(of: .search) { changes.findNext() }
+        .focusedSceneValue(\.find, findActions)
         .frame(minWidth: 900, minHeight: 520)
         .task(id: pr.headCommit) { await changes.load(pr) }
     }
 
+    private var findActions: FindActions {
+        var actions = FindActions { isSearchFocused = true }
+        if !changes.searchMatches.isEmpty {
+            actions.next = changes.findNext
+            actions.previous = changes.findPrevious
+        }
+        return actions
+    }
+
     @ViewBuilder
     private var sidebar: some View {
-        if let files = changes.files {
+        if let files = changes.shownFiles, files.isEmpty, !changes.searchQuery.isEmpty {
+            ContentUnavailableView.search(text: changes.searchText)
+        } else if let files = changes.shownFiles {
             FileTree(
                 files: files,
+                header: header(showing: files),
                 selection: Binding {
                     changes.selectedPath
                 } set: {
@@ -81,11 +98,18 @@ private struct PRExplorer: View {
         }
     }
 
+    private func header(showing files: [ChangedFile]) -> Text {
+        if changes.searchQuery.isEmpty { return Text("\(files.count) changed files") }
+        let lines = changes.searchMatches.count
+        return Text("\(lines) matching lines in \(files.count) files")
+    }
+
     @ViewBuilder
     private var detail: some View {
         if let file = changes.selectedFile {
             FileDiff(
-                file: file, pr: pr,
+                file: file, pr: pr, search: changes.searchQuery,
+                currentMatch: changes.currentMatch?.path == file.path ? changes.currentMatch?.line : nil,
                 selection: Binding {
                     changes.lineSelection
                 } set: {

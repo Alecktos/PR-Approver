@@ -6,14 +6,26 @@ struct WalkthroughTour: View {
     let pr: PullRequest
     @State private var position = 0
     @State private var isMovingForward = true
+    @State private var searchText = ""
+    @FocusState private var isSearchFocused: Bool
 
     private var pages: [TourPage] { walkthrough.tourPages }
     private var lastPosition: Int { pages.count - 1 }
+    private var searchQuery: SearchQuery { SearchQuery(searchText) }
+
+    /// The positions of the pages that show what the developer looks for with Find.
+    private var matchingPositions: [Int] {
+        guard !searchQuery.isEmpty else { return [] }
+        return pages.indices.filter { walkthrough.texts(on: pages[$0]).contains(where: searchQuery.matches) }
+    }
 
     var body: some View {
         HStack(spacing: 0) {
-            RouteSidebar(walkthrough: walkthrough, pages: pages, position: position, select: go)
-                .frame(width: 270)
+            RouteSidebar(
+                walkthrough: walkthrough, pages: pages, position: position,
+                matchingPositions: searchQuery.isEmpty ? nil : Set(matchingPositions), select: go
+            )
+            .frame(width: 270)
             Divider()
             VStack(spacing: 0) {
                 ScrollView {
@@ -29,7 +41,37 @@ struct WalkthroughTour: View {
                 controls
             }
         }
+        .environment(\.findQuery, searchQuery)
+        .searchable(text: $searchText, placement: .toolbar, prompt: "Search the Walkthrough")
+        .searchFocused($isSearchFocused)
+        .onSubmit(of: .search) { findNext() }
+        .onChange(of: searchText) { showFirstMatchUnlessShown() }
+        .focusedSceneValue(\.find, findActions)
         .task { await playByItself() }
+    }
+
+    private var findActions: FindActions {
+        var actions = FindActions { isSearchFocused = true }
+        if !matchingPositions.isEmpty {
+            actions.next = findNext
+            actions.previous = findPrevious
+        }
+        return actions
+    }
+
+    private func showFirstMatchUnlessShown() {
+        let matches = matchingPositions
+        if !matches.contains(position), let first = matches.first { go(to: first) }
+    }
+
+    private func findNext() {
+        let matches = matchingPositions
+        if let next = matches.first(where: { $0 > position }) ?? matches.first { go(to: next) }
+    }
+
+    private func findPrevious() {
+        let matches = matchingPositions
+        if let previous = matches.last(where: { $0 < position }) ?? matches.last { go(to: previous) }
     }
 
     /// Moves on a page at a time, back to the start after the last, in the demo made for screen recordings.

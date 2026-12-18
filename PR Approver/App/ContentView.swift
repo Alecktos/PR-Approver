@@ -19,6 +19,8 @@ struct ContentView: View {
     @AppStorage("approvalFilter") private var approvalFilter = ApprovalFilter.notApproved
     @AppStorage("showsReview") private var showsReview = true
     @State private var isConfirmingApproveAll = false
+    @State private var searchText = ""
+    @FocusState private var isSearchFocused: Bool
 
     var body: some View {
         content
@@ -29,6 +31,9 @@ struct ContentView: View {
                     .inspectorColumnWidth(min: 280, ideal: 360, max: 560)
             }
             .toolbar { toolbar }
+            .searchable(text: $searchText, placement: .toolbar, prompt: "Search PRs")
+            .searchFocused($isSearchFocused)
+            .focusedSceneValue(\.find, FindActions { isSearchFocused = true })
             .onAppear { prList.startAutoRefresh() }
             .task { await showDemo() }
             .onChange(of: listKind) { prList.selection = [] }
@@ -63,12 +68,18 @@ struct ContentView: View {
     @ViewBuilder
     private var content: some View {
         @Bindable var prList = prList
-        let sections = prList.sections(listKind, approvalFilter)
-        if sections.isEmpty {
+        let sections = shownSections
+        if sections.isEmpty, !SearchQuery(searchText).isEmpty, !prList.sections(listKind, approvalFilter).isEmpty {
+            ContentUnavailableView.search(text: searchText)
+        } else if sections.isEmpty {
             emptyState(nothingToShow: nothingToShow)
         } else {
             PRSectionList(sections: sections, selection: $prList.selection, showsReviews: listKind == .involved)
         }
+    }
+
+    private var shownSections: [PRSection] {
+        prList.sections(listKind, approvalFilter).matching(SearchQuery(searchText))
     }
 
     private var isReviewShown: Binding<Bool> {
@@ -81,7 +92,7 @@ struct ContentView: View {
 
     private var selectedPR: PullRequest? {
         guard prList.selection.count == 1, let id = prList.selection.first else { return nil }
-        return prList.sections(listKind, approvalFilter).flatMap(\.prs).first { $0.id == id }
+        return shownSections.flatMap(\.prs).first { $0.id == id }
     }
 
     private var nothingToShow: LocalizedStringKey {

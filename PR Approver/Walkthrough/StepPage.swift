@@ -16,10 +16,10 @@ struct StepPage: View {
                     .foregroundStyle(.secondary)
                 RoleBadge(role: current.role)
             }
-            Text(current.title)
+            FindableText(current.title)
                 .font(.largeTitle.bold())
             fileLink
-            Text(markdown(current.explanation))
+            FindableText(markdown(current.explanation))
                 .font(.title3)
                 .lineSpacing(3)
             if let watchFor = current.watchFor, !watchFor.isEmpty {
@@ -29,8 +29,12 @@ struct StepPage: View {
                 CodeExcerpt(lines: current.lines, language: SyntaxLanguage(path: current.path))
             }
             if flow.steps.indices.contains(step + 1) {
-                Label("Then: \(flow.steps[step + 1].title)", systemImage: "arrow.turn.down.right")
-                    .foregroundStyle(.secondary)
+                Label {
+                    FindableText(String(localized: "Then: \(flow.steps[step + 1].title)"))
+                } icon: {
+                    Image(systemName: "arrow.turn.down.right")
+                }
+                .foregroundStyle(.secondary)
             }
         }
         .textSelection(.enabled)
@@ -41,14 +45,22 @@ struct StepPage: View {
         let location = current.firstLineNumber.map { "\(current.path):\($0)" } ?? current.path
         if let url = pr.changesURL(path: current.path, line: current.firstLineNumber) {
             Link(destination: url) {
-                Label(location, systemImage: "doc.text")
-                    .font(.callout.monospaced())
+                Label {
+                    FindableText(location)
+                } icon: {
+                    Image(systemName: "doc.text")
+                }
+                .font(.callout.monospaced())
             }
             .help("Open in the PR’s Files Changed on GitHub")
         } else {
-            Label(location, systemImage: "doc.text")
-                .font(.callout.monospaced())
-                .foregroundStyle(.secondary)
+            Label {
+                FindableText(location)
+            } icon: {
+                Image(systemName: "doc.text")
+            }
+            .font(.callout.monospaced())
+            .foregroundStyle(.secondary)
         }
     }
 }
@@ -63,7 +75,7 @@ private struct WatchFor: View {
                 .foregroundStyle(.attention)
             VStack(alignment: .leading, spacing: 4) {
                 Text("Watch For").font(.headline)
-                Text(markdown(text))
+                FindableText(markdown(text))
             }
         }
         .padding(14)

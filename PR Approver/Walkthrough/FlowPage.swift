@@ -13,9 +13,9 @@ struct FlowPage: View {
             Label("Flow \(number) of \(count)", systemImage: "point.topleft.down.to.point.bottomright.curvepath.fill")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.tint)
-            Text(flow.title)
+            FindableText(flow.title)
                 .font(.largeTitle.bold())
-            Text(markdown(flow.story))
+            FindableText(markdown(flow.story))
                 .font(.title3)
                 .lineSpacing(3)
             VStack(alignment: .leading, spacing: 10) {
@@ -50,10 +50,10 @@ private struct StepRow: View {
                     .frame(width: 22, height: 22)
                     .background(Circle().fill(step.role.tint))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(step.title).font(.headline)
+                    FindableText(step.title).font(.headline)
                     HStack(spacing: 8) {
                         RoleLabel(role: step.role)
-                        Text(step.path.fileName)
+                        FindableText(step.path.fileName)
                             .font(.caption.monospaced())
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
