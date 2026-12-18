@@ -6,7 +6,7 @@ public enum ClaudeWalkthrough {
         let content: Content = try await ClaudeCode.structuredOutput(
             prompt: ClaudePrompt.walkingThrough(pr.url, in: language), schema: outputSchema
         )
-        return PRWalkthrough(commit: pr.headCommit, date: .now, language: language, overview: content.overview, stops: content.stops)
+        return PRWalkthrough(commit: pr.headCommit, date: .now, language: language, overview: content.overview, flows: content.flows)
     }
 
     public static func translate(_ walkthrough: PRWalkthrough, to language: ContentLanguage) async throws -> PRWalkthrough.Wording {
@@ -15,7 +15,7 @@ public enum ClaudeWalkthrough {
 
     private struct Content: Decodable {
         let overview: String
-        let stops: [PRWalkthrough.Stop]
+        let flows: [PRWalkthrough.Flow]
     }
 
     private static let outputSchema = """
@@ -23,37 +23,48 @@ public enum ClaudeWalkthrough {
           "type": "object",
           "properties": {
             "overview": { "type": "string" },
-            "stops": {
+            "flows": {
               "type": "array",
               "items": {
                 "type": "object",
                 "properties": {
                   "title": { "type": "string" },
-                  "role": {
-                    "type": "string",
-                    "enum": ["entryPoint", "coreLogic", "data", "userInterface", "integration", "tests", "configuration"]
-                  },
-                  "path": { "type": "string" },
-                  "explanation": { "type": "string" },
-                  "watchFor": { "type": "string" },
-                  "lines": {
+                  "story": { "type": "string" },
+                  "steps": {
                     "type": "array",
                     "items": {
                       "type": "object",
                       "properties": {
-                        "kind": { "type": "string", "enum": ["added", "removed", "context"] },
-                        "number": { "type": "integer" },
-                        "text": { "type": "string" }
+                        "title": { "type": "string" },
+                        "role": {
+                          "type": "string",
+                          "enum": ["entryPoint", "coreLogic", "data", "userInterface", "integration", "tests", "configuration"]
+                        },
+                        "path": { "type": "string" },
+                        "explanation": { "type": "string" },
+                        "watchFor": { "type": "string" },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "kind": { "type": "string", "enum": ["added", "removed", "context"] },
+                              "number": { "type": "integer" },
+                              "text": { "type": "string" }
+                            },
+                            "required": ["kind", "text"]
+                          }
+                        }
                       },
-                      "required": ["kind", "text"]
+                      "required": ["title", "role", "path", "explanation", "lines"]
                     }
                   }
                 },
-                "required": ["title", "role", "path", "explanation", "lines"]
+                "required": ["title", "story", "steps"]
               }
             }
           },
-          "required": ["overview", "stops"]
+          "required": ["overview", "flows"]
         }
         """
 
@@ -62,20 +73,31 @@ public enum ClaudeWalkthrough {
           "type": "object",
           "properties": {
             "overview": { "type": "string" },
-            "stops": {
+            "flows": {
               "type": "array",
               "items": {
                 "type": "object",
                 "properties": {
                   "title": { "type": "string" },
-                  "explanation": { "type": "string" },
-                  "watchFor": { "type": "string" }
+                  "story": { "type": "string" },
+                  "steps": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": { "type": "string" },
+                        "explanation": { "type": "string" },
+                        "watchFor": { "type": "string" }
+                      },
+                      "required": ["title", "explanation"]
+                    }
+                  }
                 },
-                "required": ["title", "explanation"]
+                "required": ["title", "story", "steps"]
               }
             }
           },
-          "required": ["overview", "stops"]
+          "required": ["overview", "flows"]
         }
         """
 }

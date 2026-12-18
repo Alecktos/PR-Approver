@@ -7,15 +7,12 @@ struct WalkthroughTour: View {
     @State private var position = 0
     @State private var isMovingForward = true
 
-    private var lastPosition: Int { walkthrough.stops.count }
-
-    private var currentStop: PRWalkthrough.Stop? {
-        position == 0 ? nil : walkthrough.stops[position - 1]
-    }
+    private var pages: [TourPage] { walkthrough.tourPages }
+    private var lastPosition: Int { pages.count - 1 }
 
     var body: some View {
         HStack(spacing: 0) {
-            RouteSidebar(walkthrough: walkthrough, position: position, select: go)
+            RouteSidebar(walkthrough: walkthrough, pages: pages, position: position, select: go)
                 .frame(width: 270)
             Divider()
             VStack(spacing: 0) {
@@ -36,10 +33,15 @@ struct WalkthroughTour: View {
 
     @ViewBuilder
     private var page: some View {
-        if let stop = currentStop {
-            StopPage(stop: stop, number: position, count: walkthrough.stops.count, pr: pr)
-        } else {
-            OverviewPage(walkthrough: walkthrough, pr: pr) { go(to: 1) }
+        switch pages[position] {
+        case .overview:
+            OverviewPage(walkthrough: walkthrough, pr: pr, open: go)
+        case .flow(let flow):
+            FlowPage(flow: walkthrough.flows[flow], number: flow + 1, count: walkthrough.flows.count) { step in
+                go(to: .step(flow: flow, step: step))
+            }
+        case .step(let flow, let step):
+            StepPage(flow: walkthrough.flows[flow], step: step, pr: pr)
         }
     }
 
@@ -49,7 +51,7 @@ struct WalkthroughTour: View {
                 .keyboardShortcut(.leftArrow, modifiers: [])
                 .disabled(position == 0)
             Spacer()
-            RouteProgress(count: lastPosition + 1, position: position)
+            RouteProgress(pages: pages, position: position)
             Spacer()
             if position == lastPosition {
                 Button("Back to Start", systemImage: "arrow.uturn.backward") { go(to: 0) }
@@ -68,6 +70,10 @@ struct WalkthroughTour: View {
         .controlSize(.large)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
+    }
+
+    private func go(to page: TourPage) {
+        if let index = pages.firstIndex(of: page) { go(to: index) }
     }
 
     private func go(to newPosition: Int) {
@@ -89,18 +95,33 @@ struct TrailingIconLabelStyle: LabelStyle {
 }
 
 private struct RouteProgress: View {
-    let count: Int
+    let pages: [TourPage]
     let position: Int
 
     var body: some View {
         HStack(spacing: 5) {
-            ForEach(0..<count, id: \.self) { index in
+            ForEach(pages.indices, id: \.self) { index in
                 Capsule()
                     .fill(index <= position ? AnyShapeStyle(.tint) : AnyShapeStyle(.quaternary))
                     .frame(width: index == position ? 22 : 8, height: 8)
+                    .padding(.leading, index > 0 && pages[index].startsAFlow ? 6 : 0)
             }
         }
         .accessibilityElement()
-        .accessibilityLabel(position == 0 ? "Overview" : "Stop \(position) of \(count - 1)")
+        .accessibilityLabel(accessibilityLabel)
+    }
+
+    private var accessibilityLabel: String {
+        switch pages[position] {
+        case .overview: String(localized: "Overview")
+        case .flow(let flow): String(localized: "Flow \(flow + 1)")
+        case .step(let flow, let step): String(localized: "Flow \(flow + 1), step \(step + 1)")
+        }
+    }
+}
+
+extension TourPage {
+    fileprivate var startsAFlow: Bool {
+        if case .flow = self { true } else { false }
     }
 }

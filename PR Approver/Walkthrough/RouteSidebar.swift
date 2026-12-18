@@ -3,40 +3,60 @@ import SwiftUI
 
 struct RouteSidebar: View {
     let walkthrough: PRWalkthrough
+    let pages: [TourPage]
     let position: Int
     let select: (Int) -> Void
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Route")
+                Text("Flows")
                     .font(.headline)
                     .foregroundStyle(.secondary)
                     .padding(.bottom, 14)
-                RouteRow(position: 0, current: position, isLast: walkthrough.stops.isEmpty, select: select) {
-                    Text("Overview").font(.headline)
-                    Text("\(walkthrough.stops.count) stops").foregroundStyle(.secondary)
-                } marker: {
-                    Image(systemName: "flag.fill").font(.caption.bold())
-                }
-                ForEach(walkthrough.stops.indices, id: \.self) { index in
-                    let stop = walkthrough.stops[index]
-                    RouteRow(position: index + 1, current: position, isLast: index == walkthrough.stops.count - 1, select: select) {
-                        Text(stop.title).font(.headline)
-                        RoleLabel(role: stop.role).font(.caption)
-                        Text(stop.path.fileName)
-                            .font(.caption.monospaced())
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                    } marker: {
-                        Text("\(index + 1)").font(.callout.weight(.bold).monospacedDigit())
-                    }
+                ForEach(pages.indices, id: \.self) { index in
+                    row(for: pages[index], at: index)
                 }
             }
             .padding(20)
         }
         .background(.background.secondary)
+    }
+
+    @ViewBuilder
+    private func row(for page: TourPage, at index: Int) -> some View {
+        let isLast = index == pages.count - 1
+        switch page {
+        case .overview:
+            RouteRow(position: index, current: position, isLast: isLast, select: select) {
+                Text("Overview").font(.headline)
+                Text("\(walkthrough.flows.count) flows").foregroundStyle(.secondary)
+            } marker: {
+                Image(systemName: "flag.fill").font(.caption.bold())
+            }
+        case .flow(let flow):
+            RouteRow(position: index, current: position, isLast: isLast, select: select) {
+                Text("Flow \(flow + 1)")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Text(walkthrough.flows[flow].title).font(.headline)
+            } marker: {
+                Image(systemName: "point.topleft.down.to.point.bottomright.curvepath.fill").font(.caption.bold())
+            }
+        case .step(let flow, let step):
+            let current = walkthrough.flows[flow].steps[step]
+            RouteRow(position: index, current: position, isLast: isLast, select: select) {
+                Text(current.title).font(.headline)
+                RoleLabel(role: current.role).font(.caption)
+                Text(current.path.fileName)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            } marker: {
+                Text("\(step + 1)").font(.callout.weight(.bold).monospacedDigit())
+            }
+        }
     }
 }
 

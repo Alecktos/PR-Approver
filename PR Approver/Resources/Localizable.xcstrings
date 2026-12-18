@@ -46,6 +46,22 @@
         }
       }
     },
+    "%@ · Step %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · Step %2$lld of %3$lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Steg %2$lld av %3$lld"
+          }
+        }
+      }
+    },
     "%@ (%lld)" : {
       "localizations" : {
         "en" : {
@@ -68,6 +84,98 @@
       },
       "shouldTranslate" : false
     },
+    "Claude is following the flows through the PR…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude följer flödena genom PR:en…"
+          }
+        }
+      }
+    },
+    "Flow %lld" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flöde %lld"
+          }
+        }
+      }
+    },
+    "Flow %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Flow %1$lld of %2$lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flöde %1$lld av %2$lld"
+          }
+        }
+      }
+    },
+    "Flow %lld, step %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Flow %1$lld, step %2$lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flöde %1$lld, steg %2$lld"
+          }
+        }
+      }
+    },
+    "Flows" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flöden"
+          }
+        }
+      }
+    },
+    "Flows in the Story" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flöden i berättelsen"
+          }
+        }
+      }
+    },
+    "How It Runs" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Så körs det"
+          }
+        }
+      }
+    },
+    "It reads the changes and traces, step by step, what happens when the code runs. This usually takes a minute or two." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude läser ändringarna och följer steg för steg vad som händer när koden körs. Det brukar ta en minut eller två."
+          }
+        }
+      }
+    },
     "%lld" : {
       "shouldTranslate" : false
     },
@@ -87,6 +195,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld ändrade filer"
+          }
+        }
+      }
+    },
+    "%lld flows" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld flow"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld flows"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld flöde"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld flöden"
+                }
+              }
+            }
           }
         }
       }
@@ -137,46 +285,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld bör åtgärdas"
-          }
-        }
-      }
-    },
-    "%lld stops" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld stop"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld stops"
-                }
-              }
-            }
-          }
-        },
-        "sv" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld stopp"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld stopp"
-                }
-              }
-            }
           }
         }
       }
@@ -461,16 +569,6 @@
         }
       }
     },
-    "Claude is planning a route through the PR…" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claude planerar en rutt genom PR:en…"
-          }
-        }
-      }
-    },
     "Claude is reading the PR…" : {
       "localizations" : {
         "sv" : {
@@ -715,16 +813,6 @@
         }
       }
     },
-    "Files on the Route" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filer längs rutten"
-          }
-        }
-      }
-    },
     "Fix:" : {
       "localizations" : {
         "sv" : {
@@ -781,16 +869,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Integration"
-          }
-        }
-      }
-    },
-    "It reads the changes and picks the parts worth understanding. This usually takes a minute or two." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claude läser ändringarna och väljer ut det som är värt att förstå. Det brukar ta en minut eller två."
           }
         }
       }
@@ -1145,16 +1223,6 @@
         }
       }
     },
-    "Route" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rutt"
-          }
-        }
-      }
-    },
     "Select a File" : {
       "localizations" : {
         "sv" : {
@@ -1221,32 +1289,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Börja om"
-          }
-        }
-      }
-    },
-    "Start the Walkthrough" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Börja genomgången"
-          }
-        }
-      }
-    },
-    "Stop %lld of %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Stop %1$lld of %2$lld"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stopp %lld av %lld"
           }
         }
       }
@@ -1367,6 +1409,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hela PR:en"
+          }
+        }
+      }
+    },
+    "Then: %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedan: %@"
           }
         }
       }

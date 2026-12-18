@@ -61,7 +61,7 @@ public enum ClaudePrompt {
 
     static func walkingThrough(_ pr: URL, in language: ContentLanguage) -> String {
         """
-        Make a code walkthrough of the GitHub pull request \(pr.absoluteString): a guided route through its changes that a reviewer can follow to understand the important parts quickly. PR Approver shows it in the app, so the result is data, not a document: never write a file, publish an artifact or post anything.
+        Make a code walkthrough of the GitHub pull request \(pr.absoluteString) that tells its changes as a story: follow the flows through the code that the PR adds or changes, step by step in the order the code runs, rather than going through it file by file. A reviewer reads it to understand quickly how the change works. PR Approver shows it in the app, so the result is data, not a document: never write a file, publish an artifact or post anything.
 
         \(onlyThroughGitHub)
 
@@ -69,9 +69,10 @@ public enum ClaudePrompt {
 
         1. **Read the PR.** `gh pr view <url> --json number,title,body,author,baseRefName,headRefOid,files`.
         2. **Read the diff.** `gh pr diff <url>`.
-        3. **Read more context when the diff isn't enough** to explain a change, such as a whole changed file, a caller or a type. See Reading Code on GitHub.
-        4. **Plan the route.** Pick the 3–8 places in the diff that matter most for understanding the change, and order them the way a reader should visit them: usually where the change starts (a user action, an entry point or a new API), then the core logic, then the data it touches, with tests last. Leave out mechanical changes such as renames, formatting, generated files, lock files and version bumps, unless they are the point of the PR.
-        5. **Return the walkthrough** as the structured output. See Output below.
+        3. **Read more context when the diff isn't enough** to see how the changed code is reached and what it leads to, such as a whole changed file, a caller or a type. See Reading Code on GitHub.
+        4. **Find the flows.** A flow is one path through the code from what sets it off to what it ends with: a user action through to what it saves and shows, a request through to its response, a job from start to finish, or data from where it comes in to where it's used. Pick the 1–4 flows that the PR adds or changes, the most important first.
+        5. **Follow each flow.** Pick its 2–6 steps: the places in the diff where the flow does something that matters, in the order the code runs them. A flow crosses files as the code does, and a file can come up in more than one flow. A test belongs as the last step of the flow it checks. Leave out mechanical changes such as renames, formatting, generated files, lock files and version bumps, unless they are the point of the PR.
+        6. **Return the walkthrough** as the structured output. See Output below.
 
         \(readingCodeOnGitHub)
 
@@ -79,19 +80,22 @@ public enum ClaudePrompt {
 
         ## Output
 
-        - `overview`: 2–3 plain sentences on what the PR does and why, and how the route goes through it.
-        - `stops`: the places on the route, in the order to visit them.
-          - `title`: a few words naming what happens here.
-          - `role`: what the code is to the change: `entryPoint`, `coreLogic`, `data`, `userInterface`, `integration` (a call to or from another system), `tests` or `configuration`.
-          - `path`: the file, from the repository root.
-          - `explanation`: 2–4 sentences on what this code does in the change, why it matters and how it connects to the stop before. Inline Markdown (`code`, **bold**) is fine; no headings, lists or code blocks.
-          - `watchFor`: one sentence on a subtle point a reviewer should check here, such as an edge case or a hidden assumption. Leave it out when there is none.
-          - `lines`: the excerpt of the diff that the stop is about, 3–30 lines copied exactly:
-            - `kind`: `added`, `removed` or `context`.
-            - `number`: the new-file line number, for added and context lines. Leave it out for removed lines.
-            - `text`: the line without the diff's leading `+`, `-` or space, keeping its indentation.
+        - `overview`: 2–3 plain sentences on what the PR does and why, and which flows the story follows.
+        - `flows`: the flows, in the order to tell them.
+          - `title`: a few words naming what happens in the flow, such as "Signing in with a saved token".
+          - `story`: 2–3 sentences on what sets the flow off, what it ends with, and what the PR changes along the way.
+          - `steps`: the places on the flow, in the order the code runs them.
+            - `title`: a few words naming what happens here.
+            - `role`: what the code is to the change: `entryPoint`, `coreLogic`, `data`, `userInterface`, `integration` (a call to or from another system), `tests` or `configuration`.
+            - `path`: the file, from the repository root.
+            - `explanation`: 2–4 sentences that carry the story on from the step before: how the flow gets here (a call, an event, data saved and read back), what happens here and why it matters. Mention code the flow passes through on the way when it isn't in the diff. Inline Markdown (`code`, **bold**) is fine; no headings, lists or code blocks.
+            - `watchFor`: one sentence on a subtle point a reviewer should check here, such as an edge case or a hidden assumption. Leave it out when there is none.
+            - `lines`: the excerpt of the diff that the step is about, 3–30 lines copied exactly:
+              - `kind`: `added`, `removed` or `context`.
+              - `number`: the new-file line number, for added and context lines. Leave it out for removed lines.
+              - `text`: the line without the diff's leading `+`, `-` or space, keeping its indentation.
 
-        Write the overview, titles, explanations and points to watch for in \(language.promptName), plainly and briefly. Keep code, names from the code and file paths as they are.
+        Write the overview, titles, stories, explanations and points to watch for in \(language.promptName), plainly and briefly, as one developer telling another how the code runs. Keep code, names from the code and file paths as they are.
         """
     }
 

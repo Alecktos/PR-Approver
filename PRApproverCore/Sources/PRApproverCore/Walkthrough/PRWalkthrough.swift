@@ -1,47 +1,61 @@
 import Foundation
 
-/// Claude's guided route through a pull request's changes at one commit.
+/// Claude's story of a pull request's changes at one commit, told as the
+/// flows through the code that the PR adds or changes.
 public nonisolated struct PRWalkthrough: Codable, Sendable {
     public let commit: String
     public let date: Date
     /// The language Claude wrote the walkthrough in.
     public let language: ContentLanguage
     public let overview: String
-    public let stops: [Stop]
+    public let flows: [Flow]
     private(set) var translations: [ContentLanguage: Wording] = [:]
 
-    init(commit: String, date: Date, language: ContentLanguage, overview: String, stops: [Stop]) {
+    init(commit: String, date: Date, language: ContentLanguage, overview: String, flows: [Flow]) {
         self.commit = commit
         self.date = date
         self.language = language
         self.overview = overview
-        self.stops = stops
+        self.flows = flows
     }
 
-    /// Walkthroughs saved before they could be translated were written in the app's language.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         commit = try container.decode(String.self, forKey: .commit)
         date = try container.decode(Date.self, forKey: .date)
-        language = try container.decodeIfPresent(ContentLanguage.self, forKey: .language) ?? .app
+        language = try container.decode(ContentLanguage.self, forKey: .language)
         overview = try container.decode(String.self, forKey: .overview)
-        stops = try container.decode([Stop].self, forKey: .stops)
+        flows = try container.decode([Flow].self, forKey: .flows)
         translations = try container.decodeIfPresent([ContentLanguage: Wording].self, forKey: .translations) ?? [:]
     }
 
     /// The text of a walkthrough, apart from the code and what stays the same in every language.
     public struct Wording: Codable, Sendable {
         public let overview: String
-        let stops: [StopWording]
+        let flows: [FlowWording]
     }
 
-    struct StopWording: Codable, Sendable {
+    struct FlowWording: Codable, Sendable {
+        let title: String
+        let story: String
+        let steps: [StepWording]
+    }
+
+    struct StepWording: Codable, Sendable {
         let title: String
         let explanation: String
         let watchFor: String?
     }
 
-    public struct Stop: Codable, Hashable, Sendable {
+    /// One path through the code, from what sets it off to what it ends with.
+    public struct Flow: Codable, Hashable, Sendable {
+        public let title: String
+        public let story: String
+        /// In the order the code runs them.
+        public let steps: [Step]
+    }
+
+    public struct Step: Codable, Hashable, Sendable {
         public let title: String
         public let role: Role
         public let path: String
@@ -73,7 +87,15 @@ public nonisolated struct PRWalkthrough: Codable, Sendable {
     }
 
     var wording: Wording {
-        Wording(overview: overview, stops: stops.map { StopWording(title: $0.title, explanation: $0.explanation, watchFor: $0.watchFor) })
+        Wording(
+            overview: overview,
+            flows: flows.map { flow in
+                FlowWording(
+                    title: flow.title, story: flow.story,
+                    steps: flow.steps.map { StepWording(title: $0.title, explanation: $0.explanation, watchFor: $0.watchFor) }
+                )
+            }
+        )
     }
 
     public func hasWording(in language: ContentLanguage) -> Bool {
@@ -84,17 +106,21 @@ public nonisolated struct PRWalkthrough: Codable, Sendable {
     public func `in`(_ language: ContentLanguage) -> PRWalkthrough? {
         guard language != self.language else { return self }
         guard let translation = translations[language] else { return nil }
-        let translatedStops = zip(stops, translation.stops).map { stop, wording in
-            Stop(
-                title: wording.title, role: stop.role, path: stop.path, explanation: wording.explanation,
-                watchFor: wording.watchFor, lines: stop.lines
-            )
+        let translatedFlows = zip(flows, translation.flows).map { flow, wording in
+            Flow(title: wording.title, story: wording.story, steps: zip(flow.steps, wording.steps).map(Self.translate))
         }
-        return PRWalkthrough(commit: commit, date: date, language: language, overview: translation.overview, stops: translatedStops)
+        return PRWalkthrough(commit: commit, date: date, language: language, overview: translation.overview, flows: translatedFlows)
+    }
+
+    private static func translate(_ step: Step, to wording: StepWording) -> Step {
+        Step(
+            title: wording.title, role: step.role, path: step.path, explanation: wording.explanation,
+            watchFor: wording.watchFor, lines: step.lines
+        )
     }
 
     public mutating func add(_ translation: Wording, in language: ContentLanguage) throws {
-        guard translation.stops.count == stops.count else { throw TranslationError.changedStructure }
+        guard translation.flows.map(\.steps.count) == flows.map(\.steps.count) else { throw TranslationError.changedStructure }
         translations[language] = translation
     }
 }

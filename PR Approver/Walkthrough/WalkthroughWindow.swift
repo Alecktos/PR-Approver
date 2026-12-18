@@ -1,7 +1,7 @@
 import PRApproverCore
 import SwiftUI
 
-/// Claude's guided route through a pull request's changes, one stop at a time.
+/// Claude's story of a pull request's changes, told one flow through the code at a time.
 struct WalkthroughWindow: View {
     static let id = "walkthrough"
 
@@ -93,9 +93,9 @@ private struct PlanningRoute: View {
                 .font(.system(size: 56))
                 .foregroundStyle(.tint)
                 .symbolEffect(.pulse)
-            Text("Claude is planning a route through the PR…")
+            Text("Claude is following the flows through the PR…")
                 .font(.title3.weight(.semibold))
-            Text("It reads the changes and picks the parts worth understanding. This usually takes a minute or two.")
+            Text("It reads the changes and traces, step by step, what happens when the code runs. This usually takes a minute or two.")
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 380)

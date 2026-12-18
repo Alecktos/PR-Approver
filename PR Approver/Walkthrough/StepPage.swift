@@ -1,31 +1,36 @@
 import PRApproverCore
 import SwiftUI
 
-struct StopPage: View {
-    let stop: PRWalkthrough.Stop
-    let number: Int
-    let count: Int
+struct StepPage: View {
+    let flow: PRWalkthrough.Flow
+    let step: Int
     let pr: PullRequest
+
+    private var current: PRWalkthrough.Step { flow.steps[step] }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 12) {
-                Text("Stop \(number) of \(count)")
+                Text("\(flow.title) · Step \(step + 1) of \(flow.steps.count)")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
-                RoleBadge(role: stop.role)
+                RoleBadge(role: current.role)
             }
-            Text(stop.title)
+            Text(current.title)
                 .font(.largeTitle.bold())
             fileLink
-            Text(markdown(stop.explanation))
+            Text(markdown(current.explanation))
                 .font(.title3)
                 .lineSpacing(3)
-            if let watchFor = stop.watchFor, !watchFor.isEmpty {
+            if let watchFor = current.watchFor, !watchFor.isEmpty {
                 WatchFor(text: watchFor)
             }
-            if !stop.lines.isEmpty {
-                CodeExcerpt(lines: stop.lines, language: SyntaxLanguage(path: stop.path))
+            if !current.lines.isEmpty {
+                CodeExcerpt(lines: current.lines, language: SyntaxLanguage(path: current.path))
+            }
+            if flow.steps.indices.contains(step + 1) {
+                Label("Then: \(flow.steps[step + 1].title)", systemImage: "arrow.turn.down.right")
+                    .foregroundStyle(.secondary)
             }
         }
         .textSelection(.enabled)
@@ -33,8 +38,8 @@ struct StopPage: View {
 
     @ViewBuilder
     private var fileLink: some View {
-        let location = stop.firstLineNumber.map { "\(stop.path):\($0)" } ?? stop.path
-        if let url = pr.changesURL(path: stop.path, line: stop.firstLineNumber) {
+        let location = current.firstLineNumber.map { "\(current.path):\($0)" } ?? current.path
+        if let url = pr.changesURL(path: current.path, line: current.firstLineNumber) {
             Link(destination: url) {
                 Label(location, systemImage: "doc.text")
                     .font(.callout.monospaced())

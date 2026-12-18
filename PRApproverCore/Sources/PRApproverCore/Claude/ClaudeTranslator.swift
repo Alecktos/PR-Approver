@@ -1,7 +1,7 @@
 import Foundation
 
 /// Translates the text Claude wrote for a review or walkthrough, so that
-/// switching language keeps the same findings or route.
+/// switching language keeps the same findings or flows.
 enum ClaudeTranslator {
     static func translate<Wording: Codable>(
         _ wording: Wording, from source: ContentLanguage, to target: ContentLanguage, schema: String
