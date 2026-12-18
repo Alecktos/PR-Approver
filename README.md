@@ -81,7 +81,7 @@ scripts/release.sh
 
 The version is `1.1.<number of commits on main>`, so each release needs at least one new commit. Change `MAJOR_MINOR` in the script to move to a new minor or major version.
 
-The script archives, signs with Developer ID, notarizes the app and a DMG for installing it, generates the appcast with release notes, and creates the GitHub release, for example `v1.1.4`. Sparkle updates from the zip; the DMG is for first-time installs.
+The script first checks the code with `swift format lint` and runs the tests, and stops without releasing if either fails. Then it archives, signs with Developer ID, notarizes the app and a DMG for installing it, generates the appcast with release notes, and creates the GitHub release, for example `v1.1.4`. Sparkle updates from the zip; the DMG is for first-time installs.
 
 ### Releasing on every push
 

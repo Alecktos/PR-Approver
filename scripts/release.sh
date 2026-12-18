@@ -51,6 +51,13 @@ ensure_notary_credentials() {
       "xcrun notarytool store-credentials $NOTARY_PROFILE"
 }
 
+# A release ships only code that follows .swift-format and passes the tests.
+ensure_checks_pass() {
+  swift format lint --strict --recursive "$APP_NAME" PRApproverCore scripts ||
+    fail "swift format found fault with the code; swift format format --in-place --recursive \"$APP_NAME\" PRApproverCore scripts fixes most of it"
+  swift test --package-path PRApproverCore || fail "the tests failed"
+}
+
 build_and_sign() {
   rm -rf "$BUILD_DIR"
   xcodebuild archive \
@@ -117,6 +124,7 @@ publish() {
 }
 
 ensure_releasable
+ensure_checks_pass
 build_and_sign
 notarize_app
 build_disk_image
