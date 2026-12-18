@@ -5,7 +5,6 @@ struct FileDiff: View {
     let file: ChangedFile
     let pr: PullRequest
     @Binding var selection: LineSelection?
-    let askAboutFile: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -42,7 +41,6 @@ struct FileDiff: View {
             ChangeCounts(file: file)
                 .font(.callout.monospacedDigit())
             Spacer()
-            Button("Ask About File", systemImage: "questionmark.bubble", action: askAboutFile)
             if let url = pr.changesURL(path: file.path, line: nil) {
                 Link(destination: url) {
                     Label("Open on GitHub", systemImage: "arrow.up.right.square")

@@ -419,16 +419,6 @@
         }
       }
     },
-    "Ask About File" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fråga om filen"
-          }
-        }
-      }
-    },
     "Ask Claude a question" : {
       "localizations" : {
         "sv" : {

@@ -91,9 +91,7 @@ private struct PRExplorer: View {
                 } set: {
                     changes.select($0)
                 }
-            ) {
-                changes.scope = .file
-            }
+            )
             .id(file.path)
         } else {
             ContentUnavailableView(
