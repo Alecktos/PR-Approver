@@ -1269,6 +1269,16 @@
         }
       }
     },
+    "Search" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sök"
+          }
+        }
+      }
+    },
     "Search Changes" : {
       "localizations" : {
         "sv" : {
@@ -1285,6 +1295,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sök PR:er"
+          }
+        }
+      }
+    },
+    "Search the PRs by title, repository or author" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sök bland PR:arna på titel, repo eller författare"
           }
         }
       }

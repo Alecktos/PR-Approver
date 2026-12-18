@@ -20,10 +20,12 @@ struct ContentView: View {
     @AppStorage("showsReview") private var showsReview = true
     @State private var isConfirmingApproveAll = false
     @State private var searchText = ""
+    /// Whether the search field is in the toolbar, in place of the Search button.
+    @State private var isSearchShown = false
     @FocusState private var isSearchFocused: Bool
 
     var body: some View {
-        content
+        searchableContent
             .frame(minWidth: 600, minHeight: 380)
             .navigationTitle("Version \(Bundle.main.installedVersion)")
             .inspector(isPresented: isReviewShown) {
@@ -31,9 +33,9 @@ struct ContentView: View {
                     .inspectorColumnWidth(min: 280, ideal: 360, max: 560)
             }
             .toolbar { toolbar }
-            .searchable(text: $searchText, placement: .toolbar, prompt: "Search PRs")
-            .searchFocused($isSearchFocused)
-            .focusedSceneValue(\.find, FindActions { isSearchFocused = true })
+            .focusedSceneValue(\.find, FindActions(start: showSearch))
+            .onChange(of: isSearchShown) { isSearchFocused = isSearchShown }
+            .onChange(of: isSearchFocused) { hideSearchWhenDone() }
             .onAppear { prList.startAutoRefresh() }
             .task { await showDemo() }
             .onChange(of: listKind) { prList.selection = [] }
@@ -63,6 +65,34 @@ struct ContentView: View {
         }
         try? await Task.sleep(for: .milliseconds(500))
         Demo.arrangeWindows()
+    }
+
+    /// The list, with the search field in the toolbar only while the developer searches.
+    @ViewBuilder
+    private var searchableContent: some View {
+        if isSearchShown {
+            content
+                .searchable(text: $searchText, placement: .toolbar, prompt: "Search PRs")
+                .searchFocused($isSearchFocused)
+        } else {
+            content
+        }
+    }
+
+    /// Shows the search field and puts the cursor in it, which can only happen
+    /// once the field is in the toolbar.
+    private func showSearch() {
+        if isSearchShown {
+            isSearchFocused = true
+        } else {
+            isSearchShown = true
+        }
+    }
+
+    /// Puts the Search button back once the field is left with nothing typed,
+    /// so the list is never filtered by a query that isn't showing.
+    private func hideSearchWhenDone() {
+        if !isSearchFocused, searchText.isEmpty { isSearchShown = false }
     }
 
     @ViewBuilder
@@ -159,6 +189,13 @@ struct ContentView: View {
                     isConfirmingApproveAll = true
                 }
                 .disabled(prList.approvableDependabotPRs.isEmpty)
+            }
+        }
+
+        if !isSearchShown {
+            ToolbarItem {
+                Button("Search", systemImage: "magnifyingglass", action: showSearch)
+                    .help("Search the PRs by title, repository or author")
             }
         }
     }
