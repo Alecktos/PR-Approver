@@ -74,30 +74,44 @@ private struct DiffLines: View {
         GeometryReader { viewport in
             ScrollViewReader { proxy in
                 ScrollView([.vertical, .horizontal]) {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(lines.indices, id: \.self) { index in
-                            DiffLineRow(line: lines[index], text: text(at: index), isSelected: isSelected(index))
-                                .frame(minWidth: viewport.size.width, alignment: .leading)
-                                .contentShape(Rectangle())
-                                .onGeometryChange(for: CGRect.self) {
-                                    $0.frame(in: .named(Self.coordinateSpace))
-                                } action: {
-                                    rowFrames[index] = $0
-                                }
-                                .id(index)
+                    VStack(alignment: .leading, spacing: 0) {
+                        longestRow
+                        LazyVStack(alignment: .leading, spacing: 0) {
+                            ForEach(lines.indices, id: \.self) { index in
+                                DiffLineRow(line: lines[index], text: text(at: index), isSelected: isSelected(index))
+                                    .frame(minWidth: viewport.size.width, alignment: .leading)
+                                    .contentShape(Rectangle())
+                                    .onGeometryChange(for: CGRect.self) {
+                                        $0.frame(in: .named(Self.coordinateSpace))
+                                    } action: {
+                                        rowFrames[index] = $0
+                                    }
+                                    .id(index)
+                            }
                         }
+                        .coordinateSpace(.named(Self.coordinateSpace))
+                        .gesture(picking)
                     }
-                    .coordinateSpace(.named(Self.coordinateSpace))
-                    .gesture(picking)
                     .padding(.vertical, 6)
                     .font(.system(.callout, design: .monospaced))
                 }
                 .onAppear {
-                    if let selection, selection.path == path { proxy.scrollTo(selection.range.lowerBound, anchor: .center) }
+                    if let selection, selection.path == path { proxy.scrollTo(selection.range.lowerBound, anchor: .leading) }
                 }
             }
         }
         .task { highlighted = await Self.highlight(lines, path: path) }
+    }
+
+    /// A LazyVStack is only as wide as the rows it has laid out, which leaves a
+    /// horizontal ScrollView nothing to scroll to, so this invisible copy of the
+    /// longest line sets the width.
+    @ViewBuilder private var longestRow: some View {
+        if let longest = lines.max(by: { $0.text.count < $1.text.count }) {
+            DiffLineRow(line: longest, text: AttributedString(longest.text), isSelected: false)
+                .frame(height: 0)
+                .hidden()
+        }
     }
 
     private var picking: some Gesture {
