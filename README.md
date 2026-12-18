@@ -1,5 +1,30 @@
 # PR Approver
 
+A macOS app for approving and keeping track of GitHub pull requests, with reviews and code walkthroughs by Claude.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/review-dark.png">
+  <img alt="The PRs you're involved in, with Claude's review of the selected one" src="docs/images/review-light.png">
+</picture>
+
+**Approve Dependabot PRs in bulk.** The Dependabot list gathers the update PRs waiting for your review across your repositories. Approve them one at a time or all at once; PRs with failing CI are left out.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dependabot-dark.png">
+  <img alt="Dependabot PRs grouped by repository, each with its CI status and an Approve button" src="docs/images/dependabot-light.png">
+</picture>
+
+**Follow a PR as a story.** A code walkthrough tells you how a PR works by following the flows through its code, step by step in the order the code runs.
+
+![A code walkthrough moving through the flows of a PR](docs/images/walkthrough.gif)
+
+**Ask Claude about the changes.** Explore a PR's changed files, pick lines in a diff, and ask Claude about them, a file, the whole PR or the codebase.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/changes-dark.png">
+  <img alt="A PR's changed files and diff, with a conversation with Claude about the picked lines" src="docs/images/changes-light.png">
+</picture>
+
 ## Requirements
 
 - macOS 27.2 or later
@@ -31,6 +56,8 @@ The code is formatted with `swift format`, which comes with Xcode, using the set
 swift format format --in-place --recursive "PR Approver" PRApproverCore
 swift format lint --strict --recursive "PR Approver" PRApproverCore
 ```
+
+The screenshots and the walkthrough GIF in `docs/images` show made-up PRs from the app's demo mode, which only debug builds have. To take them again after changing the UI, run `scripts/screenshots.sh` (needs `ffmpeg` and Screen Recording permission for your terminal) and leave the keyboard and mouse alone for the two minutes it takes, so the app stays in front. To look at the demo yourself, launch a debug build with the arguments `-DemoMode YES -DemoScreen review`, or `dependabot`, `walkthrough` or `changes`.
 
 The app icon is drawn in `Design/AppIcon.svg`. After changing it, run `scripts/render-app-icon.sh` (needs `rsvg-convert`, from `brew install librsvg`) to regenerate the PNGs in the asset catalog.
 
