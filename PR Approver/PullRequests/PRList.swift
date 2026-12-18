@@ -79,17 +79,12 @@ final class PRList {
         isLoading = true
         defer { isLoading = false }
         do {
-            let client = GitHubClient(token: try await GitHubToken.load())
-            self.client = client
-            async let dependabot = client.fetchDependabotReviewRequested()
-            async let involved = client.fetchInvolved()
-            async let approved = client.fetchApprovedByMe()
-            async let dependabotApproved = client.fetchDependabotApprovedByMe()
-            prs = try await dependabot
+            let fetched = if let demo = Demo.pullRequests { demo } else { try await fetch() }
+            prs = fetched.dependabot
             let awaitingApproval = Set(prs.map(\.id))
-            dependabotApprovedByMe = try await dependabotApproved.filter { !awaitingApproval.contains($0.id) }
-            approvedByMe = try await approved
-            let involvement = try await involved
+            dependabotApprovedByMe = fetched.dependabotApprovedByMe.filter { !awaitingApproval.contains($0.id) }
+            approvedByMe = fetched.approvedByMe
+            let involvement = fetched.involved
             involvedGroups = Self.group(involvement, excluding: awaitingApproval.union(approvedByMe.map(\.id)))
             selection.formIntersection(listedIDs)
             reviews.keepOnly(listedIDs)
@@ -104,6 +99,18 @@ final class PRList {
         } catch {
             loadError = error.localizedDescription
         }
+    }
+
+    private func fetch() async throws -> FetchedPRs {
+        let client = GitHubClient(token: try await GitHubToken.load())
+        self.client = client
+        async let dependabot = client.fetchDependabotReviewRequested()
+        async let involved = client.fetchInvolved()
+        async let approved = client.fetchApprovedByMe()
+        async let dependabotApproved = client.fetchDependabotApprovedByMe()
+        return try await FetchedPRs(
+            dependabot: dependabot, involved: involved, approvedByMe: approved, dependabotApprovedByMe: dependabotApproved
+        )
     }
 
     func pullRequest(_ id: PullRequest.ID) -> PullRequest? {
@@ -190,4 +197,12 @@ final class PRList {
             approvedByMe.append(pr)
         }
     }
+}
+
+/// The lists of PRs that one refresh fetches.
+struct FetchedPRs {
+    let dependabot: [PullRequest]
+    let involved: [Involvement: [PullRequest]]
+    let approvedByMe: [PullRequest]
+    let dependabotApprovedByMe: [PullRequest]
 }

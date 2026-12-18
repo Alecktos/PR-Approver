@@ -2,7 +2,10 @@ import Foundation
 
 extension URL {
     public static var appSupportFolder: URL {
-        applicationSupportDirectory.appending(path: appFolderName, directoryHint: .isDirectory)
+        #if DEBUG
+            if DemoData.isOn { return DemoData.folder }
+        #endif
+        return applicationSupportDirectory.appending(path: appFolderName, directoryHint: .isDirectory)
     }
 
     static var appCachesFolder: URL {

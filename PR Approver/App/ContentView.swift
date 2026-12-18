@@ -14,6 +14,7 @@ enum PRListKind: CaseIterable {
 
 struct ContentView: View {
     @Environment(PRList.self) private var prList
+    @Environment(\.openWindow) private var openWindow
     @State private var listKind = PRListKind.dependabot
     @AppStorage("approvalFilter") private var approvalFilter = ApprovalFilter.notApproved
     @AppStorage("showsReview") private var showsReview = true
@@ -29,6 +30,7 @@ struct ContentView: View {
             }
             .toolbar { toolbar }
             .onAppear { prList.startAutoRefresh() }
+            .task { await showDemo() }
             .onChange(of: listKind) { prList.selection = [] }
             .onChange(of: approvalFilter) { prList.selection = [] }
             .confirmationDialog(
@@ -41,6 +43,21 @@ struct ContentView: View {
                     Text("PRs with failing CI are left out.")
                 }
             }
+    }
+
+    private func showDemo() async {
+        guard let screen = Demo.screen, let featured = Demo.featuredPR else { return }
+        await prList.refresh()
+        listKind = screen == .dependabot ? .dependabot : .involved
+        try? await Task.sleep(for: .milliseconds(300))
+        prList.selection = screen == .dependabot ? [] : [featured]
+        switch screen {
+        case .walkthrough: openWindow(id: WalkthroughWindow.id, value: featured)
+        case .changes: openWindow(id: ChangesWindow.id, value: featured)
+        case .dependabot, .review: break
+        }
+        try? await Task.sleep(for: .milliseconds(500))
+        Demo.arrangeWindows()
     }
 
     @ViewBuilder

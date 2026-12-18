@@ -18,11 +18,18 @@ final class PRChanges {
     func load(_ pr: PullRequest) async {
         loadError = nil
         do {
-            let client = GitHubClient(token: try await GitHubToken.load())
-            let loaded = try await client.changedFiles(of: pr)
+            let loaded =
+                if let demo = Demo.changedFiles(of: pr) {
+                    demo
+                } else {
+                    try await GitHubClient(token: try await GitHubToken.load()).changedFiles(of: pr)
+                }
             files = loaded
             if selectedPath == nil || !loaded.contains(where: { $0.path == selectedPath }) {
                 selectedPath = loaded.first?.path
+            }
+            if let demoLines = Demo.pickedLines, pr.id == Demo.featuredPR {
+                show(.lines(demoLines))
             }
         } catch {
             loadError = error.localizedDescription

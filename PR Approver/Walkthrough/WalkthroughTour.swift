@@ -29,6 +29,16 @@ struct WalkthroughTour: View {
                 controls
             }
         }
+        .task { await playByItself() }
+    }
+
+    /// Moves on a page at a time, back to the start after the last, in the demo made for screen recordings.
+    private func playByItself() async {
+        guard let interval = Demo.tourInterval else { return }
+        while !Task.isCancelled {
+            try? await Task.sleep(for: interval)
+            go(to: position == lastPosition ? 0 : position + 1)
+        }
     }
 
     @ViewBuilder
