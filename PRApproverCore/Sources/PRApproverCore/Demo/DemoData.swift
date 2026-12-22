@@ -431,7 +431,7 @@
             return PRWalkthrough.Step(title: title, role: role, path: path, explanation: explanation, watchFor: watchFor, lines: excerpt)
         }
 
-        /// The lines the chat's question is about, which the Explore Changes window picks.
+        /// The lines the chat's question is about, which the diff window picks.
         public static let pickedLines: PRChat.Lines = {
             let picked = range(in: cachePath, from: "func forecast(for", through: "try!")
             let lines = diff(of: cachePath)

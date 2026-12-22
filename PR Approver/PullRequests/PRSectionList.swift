@@ -33,7 +33,7 @@ struct PRSectionList: View {
                 Button("Review with Claude") { reviews.reviewAgain(pullRequests(ids)) }
             }
             Button("Walk Through Code") { open(ids, in: WalkthroughWindow.id) }
-            Button("Explore Changes") { open(ids, in: ChangesWindow.id) }
+            Button("Show Diff") { open(ids, in: ChangesWindow.id) }
             Button("Open in Browser") { open(ids) }
         } primaryAction: { ids in
             open(ids)

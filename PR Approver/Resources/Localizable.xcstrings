@@ -193,6 +193,16 @@
         }
       }
     },
+    "Diff" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diff"
+          }
+        }
+      }
+    },
     "Discard" : {
       "localizations" : {
         "sv" : {
@@ -982,16 +992,6 @@
         }
       }
     },
-    "Explore Changes" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utforska ändringar"
-          }
-        }
-      }
-    },
     "Fix:" : {
       "localizations" : {
         "sv" : {
@@ -1548,6 +1548,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visa"
+          }
+        }
+      }
+    },
+    "Show Diff" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa diff"
           }
         }
       }

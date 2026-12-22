@@ -66,7 +66,7 @@ private struct ReviewDetail: View {
         Button("Walk Through Code", systemImage: "map") {
             openWindow(id: WalkthroughWindow.id, value: pr.id)
         }
-        Button("Explore Changes", systemImage: "doc.text.magnifyingglass") {
+        Button("Show Diff", systemImage: "plus.forwardslash.minus") {
             openWindow(id: ChangesWindow.id, value: pr.id)
         }
     }

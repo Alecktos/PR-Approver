@@ -28,7 +28,7 @@ import SwiftUI
         .environment(models: prList)
         .defaultSize(width: 1100, height: 760)
 
-        WindowGroup("Explore Changes", id: ChangesWindow.id, for: PullRequest.ID.self) { $pr in
+        WindowGroup("Diff", id: ChangesWindow.id, for: PullRequest.ID.self) { $pr in
             ChangesWindow(pr: pr)
         }
         .environment(models: prList)
