@@ -61,6 +61,8 @@ struct ContentView: View {
         switch screen {
         case .walkthrough: openWindow(id: WalkthroughWindow.id, value: featured)
         case .changes: openWindow(id: ChangesWindow.id, value: featured)
+        case .fix:
+            if let fix = prList.fixes.fixes.keys.first { openWindow(id: FixWindow.id, value: fix) }
         case .dependabot, .review: break
         }
         try? await Task.sleep(for: .milliseconds(500))

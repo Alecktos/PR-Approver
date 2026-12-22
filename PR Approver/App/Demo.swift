@@ -8,7 +8,7 @@ import PRApproverCore
 enum Demo {
     /// What the app shows when it opens, given as `-DemoScreen <name>`.
     enum Screen: String {
-        case dependabot, review, walkthrough, changes
+        case dependabot, review, walkthrough, changes, fix
     }
 
     static var screen: Screen? {
@@ -38,6 +38,16 @@ enum Demo {
             DemoData.isOn ? DemoData.featured.id : nil
         #else
             nil
+        #endif
+    }
+
+    /// A fix that's ready to push, for one of the featured PR's findings.
+    static var fix: (pr: PullRequest.ID, review: PRReview, finding: Int, fix: PRFix)? {
+        #if DEBUG
+            guard DemoData.isOn, let review = DemoData.featuredReview else { return nil }
+            return (DemoData.featured.id, review, DemoData.fixedFinding, DemoData.fix)
+        #else
+            return nil
         #endif
     }
 
@@ -84,6 +94,8 @@ enum Demo {
             let size =
                 if identifier.hasPrefix(WalkthroughWindow.id) {
                     CGSize(width: 1180, height: 780)
+                } else if identifier.hasPrefix(FixWindow.id) {
+                    CGSize(width: 900, height: 640)
                 } else if identifier.hasPrefix(ChangesWindow.id) {
                     CGSize(width: 1500, height: 820)
                 } else {

@@ -3,11 +3,12 @@ import Foundation
 @testable import PRApproverCore
 
 extension PullRequest {
-    static func example(headCommit: String = "abc123") -> PullRequest {
+    static func example(headCommit: String = "abc123", headRepository: String? = "example/app") -> PullRequest {
         PullRequest(
             id: "PR_1", repository: "example/app", number: 7, title: "Add a thing", author: "someone",
             url: URL(string: "https://github.com/example/app/pull/7")!, createdAt: .distantPast, isDraft: false,
-            headCommit: headCommit, baseBranch: "main", checks: .success, review: .none, approvedBy: []
+            headCommit: headCommit, baseBranch: "main", headBranch: "feature",
+            headRepository: headRepository, checks: .success, review: .none, approvedBy: []
         )
     }
 }

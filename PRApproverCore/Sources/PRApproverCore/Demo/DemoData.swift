@@ -79,6 +79,7 @@
                 id: "demo-\(repository)-\(number)", repository: "example/\(repository)", number: number, title: title, author: author,
                 url: URL(string: "https://github.com/example/\(repository)/pull/\(number)")!,
                 createdAt: .now.addingTimeInterval(-hoursAgo * 3600), isDraft: false, headCommit: "demo\(number)", baseBranch: "main",
+                headBranch: "offline-forecast", headRepository: "example/\(repository)",
                 checks: checks, review: review, approvedBy: approvedBy
             )
         }
@@ -307,6 +308,34 @@
                 ]
             ),
         ]
+
+        public static var featuredReview: PRReview? { reviews[featured.id] }
+
+        /// The finding about writing the cache file atomically.
+        public static let fixedFinding = 2
+
+        public static let fix = PRFix(
+            summary: """
+                The cache file is now written with `options: .atomic`, so a crash halfway leaves the previous file in place. \
+                Nothing else needed to change.
+                """,
+            commitMessage: "Write the forecast cache file atomically",
+            files: [
+                file(
+                    cachePath, .modified,
+                    patch: """
+                        @@ -11,7 +11,7 @@ struct ForecastCache {
+                             func save(_ forecast: Forecast, for location: Location) throws {
+                                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                                 let data = try JSONEncoder().encode(forecast)
+                        -        try data.write(to: file(for: location))
+                        +        try data.write(to: file(for: location), options: .atomic)
+                             }
+                         
+                             func forecast(for location: Location) -> Forecast? {
+                        """)
+            ]
+        )
 
         static let walkthroughs: [PullRequest.ID: PRWalkthrough] = [
             featured.id: PRWalkthrough(

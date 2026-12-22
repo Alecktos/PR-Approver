@@ -31,6 +31,15 @@ struct ClaudeCodeTests {
             local.suffix(from: local.firstIndex(of: "--allowedTools")!) == remote.suffix(from: remote.firstIndex(of: "--allowedTools")!))
     }
 
+    @Test func letsClaudeEditTheCheckoutButNotItsGitFiles() throws {
+        let checkout = PRCheckout(commit: "abc123", folder: URL(filePath: "/checkouts/1"))
+        let commandLine = ClaudeCode.commandLine([], access: .editCheckout(checkout), prompt: "Hi")
+        let deniedStart = try #require(commandLine.firstIndex(of: "--disallowedTools"))
+        #expect(commandLine[..<deniedStart].contains("Edit(//checkouts/1/code/**)"))
+        #expect(commandLine[deniedStart...].contains("Edit(//checkouts/1/code/.git)"))
+        #expect(commandLine[deniedStart...].contains("Edit(//checkouts/1/code/**/.git/**)"))
+    }
+
     @Test func givesNoToolsForTextInThePrompt() {
         let commandLine = ClaudeCode.commandLine([], access: .noTools, prompt: "Translate")
         #expect(commandLine.contains("--tools"))

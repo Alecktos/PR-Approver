@@ -25,6 +25,8 @@ A macOS app for approving and keeping track of GitHub pull requests, with review
   <img alt="A PR's changed files and diff, with a conversation with Claude about the picked lines" src="docs/images/changes-light.png">
 </picture>
 
+**Fix what the review found.** Press *Fix with Claude* on a finding, look at the diff and the commit message, and push the fix to the PR’s branch. Nothing is committed or pushed until you press *Commit and Push*.
+
 **Find anything with ⌘F.** Search the PR list, every changed file of a PR, or a whole walkthrough. Matches are marked in yellow, and ⌘G or Return takes you to the next one.
 
 ## Requirements
@@ -43,6 +45,10 @@ Download `PR-Approver-<version>.dmg` from the [latest release](https://github.co
 Claude normally reads a PR's code on GitHub through `gh`. If you keep clones on your Mac, add the folders they're in under *PR Approver → Settings… → Repository Folders*. A clone can be up to three folders down, so `~/code` covers `~/code/github.com/owner/name`.
 
 For each review, walkthrough and chat answer, the app looks there first for a clone with the PR's repository as a remote. It asks the remote for the PR's newest commit, fetches it, and checks it out in a temporary worktree in the app's cache folder, which is removed afterwards. Your branches, your working files and git hooks aren't touched. The PR's description and other repositories are still read through `gh`, and so is all the code when there's no clone or git can't fetch from its remote.
+
+## Fixing Findings
+
+*Fix with Claude* works in a temporary worktree of your own clone when there is one, or else in a temporary clone from GitHub. Claude can edit files there but can’t build, run tests, commit or push. *Commit and Push* commits exactly the diff you were shown, with your git name and email, and pushes it to the PR’s branch. It never force-pushes: if the branch has new commits, you’re asked to make the fix again. Git hooks don’t run, and you need permission to push to the branch.
 
 ## Building
 
@@ -65,7 +71,7 @@ swift format format --in-place --recursive "PR Approver" PRApproverCore
 swift format lint --strict --recursive "PR Approver" PRApproverCore
 ```
 
-The screenshots and the walkthrough GIF in `docs/images` show made-up PRs from the app's demo mode, which only debug builds have. To take them again after changing the UI, run `scripts/screenshots.sh` (needs `ffmpeg` and Screen Recording permission for your terminal) and leave the keyboard and mouse alone for the two minutes it takes, so the app stays in front. To look at the demo yourself, launch a debug build with the arguments `-DemoMode YES -DemoScreen review`, or `dependabot`, `walkthrough` or `changes`.
+The screenshots and the walkthrough GIF in `docs/images` show made-up PRs from the app's demo mode, which only debug builds have. To take them again after changing the UI, run `scripts/screenshots.sh` (needs `ffmpeg` and Screen Recording permission for your terminal) and leave the keyboard and mouse alone for the two minutes it takes, so the app stays in front. To look at the demo yourself, launch a debug build with the arguments `-DemoMode YES -DemoScreen review`, or `dependabot`, `walkthrough`, `changes` or `fix`.
 
 The app icon is drawn in `Design/AppIcon.svg`. After changing it, run `scripts/render-app-icon.sh` (needs `rsvg-convert`, from `brew install librsvg`) to regenerate the PNGs in the asset catalog.
 

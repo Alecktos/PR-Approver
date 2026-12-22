@@ -17,6 +17,7 @@ final class PRList {
     let reviews: PRReviews
     let walkthroughs: PRWalkthroughs
     let chats: PRChats
+    let fixes: PRFixes
     private let approvalNotifier: ApprovalNotifier
     private var client: GitHubClient?
     private var autoRefresh: Task<Void, Never>?
@@ -32,6 +33,7 @@ final class PRList {
         self.reviews = reviews
         self.walkthroughs = walkthroughs
         self.chats = chats
+        fixes = PRFixes(reviews: reviews)
         self.approvalNotifier = approvalNotifier
     }
 
@@ -90,6 +92,7 @@ final class PRList {
             reviews.keepOnly(listedIDs)
             walkthroughs.keepOnly(listedIDs)
             chats.keepOnly(listedIDs)
+            fixes.keepOnly(listedIDs)
             let authored = involvement[.authored] ?? []
             authoredByMe = Set(authored.map(\.id))
             approvalNotifier.notifyAboutNewApprovals(on: authored)

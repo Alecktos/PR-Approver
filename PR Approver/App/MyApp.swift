@@ -34,6 +34,12 @@ import SwiftUI
         .environment(models: prList)
         .defaultSize(width: 720, height: 760)
 
+        WindowGroup("Fix", id: FixWindow.id, for: PRFixes.FixID.self) { $fix in
+            FixWindow(fix: fix)
+        }
+        .environment(models: prList)
+        .defaultSize(width: 860, height: 680)
+
         Settings {
             SettingsForm()
         }

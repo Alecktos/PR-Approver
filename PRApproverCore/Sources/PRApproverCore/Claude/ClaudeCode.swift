@@ -15,11 +15,12 @@ enum ClaudeCodeError: LocalizedError {
 }
 
 /// Runs Claude Code on a pull request, allowed at most to read the PR and code on GitHub,
-/// and a checkout of the PR.
+/// and a checkout of the PR, or to edit that checkout.
 public enum ClaudeCode {
     enum Access {
         case readGitHub
         case readCheckout(PRCheckout)
+        case editCheckout(PRCheckout)
         /// For work on text that's already in the prompt, such as translating it.
         case noTools
 
@@ -93,9 +94,16 @@ public enum ClaudeCode {
     private static func toolArguments(for access: Access) -> [String] {
         switch access {
         case .readGitHub:
-            ["--tools", "Bash"] + readOnlyCommands
+            ["--tools", "Bash"] + permissions()
         case .readCheckout(let checkout):
-            ["--add-dir", checkout.folder.path(percentEncoded: false), "--tools", "Bash,Read,Grep,Glob"] + readOnlyCommands
+            ["--add-dir", checkout.folder.path(percentEncoded: false), "--tools", "Bash,Read,Grep,Glob"] + permissions()
+        case .editCheckout(let checkout):
+            ["--add-dir", checkout.folder.path(percentEncoded: false), "--tools", "Bash,Read,Grep,Glob,Edit,Write"]
+                + permissions(
+                    allowing: ["Edit(/\(checkout.code.path(percentEncoded: false))**)"],
+                    // Git runs programs that its own files name.
+                    denying: [".git", ".git/**", "**/.git", "**/.git/**"].map { "Edit(/\(checkout.code.path(percentEncoded: false))\($0))" }
+                )
         case .noTools:
             ["--tools", ""]
         }
@@ -104,12 +112,15 @@ public enum ClaudeCode {
     /// The PR's text and code come from other people and may try to instruct
     /// Claude, so the only commands it may run read code on GitHub: API calls
     /// must be GETs, and changing the method is denied.
-    private static let readOnlyCommands = [
-        "--allowedTools",
-        "Bash(gh pr view:*)", "Bash(gh pr diff:*)", "Bash(gh api --method GET repos/*)", "Bash(gh search code:*)",
-        "--disallowedTools",
-        "Bash(gh api *-X*)", "Bash(gh api *--method * --method*)", "Bash(gh api *--method=*)",
-    ]
+    private static func permissions(allowing allowed: [String] = [], denying denied: [String] = []) -> [String] {
+        [
+            "--allowedTools",
+            "Bash(gh pr view:*)", "Bash(gh pr diff:*)", "Bash(gh api --method GET repos/*)", "Bash(gh search code:*)",
+        ] + allowed + [
+            "--disallowedTools",
+            "Bash(gh api *-X*)", "Bash(gh api *--method * --method*)", "Bash(gh api *--method=*)",
+        ] + denied
+    }
 
     private struct Output<Content: Decodable>: Decodable {
         let isError: Bool

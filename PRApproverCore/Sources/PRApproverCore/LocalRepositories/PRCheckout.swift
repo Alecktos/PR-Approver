@@ -21,7 +21,7 @@ public nonisolated struct PRCheckout: Sendable {
     /// newest code can't be fetched into it, so the code has to be read on GitHub.
     @MainActor
     public static func using<Result>(_ pr: PullRequest, _ work: (PRCheckout?) async throws -> Result) async throws -> Result {
-        await removeLeftovers(in: checkouts)
+        await removeLeftovers()
         guard let repository = await LocalRepository.find(for: pr, in: RepositoryFolders.chosen),
             let checkout = await make(of: pr, from: repository)
         else { return try await work(nil) }
@@ -35,8 +35,12 @@ public nonisolated struct PRCheckout: Sendable {
         }
     }
 
-    private static func make(of pr: PullRequest, from repository: LocalRepository) async -> PRCheckout? {
-        let folder = checkouts.appending(path: "\(getpid())-\(UUID().uuidString)", directoryHint: .isDirectory)
+    static func newFolder() -> URL {
+        checkouts.appending(path: "\(getpid())-\(UUID().uuidString)", directoryHint: .isDirectory)
+    }
+
+    static func make(of pr: PullRequest, from repository: LocalRepository) async -> PRCheckout? {
+        let folder = newFolder()
         do {
             return try await make(of: pr, from: repository, in: folder)
         } catch {
@@ -62,9 +66,9 @@ public nonisolated struct PRCheckout: Sendable {
             "diff", "--no-ext-diff", "--no-textconv", "--no-color", "--src-prefix=a/", "--dst-prefix=b/",
             "--output=\(checkout.diff.path(percentEncoded: false))", mergeBase, head,
         ])
-        try await git.run(
-            await git.withoutFilters() + ["worktree", "add", "--quiet", "--detach", checkout.code.path(percentEncoded: false), head]
-        )
+        try await git.withoutFilters().run([
+            "worktree", "add", "--quiet", "--detach", checkout.code.path(percentEncoded: false), head,
+        ])
         return checkout
     }
 
@@ -74,7 +78,7 @@ public nonisolated struct PRCheckout: Sendable {
         let listing = try await Git(folder: repository.folder).run(["ls-remote", repository.remote, headRef, baseRef])
         let commits = listing.split(separator: "\n").map { $0.split(separator: "\t") }.filter { $0.count == 2 }
         guard let head = commits.first(where: { $0[1] == headRef }), let base = commits.first(where: { $0[1] == baseRef }) else {
-            throw GitError(details: "The remote is missing \(headRef) or \(baseRef)")
+            throw GitError.failed(details: "The remote is missing \(headRef) or \(baseRef)")
         }
         return (String(head[0]), String(base[0]))
     }
@@ -88,7 +92,7 @@ public nonisolated struct PRCheckout: Sendable {
 
     /// Removes the checkouts of runs of the app that quit before they were done with them.
     @concurrent
-    static func removeLeftovers(in checkouts: URL) async {
+    static func removeLeftovers(in checkouts: URL = checkouts) async {
         let folders = try? FileManager.default.contentsOfDirectory(at: checkouts, includingPropertiesForKeys: nil)
         for folder in folders ?? [] where !isInUse(folder) {
             await remove(folder)

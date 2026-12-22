@@ -51,6 +51,8 @@ public nonisolated struct PRReview: Codable, Sendable {
         public let fix: String
         /// The pending GitHub review it was added to.
         public var comment: URL?
+        /// The commit on GitHub that fixes it, pushed from the app.
+        public var fixCommit: URL?
     }
 
     public enum Level: String, Codable, CaseIterable, Sendable {
@@ -89,7 +91,8 @@ public nonisolated struct PRReview: Codable, Sendable {
         translated.findings = zip(findings, translation.findings).map { finding, wording in
             Finding(
                 level: finding.level, category: finding.category, title: wording.title, path: finding.path,
-                line: finding.line, details: wording.details, fix: wording.fix, comment: finding.comment
+                line: finding.line, details: wording.details, fix: wording.fix, comment: finding.comment,
+                fixCommit: finding.fixCommit
             )
         }
         return translated

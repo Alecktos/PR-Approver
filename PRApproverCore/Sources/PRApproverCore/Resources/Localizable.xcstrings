@@ -61,6 +61,16 @@
         }
       }
     },
+    "Couldn’t find git. Install it with `xcode-select --install`." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hittade inte git. Installera det med `xcode-select --install`."
+          }
+        }
+      }
+    },
     "Couldn’t find the gh CLI. Install it with `brew install gh`." : {
       "localizations" : {
         "sv" : {
@@ -107,6 +117,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "gh är inte inloggat. Kör `gh auth login` i Terminal.\n%@"
+          }
+        }
+      }
+    },
+    "Git couldn’t finish.\n%@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git kunde inte slutföra.\n%@"
           }
         }
       }
@@ -197,6 +217,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tester"
+          }
+        }
+      }
+    },
+    "The PR has new commits since the fix was made. Make the fix again to base it on them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR:en har fått nya commits sedan fixen togs fram. Gör om fixen så att den utgår från dem."
+          }
+        }
+      }
+    },
+    "The PR’s branch is in a repository that has been deleted, so nothing can be pushed to it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR:ens branch ligger i ett repo som har tagits bort, så det går inte att pusha till den."
           }
         }
       }

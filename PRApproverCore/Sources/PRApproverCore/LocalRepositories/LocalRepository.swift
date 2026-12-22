@@ -1,13 +1,10 @@
 import Foundation
 
-struct GitError: Error {
-    let details: String
-}
-
 /// A clone of a pull request's repository on this Mac.
 nonisolated struct LocalRepository: Sendable {
     let folder: URL
     let remote: String
+    let url: String
 
     /// Deep enough for clones kept as `<root>/<host>/<owner>/<name>`.
     private static let searchDepth = 3
@@ -19,11 +16,23 @@ nonisolated struct LocalRepository: Sendable {
         let clones = roots.flatMap { clones(in: $0, depth: searchDepth) }
         let likelyFirst = clones.filter { $0.lastPathComponent == name } + clones.filter { $0.lastPathComponent != name }
         for clone in likelyFirst {
-            if let remote = await remote(of: clone, for: pr) {
-                return LocalRepository(folder: clone, remote: remote)
+            if let (remote, url) = await remote(of: clone, for: pr) {
+                return LocalRepository(folder: clone, remote: remote, url: url)
             }
         }
         return nil
+    }
+
+    /// Clones the PR's repository from GitHub into the folder, leaving out file
+    /// contents until git needs them, for users without a clone of their own.
+    static func clone(for pr: PullRequest, into folder: URL) async throws -> LocalRepository {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let clone = folder.appending(path: "clone", directoryHint: .isDirectory)
+        let url = try pr.cloneURL(of: pr.repository)
+        try await Git(folder: folder).run([
+            "clone", "--quiet", "--filter=blob:none", "--no-checkout", "--no-tags", url, clone.path(percentEncoded: false),
+        ])
+        return LocalRepository(folder: clone, remote: "origin", url: url)
     }
 
     private static func clones(in folder: URL, depth: Int) -> [URL] {
@@ -39,40 +48,21 @@ nonisolated struct LocalRepository: Sendable {
             .flatMap { clones(in: $0, depth: depth - 1) }
     }
 
-    private static func remote(of clone: URL, for pr: PullRequest) async -> String? {
+    private static func remote(of clone: URL, for pr: PullRequest) async -> (name: String, url: String)? {
         let settings = try? await Git(folder: clone).run(["config", "--null", "--get-regexp", #"^remote\..*\.url$"#])
         for setting in (settings ?? "").split(separator: "\0") {
             let parts = setting.split(separator: "\n", maxSplits: 1)
             guard parts.count == 2, let address = RemoteAddress(String(parts[1])), address.isRepository(of: pr) else { continue }
-            return String(parts[0].dropFirst("remote.".count).dropLast(".url".count))
+            return (String(parts[0].dropFirst("remote.".count).dropLast(".url".count)), String(parts[1]))
         }
         return nil
     }
 }
 
-/// Runs git in a folder, without anything that a repository's code or settings could make it execute.
-nonisolated struct Git: Sendable {
-    let folder: URL
-
-    /// A repository can keep its hooks among its files, where a PR can change them.
-    private static let withoutHooks = ["-c", "core.hooksPath=/dev/null"]
-
-    @discardableResult
-    func run(_ arguments: [String]) async throws -> String {
-        guard let git = CommandLineTool.locate("git") else { throw GitError(details: "git not found") }
-        let result = try await git.run(
-            ["-C", folder.path(percentEncoded: false)] + Self.withoutHooks + arguments, environment: ["GIT_TERMINAL_PROMPT": "0"]
-        )
-        guard result.exitStatus == 0 else { throw GitError(details: result.standardError) }
-        return result.standardOutput
-    }
-
-    /// Options that turn off the user's filters, such as Git LFS, which could
-    /// run scripts from the PR or download large files on checkout.
-    func withoutFilters() async -> [String] {
-        let settings = try? await run(["config", "--null", "--name-only", "--get-regexp", #"^filter\..*\.(smudge|process|required)$"#])
-        return (settings ?? "").split(separator: "\0").flatMap { name in
-            ["-c", name.hasSuffix(".required") ? "\(name)=false" : "\(name)="]
-        }
+extension PullRequest {
+    /// The HTTPS address of a repository on the PR's host, which git signs in to through gh.
+    nonisolated func cloneURL(of repository: String) throws -> String {
+        guard let host = url.host() else { throw GitError.failed(details: url.absoluteString) }
+        return "https://\(host)/\(repository).git"
     }
 }

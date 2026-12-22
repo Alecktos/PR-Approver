@@ -100,6 +100,9 @@
         }
       }
     },
+    "%@ · %@" : {
+      "shouldTranslate" : false
+    },
     "Add Folder…" : {
       "localizations" : {
         "sv" : {
@@ -110,12 +113,92 @@
         }
       }
     },
+    "Claude changed nothing." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude ändrade ingenting."
+          }
+        }
+      }
+    },
+    "Claude changes the code, and you see the diff before anything is pushed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude ändrar koden, och du ser diffen innan något pushas"
+          }
+        }
+      }
+    },
+    "Claude hasn’t built the code or run its tests." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude har inte byggt koden eller kört testerna."
+          }
+        }
+      }
+    },
     "Claude is following the flows through the PR…" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude följer flödena genom PR:en…"
+          }
+        }
+      }
+    },
+    "Claude is making a fix…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude tar fram en fix…"
+          }
+        }
+      }
+    },
+    "Commit and Push" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Committa och pusha"
+          }
+        }
+      }
+    },
+    "Commit message" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit-meddelande"
+          }
+        }
+      }
+    },
+    "Deleted file" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borttagen fil"
+          }
+        }
+      }
+    },
+    "Discard" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kasta"
           }
         }
       }
@@ -146,6 +229,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sök…"
+          }
+        }
+      }
+    },
+    "Fix" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fix"
+          }
+        }
+      }
+    },
+    "Fix Pushed to the PR" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixen är pushad till PR:en"
+          }
+        }
+      }
+    },
+    "Fix with Claude" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixa med Claude"
           }
         }
       }
@@ -989,6 +1102,16 @@
         }
       }
     },
+    "Making a Fix…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tar fram en fix…"
+          }
+        }
+      }
+    },
     "Modified" : {
       "localizations" : {
         "sv" : {
@@ -1005,6 +1128,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mina PR:er"
+          }
+        }
+      }
+    },
+    "New file" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ny fil"
           }
         }
       }
@@ -1055,6 +1188,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inga fynd"
+          }
+        }
+      }
+    },
+    "No Fix to Show" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen fix att visa"
           }
         }
       }
@@ -1195,6 +1338,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PR:er där CI misslyckas tas inte med."
+          }
+        }
+      }
+    },
+    "Pushed to the PR" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pushad till PR:en"
           }
         }
       }
@@ -1399,6 +1552,16 @@
         }
       }
     },
+    "Show Fix" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa fix"
+          }
+        }
+      }
+    },
     "Show or hide the conversation with Claude" : {
       "localizations" : {
         "sv" : {
@@ -1449,6 +1612,16 @@
         }
       }
     },
+    "The branch the fix is pushed to" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branchen som fixen pushas till"
+          }
+        }
+      }
+    },
     "The codebase" : {
       "localizations" : {
         "sv" : {
@@ -1475,6 +1648,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filen"
+          }
+        }
+      }
+    },
+    "The fix has been discarded, or the PR is no longer open." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixen har kastats, eller så är PR:en inte längre öppen."
           }
         }
       }
@@ -1555,6 +1738,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sedan: %@"
+          }
+        }
+      }
+    },
+    "This file has no text diff to show." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filen har ingen textdiff att visa."
           }
         }
       }

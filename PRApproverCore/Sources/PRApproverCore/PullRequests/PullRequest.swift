@@ -38,6 +38,9 @@ public nonisolated struct PullRequest: Identifiable, Hashable, Sendable {
     public let isDraft: Bool
     public let headCommit: String
     public let baseBranch: String
+    public let headBranch: String
+    /// The repository the PR's branch is in, such as a fork, or nil when it's been deleted.
+    public let headRepository: String?
     public let checks: CheckState
     public let review: ReviewDecision
     public let approvedBy: [String]

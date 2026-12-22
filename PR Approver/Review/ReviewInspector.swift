@@ -111,7 +111,7 @@ private struct ReviewContent: View {
             ForEach(review.findings.indices, id: \.self) { index in
                 FindingView(
                     finding: review.findings[index],
-                    language: review.language,
+                    review: review,
                     id: PRReviews.FindingID(pr: pr.id, index: index),
                     pr: pr
                 )
@@ -122,7 +122,7 @@ private struct ReviewContent: View {
 
 private struct FindingView: View {
     let finding: PRReview.Finding
-    let language: ContentLanguage
+    let review: PRReview
     let id: PRReviews.FindingID
     let pr: PullRequest
     @Environment(PRReviews.self) private var reviews
@@ -142,8 +142,15 @@ private struct FindingView: View {
                 }
                 Text(markdown(finding.details))
                 Text("\(Text("Fix:").bold()) \(markdown(finding.fix))")
-                commentAction
-                    .padding(.top, 2)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) { actions }
+                    VStack(alignment: .leading, spacing: 6) { actions }
+                }
+                .padding(.top, 2)
+                if let error = reviews.commentErrors[id] {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.attention)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(4)
@@ -152,6 +159,12 @@ private struct FindingView: View {
 }
 
 extension FindingView {
+    @ViewBuilder
+    fileprivate var actions: some View {
+        commentAction
+        FixButton(finding: finding, index: id.index, review: review, pr: pr)
+    }
+
     @ViewBuilder
     fileprivate var commentAction: some View {
         if let comment = finding.comment {
@@ -165,11 +178,7 @@ extension FindingView {
             }
         } else {
             Button(finding.path == nil ? "Comment on PR" : "Comment on Line", systemImage: "text.bubble") {
-                Task { await reviews.comment(on: id, of: pr, in: language) }
-            }
-            if let error = reviews.commentErrors[id] {
-                Label(error, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.attention)
+                Task { await reviews.comment(on: id, of: pr, in: review.language) }
             }
         }
     }

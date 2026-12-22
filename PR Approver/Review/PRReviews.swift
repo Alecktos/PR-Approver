@@ -123,6 +123,13 @@ final class PRReviews {
         }
     }
 
+    /// Remembers the commit that fixes the finding, unless there's a new review by now.
+    func markFixed(_ fix: PRFixes.FixID, in commit: URL) {
+        guard reviews[fix.pr]?.date == fix.reviewDate else { return }
+        reviews[fix.pr]?.findings[fix.finding].fixCommit = commit
+        save()
+    }
+
     private func startIfIdle() {
         guard worker == nil, !queue.isEmpty else { return }
         worker = Task {

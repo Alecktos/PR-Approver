@@ -202,7 +202,7 @@ private struct SelectionBar: View {
     }
 }
 
-private struct DiffLineRow: View {
+struct DiffLineRow: View {
     let line: DiffLine
     let text: AttributedString
     let isSelected: Bool
