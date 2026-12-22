@@ -10,7 +10,7 @@ final class PRWalkthroughs {
     private(set) var making: Set<PullRequest.ID> = []
     /// What Claude has done and written so far in the walkthroughs it's making.
     private(set) var activities: [PullRequest.ID: ClaudeActivity] = [:]
-    private(set) var failures: [PullRequest.ID: String] = [:]
+    private(set) var failures: [PullRequest.ID: ClaudeFailure] = [:]
     private(set) var translating: Set<TranslationID> = []
     private(set) var translationErrors: [TranslationID: String] = [:]
     private(set) var translationActivities: [TranslationID: ClaudeActivity] = [:]
@@ -33,13 +33,15 @@ final class PRWalkthroughs {
                 activities[pr.id] = nil
             }
             do {
-                walkthroughs[pr.id] = try await ClaudeWalkthrough.make(pr, in: .chosen) { self.activities[pr.id] = $0 }
+                var walkthrough = try await ClaudeWalkthrough.make(pr, in: .chosen) { self.activities[pr.id] = $0 }
+                walkthrough.activity = activities[pr.id]
+                walkthroughs[pr.id] = walkthrough
                 save()
                 if let language = shownLanguages[pr.id] {
                     Task { await translate(pr.id, to: language) }
                 }
             } catch {
-                failures[pr.id] = error.localizedDescription
+                failures[pr.id] = ClaudeFailure(message: error.localizedDescription, activity: activities[pr.id])
             }
         }
     }

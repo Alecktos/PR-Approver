@@ -35,6 +35,23 @@ public nonisolated struct ClaudeActivity: Codable, Sendable {
         self.checkout = checkout
     }
 
+    /// Leaves out entries it can't read, so they never cost the user what they're saved with.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        entries = (try? container.decode([Entry].self, forKey: .entries)) ?? []
+    }
+
+    /// The activity without the text that ends it, for showing beside that text.
+    func withoutFinalText(_ text: String) -> ClaudeActivity {
+        var activity = self
+        if case .text(let last) = entries.last,
+            last.trimmingCharacters(in: .whitespacesAndNewlines) == text.trimmingCharacters(in: .whitespacesAndNewlines)
+        {
+            activity.entries.removeLast()
+        }
+        return activity
+    }
+
     /// Takes in a line of Claude Code's `stream-json` output, and returns whether it added anything.
     mutating func add(line: String) -> Bool {
         let decoder = JSONDecoder()

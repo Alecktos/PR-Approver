@@ -10,7 +10,7 @@ final class PRChats {
     private(set) var answering: Set<PullRequest.ID> = []
     /// What Claude has done and written so far in the answers it's writing.
     private(set) var activities: [PullRequest.ID: ClaudeActivity] = [:]
-    private(set) var failures: [PullRequest.ID: String] = [:]
+    private(set) var failures: [PullRequest.ID: ClaudeFailure] = [:]
 
     private static let archive = URL.appSupportFolder.appending(path: "chats.json")
 
@@ -66,11 +66,11 @@ final class PRChats {
                     return try await ClaudeCode.reply(to: prompt, in: session, checkout: checkout) { self.activities[pr.id] = $0 }
                 }
                 guard chats[pr.id]?.session == chat.session else { return }
-                chats[pr.id]?.addReply(reply)
+                chats[pr.id]?.addReply(reply, activity: activities[pr.id])
                 save()
             } catch {
                 chats[pr.id]?.replaceUnstartedSession()
-                failures[pr.id] = error.localizedDescription
+                failures[pr.id] = ClaudeFailure(message: error.localizedDescription, activity: activities[pr.id])
             }
         }
     }

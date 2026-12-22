@@ -16,6 +16,8 @@ public nonisolated struct PRChat: Codable, Sendable {
         public let date: Date
         /// What the developer asked about. Nil for Claude's replies.
         public var subject: Subject?
+        /// What Claude did on the way to its reply. Nil for the developer's messages, and replies from before it was saved.
+        public var activity: ClaudeActivity?
     }
 
     /// What a question is about.
@@ -62,8 +64,8 @@ public nonisolated struct PRChat: Codable, Sendable {
         session = UUID()
     }
 
-    public mutating func addReply(_ text: String) {
-        messages.append(Message(id: UUID(), author: .claude, text: text, date: .now))
+    public mutating func addReply(_ text: String, activity: ClaudeActivity? = nil) {
+        messages.append(Message(id: UUID(), author: .claude, text: text, date: .now, activity: activity?.withoutFinalText(text)))
         isStarted = true
     }
 }

@@ -87,7 +87,7 @@ struct ClaudeActivityTests {
             PRReview.self,
             from: #"{"commit": "abc123", "date": 0, "summary": "Fine.", "findings": [], "activity": {"entries": [{"new": {}}]}}"#)
         #expect(review.summary == "Fine.")
-        #expect(review.activity?.entries == nil)
+        #expect(review.activity?.entries == [])
     }
 
     private func activity(from lines: [String]) -> ClaudeActivity {

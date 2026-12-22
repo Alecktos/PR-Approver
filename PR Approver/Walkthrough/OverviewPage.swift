@@ -23,6 +23,7 @@ struct OverviewPage: View {
                 .font(.title3)
                 .lineSpacing(3)
             FlowMap(flows: walkthrough.flows, open: open)
+            FinishedActivity(activity: walkthrough.activity)
         }
         .textSelection(.enabled)
     }
@@ -32,8 +33,9 @@ struct OverviewPage: View {
         if walkthroughs.making.contains(pr.id) {
             ActivityView(title: "Claude is making a new walkthrough…", activity: walkthroughs.activities[pr.id])
         } else if let failure = walkthroughs.failures[pr.id] {
-            Label(failure, systemImage: "exclamationmark.triangle.fill")
+            Label(failure.message, systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.attention)
+            FinishedActivity(activity: failure.activity)
         } else if walkthrough.isOutdated(for: pr) {
             HStack {
                 Label("The PR has new commits since this walkthrough.", systemImage: "clock.arrow.circlepath")

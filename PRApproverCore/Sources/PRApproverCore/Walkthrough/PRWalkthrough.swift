@@ -9,14 +9,17 @@ public nonisolated struct PRWalkthrough: Codable, Sendable {
     public let language: ContentLanguage
     public let overview: String
     public let flows: [Flow]
+    /// What Claude did and wrote while making it. Nil for walkthroughs from before it was saved.
+    public var activity: ClaudeActivity?
     private(set) var translations: [ContentLanguage: Wording] = [:]
 
-    init(commit: String, date: Date, language: ContentLanguage, overview: String, flows: [Flow]) {
+    init(commit: String, date: Date, language: ContentLanguage, overview: String, flows: [Flow], activity: ClaudeActivity? = nil) {
         self.commit = commit
         self.date = date
         self.language = language
         self.overview = overview
         self.flows = flows
+        self.activity = activity
     }
 
     public init(from decoder: Decoder) throws {
@@ -26,6 +29,7 @@ public nonisolated struct PRWalkthrough: Codable, Sendable {
         language = try container.decode(ContentLanguage.self, forKey: .language)
         overview = try container.decode(String.self, forKey: .overview)
         flows = try container.decode([Flow].self, forKey: .flows)
+        activity = try container.decodeIfPresent(ClaudeActivity.self, forKey: .activity)
         translations = try container.decodeIfPresent([ContentLanguage: Wording].self, forKey: .translations) ?? [:]
     }
 
@@ -109,7 +113,9 @@ public nonisolated struct PRWalkthrough: Codable, Sendable {
         let translatedFlows = zip(flows, translation.flows).map { flow, wording in
             Flow(title: wording.title, story: wording.story, steps: zip(flow.steps, wording.steps).map(Self.translate))
         }
-        return PRWalkthrough(commit: commit, date: date, language: language, overview: translation.overview, flows: translatedFlows)
+        return PRWalkthrough(
+            commit: commit, date: date, language: language, overview: translation.overview, flows: translatedFlows, activity: activity
+        )
     }
 
     private static func translate(_ step: Step, to wording: StepWording) -> Step {

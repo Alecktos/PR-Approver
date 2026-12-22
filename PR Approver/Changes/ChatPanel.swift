@@ -73,9 +73,10 @@ struct ChatPanel: View {
             }
         } else if let failure = chats.failures[pr.id] {
             VStack(alignment: .leading, spacing: 6) {
-                Label(failure, systemImage: "exclamationmark.triangle.fill")
+                Label(failure.message, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.attention)
                     .textSelection(.enabled)
+                FinishedActivity(activity: failure.activity)
                 Button("Try Again") { chats.retry(pr, review: review) }
             }
         }
@@ -200,7 +201,11 @@ private struct MessageView: View {
                     .foregroundStyle(.tint)
                     .padding(.top, 2)
                     .accessibilityLabel("Claude")
-                MarkdownView(text: message.text)
+                VStack(alignment: .leading, spacing: 10) {
+                    MarkdownView(text: message.text)
+                    FinishedActivity(activity: message.activity)
+                        .foregroundStyle(.secondary)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

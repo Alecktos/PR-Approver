@@ -50,4 +50,12 @@ struct PRChatTests {
         #expect(saved.messages.map(\.text) == ["What about these?", "They're fine."])
         #expect(saved.messages[0].subject == chat.messages[0].subject)
     }
+
+    @Test func keepsWhatClaudeDidBesidesTheReply() throws {
+        let activity = ClaudeActivity(checkout: nil, entries: [.text("Let me look."), .step(.readDiff), .text("They're fine.\n")])
+        var chat = PRChat()
+        chat.ask("Are the tests OK?", about: .pullRequest)
+        chat.addReply("They're fine.", activity: activity)
+        #expect(try roundTrip(chat).messages.last?.activity?.entries == [.text("Let me look."), .step(.readDiff)])
+    }
 }

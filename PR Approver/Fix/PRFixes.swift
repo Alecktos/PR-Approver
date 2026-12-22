@@ -26,6 +26,8 @@ final class PRFixes {
         var state = State.making
         /// Why the last try to push it failed.
         var pushError: String?
+        /// What Claude did and wrote while making it, once it's done or has failed.
+        var activity: ClaudeActivity?
     }
 
     enum State {
@@ -42,7 +44,7 @@ final class PRFixes {
             let id = FixID(pr: demo.pr, reviewDate: demo.review.date, finding: demo.finding)
             fixes[id] = Fix(
                 finding: demo.review.findings[demo.finding], reviewedCommit: demo.review.commit, language: demo.review.language,
-                state: .ready(demo.fix)
+                state: .ready(demo.fix), activity: demo.review.activity
             )
         }
     }
@@ -60,6 +62,7 @@ final class PRFixes {
         case .failed, .ready:
             fixes[id]?.state = .making
             fixes[id]?.pushError = nil
+            fixes[id]?.activity = nil
             make(id, of: pr)
         case .making, .pushing, .pushed, nil: break
         }
@@ -68,7 +71,10 @@ final class PRFixes {
     private func make(_ id: FixID, of pr: PullRequest) {
         guard let fix = fixes[id] else { return }
         Task {
-            defer { activities[id] = nil }
+            defer {
+                fixes[id]?.activity = activities[id]
+                activities[id] = nil
+            }
             await closeWorkspace(of: id)
             do {
                 let workspace = try await FixWorkspace.open(for: pr)

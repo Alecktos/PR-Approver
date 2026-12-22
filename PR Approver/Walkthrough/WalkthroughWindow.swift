@@ -44,9 +44,11 @@ private struct WalkthroughLoader: View {
                 ContentUnavailableView {
                     Label("Couldn’t Make a Walkthrough", systemImage: "exclamationmark.triangle")
                 } description: {
-                    Text(failure)
+                    Text(failure.message)
                 } actions: {
                     Button("Try Again") { walkthroughs.make(pr) }
+                    FinishedActivity(activity: failure.activity)
+                        .frame(maxWidth: 620)
                 }
             } else {
                 Color.clear

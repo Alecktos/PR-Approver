@@ -69,4 +69,10 @@ struct PRWalkthroughTests {
     @Test func startsAtTheFirstNumberedLine() {
         #expect(walkthrough.flows[0].steps[0].firstLineNumber == 4)
     }
+
+    @Test func keepsWhatClaudeDidWhenSaved() throws {
+        var walkthrough = walkthrough
+        walkthrough.activity = ClaudeActivity(checkout: nil, entries: [.step(.readDiff)])
+        #expect(try roundTrip(walkthrough).activity?.entries == [.step(.readDiff)])
+    }
 }

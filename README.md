@@ -27,7 +27,7 @@ A macOS app for approving and keeping track of GitHub pull requests, with review
 
 **Fix what the review found.** Press *Fix with Claude* on a finding, look at the diff and the commit message, and push the fix to the PR’s branch. Nothing is committed or pushed until you press *Commit and Push*.
 
-**Watch Claude work.** Reviews, walkthroughs, answers and fixes appear as Claude writes them, along with each file it reads and each command it runs. A review keeps that output, under *Claude’s Output*.
+**Watch Claude work.** Reviews, walkthroughs, answers and fixes appear as Claude writes them, along with each file it reads and each command it runs. That output stays with each of them, under *Claude’s Output*.
 
 **Find anything with ⌘F.** Search the PR list, every changed file of a PR, or a whole walkthrough. Matches are marked in yellow, and ⌘G or Return takes you to the next one.
 

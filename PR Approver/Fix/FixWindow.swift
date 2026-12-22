@@ -69,11 +69,13 @@ private struct FixDetail: View {
                     .foregroundStyle(.secondary)
                 ForEach(made.files) { FixedFile(file: $0) }
             }
+            FinishedActivity(activity: fix.activity)
         } else if case .failed(let message) = fix.state {
             Label(message, systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.attention)
                 .textSelection(.enabled)
             Button("Try Again") { fixes.makeAgain(id, of: pr) }
+            FinishedActivity(activity: fix.activity)
         } else {
             ActivityView(title: "Claude is making a fix…", activity: fixes.activities[id], maxHeight: 420)
         }

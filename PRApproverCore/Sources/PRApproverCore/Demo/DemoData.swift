@@ -241,6 +241,19 @@
 
         // MARK: Claude
 
+        private static let activity = ClaudeActivity(
+            checkout: nil,
+            entries: [
+                .step(.run(command: "gh pr view \(featured.url.absoluteString) --json title,body,files")),
+                .step(.readDiff),
+                .step(.read(path: "CLAUDE.md")),
+                .step(.read(path: storePath)),
+                .step(.search(pattern: "ForecastCache(")),
+                .text("The cache is only read when a fetch fails, so I’m checking what happens when its file is damaged."),
+                .step(.read(path: modelPath)),
+            ]
+        )
+
         static let reviews: [PullRequest.ID: PRReview] = [
             featured.id: PRReview(
                 commit: featured.headCommit, date: .now.addingTimeInterval(-40 * 60), language: .english,
@@ -274,18 +287,7 @@
                         fix: "Pass `options: .atomic`."
                     ),
                 ],
-                activity: ClaudeActivity(
-                    checkout: nil,
-                    entries: [
-                        .step(.run(command: "gh pr view \(featured.url.absoluteString) --json title,body,files")),
-                        .step(.readDiff),
-                        .step(.read(path: "CLAUDE.md")),
-                        .step(.read(path: storePath)),
-                        .step(.search(pattern: "ForecastCache(")),
-                        .text("The cache is only read when a fetch fails, so I’m checking what happens when its file is damaged."),
-                        .step(.read(path: modelPath)),
-                    ]
-                )
+                activity: activity
             ),
             retries.id: PRReview(
                 commit: retries.headCommit, date: .now.addingTimeInterval(-5 * 3600), language: .english,
@@ -357,7 +359,7 @@
                     is now saved on disk, and when a fetch fails the screen falls back to the last saved one and says so. \
                     The story follows two flows: saving a fresh forecast, and showing a saved one offline.
                     """,
-                flows: [savingFlow, offlineFlow]
+                flows: [savingFlow, offlineFlow], activity: activity
             )
         ]
 
@@ -475,7 +477,7 @@
                 else { return nil }
                 return forecast
                 ```
-                """
+                """, activity: activity
             )
             return [featured.id: chat]
         }()

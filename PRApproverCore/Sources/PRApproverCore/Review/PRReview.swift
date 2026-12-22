@@ -29,7 +29,7 @@ public nonisolated struct PRReview: Codable, Sendable {
         language = try container.decodeIfPresent(ContentLanguage.self, forKey: .language) ?? .english
         summary = try container.decode(String.self, forKey: .summary)
         findings = try container.decode([Finding].self, forKey: .findings)
-        activity = try? container.decodeIfPresent(ClaudeActivity.self, forKey: .activity)
+        activity = try container.decodeIfPresent(ClaudeActivity.self, forKey: .activity)
         translations = try container.decodeIfPresent([ContentLanguage: Wording].self, forKey: .translations) ?? [:]
     }
 
