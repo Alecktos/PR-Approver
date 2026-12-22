@@ -42,6 +42,7 @@ private struct ReviewDetail: View {
                 TranslationStatus(
                     language: language,
                     isTranslating: reviews.translating.contains(translation),
+                    activity: reviews.translationActivities[translation],
                     error: reviews.translationErrors[translation]
                 ) {
                     Task { await reviews.translate(pr.id, to: language) }
@@ -74,15 +75,13 @@ private struct ReviewDetail: View {
     @ViewBuilder
     private var activity: some View {
         if reviews.reviewing == pr.id {
-            HStack(spacing: 8) {
-                ProgressView().controlSize(.small)
-                Text("Claude is reviewing this PR…")
-            }
+            ActivityView(title: "Claude is reviewing this PR…", activity: reviews.activity)
         } else if reviews.isQueued(pr.id) {
             Label("Waiting for Claude’s review", systemImage: "clock")
         } else if let failure = reviews.failures[pr.id] {
             Label(failure.message, systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.attention)
+            FinishedActivity(activity: failure.activity)
         } else if reviews.reviews[pr.id] == nil {
             Text("Claude hasn’t reviewed this PR.").foregroundStyle(.secondary)
         }
@@ -103,6 +102,7 @@ private struct ReviewContent: View {
                         .foregroundStyle(.attention)
                 }
             }
+            FinishedActivity(activity: review.activity)
             Text(markdown(review.summary))
             if review.findings.isEmpty {
                 Label("No findings", systemImage: "checkmark.seal.fill")

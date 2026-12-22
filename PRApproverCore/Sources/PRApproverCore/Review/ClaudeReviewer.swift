@@ -2,11 +2,13 @@ import Foundation
 
 /// Reviews pull requests with Claude Code.
 public enum ClaudeReviewer {
-    public static func review(_ pr: PullRequest, in language: ContentLanguage) async throws -> PRReview {
+    public static func review(_ pr: PullRequest, in language: ContentLanguage, onActivity: @escaping ClaudeActivity.Handler) async throws
+        -> PRReview
+    {
         try await PRCheckout.using(pr) { checkout in
             let review: Content = try await ClaudeCode.structuredOutput(
                 prompt: ClaudePrompt.reviewing(pr.url, in: language, checkout: checkout), schema: outputSchema,
-                access: .readCode(in: checkout)
+                access: .readCode(in: checkout), onActivity: onActivity
             )
             return PRReview(
                 commit: checkout?.commit ?? pr.headCommit, date: .now, language: language, summary: review.summary,
@@ -15,8 +17,11 @@ public enum ClaudeReviewer {
         }
     }
 
-    public static func translate(_ review: PRReview, to language: ContentLanguage) async throws -> PRReview.Wording {
-        try await ClaudeTranslator.translate(review.wording, from: review.language, to: language, schema: wordingSchema)
+    public static func translate(_ review: PRReview, to language: ContentLanguage, onActivity: @escaping ClaudeActivity.Handler)
+        async throws -> PRReview.Wording
+    {
+        try await ClaudeTranslator.translate(
+            review.wording, from: review.language, to: language, schema: wordingSchema, onActivity: onActivity)
     }
 
     private struct Content: Decodable {

@@ -8,6 +8,8 @@ import PRApproverCore
 final class PRChats {
     private(set) var chats: [PullRequest.ID: PRChat]
     private(set) var answering: Set<PullRequest.ID> = []
+    /// What Claude has done and written so far in the answers it's writing.
+    private(set) var activities: [PullRequest.ID: ClaudeActivity] = [:]
     private(set) var failures: [PullRequest.ID: String] = [:]
 
     private static let archive = URL.appSupportFolder.appending(path: "chats.json")
@@ -49,7 +51,10 @@ final class PRChats {
         answering.insert(pr.id)
         failures[pr.id] = nil
         Task {
-            defer { answering.remove(pr.id) }
+            defer {
+                answering.remove(pr.id)
+                activities[pr.id] = nil
+            }
             do {
                 let message = ClaudePrompt.question(question.text, about: question.subject ?? .pullRequest)
                 let session = ClaudeCode.Session(id: chat.session, isNew: !chat.isStarted)
@@ -58,7 +63,7 @@ final class PRChats {
                         chat.isStarted
                         ? ClaudePrompt.continuing(with: message, checkout: checkout)
                         : ClaudePrompt.chatting(about: pr.url, review: review, checkout: checkout, firstMessage: message)
-                    return try await ClaudeCode.reply(to: prompt, in: session, checkout: checkout)
+                    return try await ClaudeCode.reply(to: prompt, in: session, checkout: checkout) { self.activities[pr.id] = $0 }
                 }
                 guard chats[pr.id]?.session == chat.session else { return }
                 chats[pr.id]?.addReply(reply)

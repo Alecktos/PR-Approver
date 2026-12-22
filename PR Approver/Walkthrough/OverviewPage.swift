@@ -30,10 +30,7 @@ struct OverviewPage: View {
     @ViewBuilder
     private var freshness: some View {
         if walkthroughs.making.contains(pr.id) {
-            HStack(spacing: 8) {
-                ProgressView().controlSize(.small)
-                Text("Claude is making a new walkthrough…")
-            }
+            ActivityView(title: "Claude is making a new walkthrough…", activity: walkthroughs.activities[pr.id])
         } else if let failure = walkthroughs.failures[pr.id] {
             Label(failure, systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.attention)

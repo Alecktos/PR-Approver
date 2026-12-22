@@ -273,7 +273,19 @@
                         details: "`data.write(to:)` writes in place, so a crash halfway leaves a broken file behind.",
                         fix: "Pass `options: .atomic`."
                     ),
-                ]
+                ],
+                activity: ClaudeActivity(
+                    checkout: nil,
+                    entries: [
+                        .step(.run(command: "gh pr view \(featured.url.absoluteString) --json title,body,files")),
+                        .step(.readDiff),
+                        .step(.read(path: "CLAUDE.md")),
+                        .step(.read(path: storePath)),
+                        .step(.search(pattern: "ForecastCache(")),
+                        .text("The cache is only read when a fetch fails, so I’m checking what happens when its file is damaged."),
+                        .step(.read(path: modelPath)),
+                    ]
+                )
             ),
             retries.id: PRReview(
                 commit: retries.headCommit, date: .now.addingTimeInterval(-5 * 3600), language: .english,

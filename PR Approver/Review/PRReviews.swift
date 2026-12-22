@@ -9,10 +9,13 @@ final class PRReviews {
     private(set) var reviews: [PullRequest.ID: PRReview]
     private(set) var failures: [PullRequest.ID: Failure] = [:]
     private(set) var reviewing: PullRequest.ID?
+    /// What Claude has done and written so far in the review it's making.
+    private(set) var activity: ClaudeActivity?
     private(set) var commenting: Set<FindingID> = []
     private(set) var commentErrors: [FindingID: String] = [:]
     private(set) var translating: Set<TranslationID> = []
     private(set) var translationErrors: [TranslationID: String] = [:]
+    private(set) var translationActivities: [TranslationID: ClaudeActivity] = [:]
     /// The language each PR's review was last shown in, so a new review written in another one is translated.
     private var shownLanguages: [PullRequest.ID: ContentLanguage] = [:]
     private var queue: [PullRequest] = []
@@ -23,6 +26,8 @@ final class PRReviews {
     struct Failure {
         let commit: String
         let message: String
+        /// What Claude did and wrote before it failed.
+        let activity: ClaudeActivity?
     }
 
     struct FindingID: Hashable {
@@ -89,9 +94,12 @@ final class PRReviews {
         let id = TranslationID(pr: pr, language: language)
         guard let review = reviews[pr], !review.hasWording(in: language), translating.insert(id).inserted else { return }
         translationErrors[id] = nil
-        defer { translating.remove(id) }
+        defer {
+            translating.remove(id)
+            translationActivities[id] = nil
+        }
         do {
-            let translation = try await ClaudeReviewer.translate(review, to: language)
+            let translation = try await ClaudeReviewer.translate(review, to: language) { self.translationActivities[id] = $0 }
             guard reviews[pr]?.date == review.date else { return }
             try reviews[pr]?.add(translation, in: language)
             save()
@@ -142,16 +150,21 @@ final class PRReviews {
 
     private func review(_ pr: PullRequest) async {
         reviewing = pr.id
-        defer { reviewing = nil }
+        defer {
+            reviewing = nil
+            activity = nil
+        }
         do {
-            reviews[pr.id] = try await ClaudeReviewer.review(pr, in: .chosen)
+            var review = try await ClaudeReviewer.review(pr, in: .chosen) { self.activity = $0 }
+            review.activity = activity
+            reviews[pr.id] = review
             failures[pr.id] = nil
             save()
             if let language = shownLanguages[pr.id] {
                 Task { await translate(pr.id, to: language) }
             }
         } catch {
-            failures[pr.id] = Failure(commit: pr.headCommit, message: error.localizedDescription)
+            failures[pr.id] = Failure(commit: pr.headCommit, message: error.localizedDescription, activity: activity)
         }
     }
 

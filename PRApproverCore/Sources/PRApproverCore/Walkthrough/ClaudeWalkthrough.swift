@@ -2,11 +2,13 @@ import Foundation
 
 /// Makes walkthroughs of pull requests with Claude Code.
 public enum ClaudeWalkthrough {
-    public static func make(_ pr: PullRequest, in language: ContentLanguage) async throws -> PRWalkthrough {
+    public static func make(_ pr: PullRequest, in language: ContentLanguage, onActivity: @escaping ClaudeActivity.Handler) async throws
+        -> PRWalkthrough
+    {
         try await PRCheckout.using(pr) { checkout in
             let content: Content = try await ClaudeCode.structuredOutput(
                 prompt: ClaudePrompt.walkingThrough(pr.url, in: language, checkout: checkout), schema: outputSchema,
-                access: .readCode(in: checkout)
+                access: .readCode(in: checkout), onActivity: onActivity
             )
             return PRWalkthrough(
                 commit: checkout?.commit ?? pr.headCommit, date: .now, language: language, overview: content.overview,
@@ -15,8 +17,11 @@ public enum ClaudeWalkthrough {
         }
     }
 
-    public static func translate(_ walkthrough: PRWalkthrough, to language: ContentLanguage) async throws -> PRWalkthrough.Wording {
-        try await ClaudeTranslator.translate(walkthrough.wording, from: walkthrough.language, to: language, schema: wordingSchema)
+    public static func translate(_ walkthrough: PRWalkthrough, to language: ContentLanguage, onActivity: @escaping ClaudeActivity.Handler)
+        async throws -> PRWalkthrough.Wording
+    {
+        try await ClaudeTranslator.translate(
+            walkthrough.wording, from: walkthrough.language, to: language, schema: wordingSchema, onActivity: onActivity)
     }
 
     private struct Content: Decodable {

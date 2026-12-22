@@ -113,6 +113,16 @@
         }
       }
     },
+    "Changes %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändrar %@"
+          }
+        }
+      }
+    },
     "Claude changed nothing." : {
       "localizations" : {
         "sv" : {
@@ -159,6 +169,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude tar fram en fix…"
+          }
+        }
+      }
+    },
+    "Claude is working…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude arbetar…"
+          }
+        }
+      }
+    },
+    "Claude’s Output" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claudes output"
           }
         }
       }
@@ -758,16 +788,6 @@
         }
       }
     },
-    "Claude is reading the PR…" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claude läser PR:en…"
-          }
-        }
-      }
-    },
     "Claude is reviewing this PR…" : {
       "localizations" : {
         "sv" : {
@@ -1092,6 +1112,16 @@
         }
       }
     },
+    "Looks for files named %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letar efter filer som heter %@"
+          }
+        }
+      }
+    },
     "Make Again" : {
       "localizations" : {
         "sv" : {
@@ -1352,6 +1382,26 @@
         }
       }
     },
+    "Reads %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läser %@"
+          }
+        }
+      }
+    },
+    "Reads the PR’s diff" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läser PR:ens diff"
+          }
+        }
+      }
+    },
     "Refresh" : {
       "localizations" : {
         "sv" : {
@@ -1462,6 +1512,16 @@
         }
       }
     },
+    "Runs %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kör %@"
+          }
+        }
+      }
+    },
     "Search" : {
       "localizations" : {
         "sv" : {
@@ -1508,6 +1568,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sök i genomgången"
+          }
+        }
+      }
+    },
+    "Searches for %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söker efter %@"
           }
         }
       }

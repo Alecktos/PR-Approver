@@ -7,6 +7,8 @@ import PRApproverCore
 @Observable
 final class PRFixes {
     private(set) var fixes: [FixID: Fix] = [:]
+    /// What Claude has done and written so far in the fixes it's making.
+    private(set) var activities: [FixID: ClaudeActivity] = [:]
     private var workspaces: [FixID: FixWorkspace] = [:]
     private let reviews: PRReviews
 
@@ -66,13 +68,14 @@ final class PRFixes {
     private func make(_ id: FixID, of pr: PullRequest) {
         guard let fix = fixes[id] else { return }
         Task {
+            defer { activities[id] = nil }
             await closeWorkspace(of: id)
             do {
                 let workspace = try await FixWorkspace.open(for: pr)
                 workspaces[id] = workspace
                 let made = try await ClaudeFixer.fix(
                     fix.finding, reviewedAt: fix.reviewedCommit, in: workspace, language: fix.language
-                )
+                ) { self.activities[id] = $0 }
                 fixes[id]?.state = .ready(made)
             } catch {
                 await closeWorkspace(of: id)

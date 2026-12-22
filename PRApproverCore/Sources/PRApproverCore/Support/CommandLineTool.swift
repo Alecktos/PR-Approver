@@ -39,9 +39,11 @@ nonisolated struct CommandLineTool: Sendable {
             .map(CommandLineTool.init)
     }
 
+    /// Runs the tool to its end. `onLine` gets each line of its output as soon as it's written.
     @concurrent
     func run(
-        _ arguments: [String], in directory: URL? = nil, environment: [String: String] = [:], timeLimit: Duration? = nil
+        _ arguments: [String], in directory: URL? = nil, environment: [String: String] = [:], timeLimit: Duration? = nil,
+        onLine: (@Sendable (String) -> Void)? = nil
     ) async throws -> ProcessResult {
         let process = Process()
         process.executableURL = URL(filePath: path)
@@ -67,7 +69,7 @@ nonisolated struct CommandLineTool: Sendable {
         let timeout = timeLimit.map { limit in Task { await Self.stop(id, after: limit) } }
         defer { timeout?.cancel() }
         async let error = Self.readToEnd(stderr)
-        let output = await Self.readToEnd(stdout)
+        let output = if let onLine { await Self.readLines(stdout, onLine) } else { await Self.readToEnd(stdout) }
         let errorOutput = await error
         guard let exitStatus = await exitStatuses.first(where: { _ in true }) else { throw CancellationError() }
         timeout?.cancel()
@@ -110,5 +112,24 @@ nonisolated struct CommandLineTool: Sendable {
     @concurrent
     private static func readToEnd(_ pipe: Pipe) async -> Data {
         pipe.fileHandleForReading.readDataToEndOfFile()
+    }
+
+    @concurrent
+    private static func readLines(_ pipe: Pipe, _ onLine: (String) -> Void) async -> Data {
+        let newline = UInt8(ascii: "\n")
+        var output = Data()
+        var unfinished = Data()
+        while case let chunk = pipe.fileHandleForReading.availableData, !chunk.isEmpty {
+            output += chunk
+            var lines = chunk.split(separator: newline, omittingEmptySubsequences: false)
+            let last = lines.removeLast()
+            for line in lines {
+                onLine(String(decoding: unfinished + line, as: UTF8.self))
+                unfinished = Data()
+            }
+            unfinished += last
+        }
+        if !unfinished.isEmpty { onLine(String(decoding: unfinished, as: UTF8.self)) }
+        return output
     }
 }

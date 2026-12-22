@@ -75,10 +75,7 @@ private struct FixDetail: View {
                 .textSelection(.enabled)
             Button("Try Again") { fixes.makeAgain(id, of: pr) }
         } else {
-            HStack(spacing: 8) {
-                ProgressView().controlSize(.small)
-                Text("Claude is making a fix…")
-            }
+            ActivityView(title: "Claude is making a fix…", activity: fixes.activities[id], maxHeight: 420)
         }
     }
 }

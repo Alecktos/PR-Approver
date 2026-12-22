@@ -34,4 +34,15 @@ struct CommandLineToolTests {
         let result = try await CommandLineTool(path: "/bin/echo").run(["hi"], timeLimit: .seconds(30))
         #expect(result.standardOutput == "hi")
     }
+
+    @Test func handsOverLinesAsTheyAreWritten() async throws {
+        let (lines, written) = AsyncStream.makeStream(of: String.self)
+        let script = "printf 'å 1\\n\\n2'; sleep 0.1; printf ' b\\nlast'"
+        let result = try await CommandLineTool(path: "/bin/sh").run(["-c", script]) { written.yield($0) }
+        written.finish()
+        var received: [String] = []
+        for await line in lines { received.append(line) }
+        #expect(received == ["å 1", "", "2 b", "last"])
+        #expect(result.standardOutput == "å 1\n\n2 b\nlast")
+    }
 }

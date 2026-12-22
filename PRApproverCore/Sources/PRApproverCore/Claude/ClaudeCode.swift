@@ -27,6 +27,13 @@ public enum ClaudeCode {
         static func readCode(in checkout: PRCheckout?) -> Access {
             checkout.map(Access.readCheckout) ?? .readGitHub
         }
+
+        var checkout: PRCheckout? {
+            switch self {
+            case .readCheckout(let checkout), .editCheckout(let checkout): checkout
+            case .readGitHub, .noTools: nil
+            }
+        }
     }
 
     /// A conversation that Claude Code saves between runs, so each run can continue it.
@@ -44,33 +51,61 @@ public enum ClaudeCode {
         }
     }
 
-    static func structuredOutput<Content: Decodable>(prompt: String, schema: String, access: Access = .readGitHub) async throws -> Content {
+    static func structuredOutput<Content: Decodable>(
+        prompt: String, schema: String, access: Access, onActivity: @escaping ClaudeActivity.Handler
+    ) async throws -> Content {
         let output: Output<Content> = try await run(
-            ["--no-session-persistence", "--json-schema", schema], access: access, prompt: prompt
+            ["--no-session-persistence", "--json-schema", schema], access: access, prompt: prompt, onActivity: onActivity
         )
         guard let content = output.structuredOutput else { throw ClaudeCodeError.failed(details: output.result ?? "") }
         return content
     }
 
     /// Claude's answer to the prompt, as the next turn of the session.
-    public static func reply(to prompt: String, in session: Session, checkout: PRCheckout?) async throws -> String {
-        let output: Output<String> = try await run(session.arguments, access: .readCode(in: checkout), prompt: prompt)
+    public static func reply(
+        to prompt: String, in session: Session, checkout: PRCheckout?, onActivity: @escaping ClaudeActivity.Handler
+    ) async throws -> String {
+        let output: Output<String> = try await run(
+            session.arguments, access: .readCode(in: checkout), prompt: prompt, onActivity: onActivity
+        )
         guard let reply = output.result, !reply.isEmpty else { throw ClaudeCodeError.failed(details: "") }
         return reply
     }
 
-    private static func run<Content: Decodable>(_ arguments: [String], access: Access, prompt: String) async throws -> Output<Content> {
+    private static func run<Content: Decodable>(
+        _ arguments: [String], access: Access, prompt: String, onActivity: @escaping ClaudeActivity.Handler
+    ) async throws -> Output<Content> {
         guard let claude = CommandLineTool.locate("claude") else { throw ClaudeCodeError.claudeNotFound }
         try FileManager.default.createDirectory(at: workingFolder, withIntermediateDirectories: true)
-        let result = try await claude.run(commandLine(arguments, access: access, prompt: prompt), in: workingFolder)
+        let (lines, written) = AsyncStream.makeStream(of: String.self)
+        async let followed: Void = follow(lines, checkout: access.checkout, onActivity: onActivity)
+        defer { written.finish() }
+        let result = try await claude.run(commandLine(arguments, access: access, prompt: prompt), in: workingFolder) {
+            written.yield($0)
+        }
+        written.finish()
+        await followed
 
+        // The last line holds the result, in the same form as the `json` output format.
+        let resultLine = result.standardOutput.split(separator: "\n").last ?? ""
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        guard let output = try? decoder.decode(Output<Content>.self, from: Data(result.standardOutput.utf8)) else {
-            throw ClaudeCodeError.failed(details: [result.standardError, result.standardOutput].first { !$0.isEmpty } ?? "")
+        guard let output = try? decoder.decode(Output<Content>.self, from: Data(resultLine.utf8)) else {
+            throw ClaudeCodeError.failed(details: [result.standardError, String(resultLine)].first { !$0.isEmpty } ?? "")
         }
         guard !output.isError else { throw ClaudeCodeError.failed(details: output.result ?? "") }
         return output
+    }
+
+    /// Reads Claude's output away from the main actor, since some lines hold whole files.
+    @concurrent
+    private static func follow(
+        _ lines: AsyncStream<String>, checkout: PRCheckout?, onActivity: @escaping ClaudeActivity.Handler
+    ) async {
+        var activity = ClaudeActivity(checkout: checkout)
+        for await line in lines where activity.add(line: line) {
+            await onActivity(activity)
+        }
     }
 
     /// The tool options come first because they take lists, which would otherwise swallow the arguments after them.
@@ -88,7 +123,7 @@ public enum ClaudeCode {
         "--restricted",
         "--strict-mcp-config",
         "--permission-mode", "dontAsk",
-        "--output-format", "json",
+        "--output-format", "stream-json", "--verbose", "--include-partial-messages",
     ]
 
     private static func toolArguments(for access: Access) -> [String] {

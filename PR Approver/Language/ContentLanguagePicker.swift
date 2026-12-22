@@ -22,6 +22,7 @@ struct ContentLanguagePicker: View {
 struct TranslationStatus: View {
     let language: ContentLanguage
     let isTranslating: Bool
+    let activity: ClaudeActivity?
     let error: String?
     let retry: () -> Void
 
@@ -30,6 +31,12 @@ struct TranslationStatus: View {
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
                 Text("Claude is translating into \(language.name)…")
+                if let latestText {
+                    Text(verbatim: latestText)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.head)
+                }
             }
         } else if let error {
             HStack {
@@ -38,5 +45,10 @@ struct TranslationStatus: View {
                 Button("Try Again", action: retry)
             }
         }
+    }
+
+    private var latestText: String? {
+        guard case .answer(let answer) = activity?.entries.last else { return nil }
+        return answer.parts.last?.text
     }
 }

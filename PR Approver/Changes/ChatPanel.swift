@@ -62,9 +62,14 @@ struct ChatPanel: View {
     @ViewBuilder
     private var status: some View {
         if isAnswering {
-            HStack(spacing: 8) {
-                ProgressView().controlSize(.small)
-                Text("Claude is reading the PR…").foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 10) {
+                if let activity = chats.activities[pr.id] {
+                    ActivityLog(activity: activity)
+                }
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Claude is working…").foregroundStyle(.secondary)
+                }
             }
         } else if let failure = chats.failures[pr.id] {
             VStack(alignment: .leading, spacing: 6) {

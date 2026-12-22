@@ -39,7 +39,7 @@ private struct WalkthroughLoader: View {
                     .id(walkthrough.date)
                     .safeAreaInset(edge: .top, spacing: 0) { translationBar }
             } else if walkthroughs.making.contains(pr.id) {
-                PlanningRoute()
+                PlanningRoute(activity: walkthroughs.activities[pr.id])
             } else if let failure = walkthroughs.failures[pr.id] {
                 ContentUnavailableView {
                     Label("Couldn’t Make a Walkthrough", systemImage: "exclamationmark.triangle")
@@ -73,6 +73,7 @@ private struct WalkthroughLoader: View {
                 TranslationStatus(
                     language: language,
                     isTranslating: walkthroughs.translating.contains(translation),
+                    activity: walkthroughs.translationActivities[translation],
                     error: walkthroughs.translationErrors[translation]
                 ) {
                     Task { await walkthroughs.translate(pr.id, to: language) }
@@ -87,18 +88,21 @@ private struct WalkthroughLoader: View {
 }
 
 private struct PlanningRoute: View {
+    let activity: ClaudeActivity?
+
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "point.topleft.down.to.point.bottomright.curvepath.fill")
                 .font(.system(size: 56))
                 .foregroundStyle(.tint)
                 .symbolEffect(.pulse)
-            Text("Claude is following the flows through the PR…")
-                .font(.title3.weight(.semibold))
             Text("It reads the changes and traces, step by step, what happens when the code runs. This usually takes a minute or two.")
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 380)
+            ActivityView(title: "Claude is following the flows through the PR…", activity: activity, maxHeight: 360)
+                .fixedSize(horizontal: activity == nil, vertical: false)
+                .frame(maxWidth: 620)
         }
         .padding()
     }

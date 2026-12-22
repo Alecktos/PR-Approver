@@ -8,9 +8,12 @@ import PRApproverCore
 final class PRWalkthroughs {
     private(set) var walkthroughs: [PullRequest.ID: PRWalkthrough]
     private(set) var making: Set<PullRequest.ID> = []
+    /// What Claude has done and written so far in the walkthroughs it's making.
+    private(set) var activities: [PullRequest.ID: ClaudeActivity] = [:]
     private(set) var failures: [PullRequest.ID: String] = [:]
     private(set) var translating: Set<TranslationID> = []
     private(set) var translationErrors: [TranslationID: String] = [:]
+    private(set) var translationActivities: [TranslationID: ClaudeActivity] = [:]
     /// The language each PR's walkthrough was last shown in, so a new one written in another is translated.
     private var shownLanguages: [PullRequest.ID: ContentLanguage] = [:]
 
@@ -25,9 +28,12 @@ final class PRWalkthroughs {
         guard making.insert(pr.id).inserted else { return }
         failures[pr.id] = nil
         Task {
-            defer { making.remove(pr.id) }
+            defer {
+                making.remove(pr.id)
+                activities[pr.id] = nil
+            }
             do {
-                walkthroughs[pr.id] = try await ClaudeWalkthrough.make(pr, in: .chosen)
+                walkthroughs[pr.id] = try await ClaudeWalkthrough.make(pr, in: .chosen) { self.activities[pr.id] = $0 }
                 save()
                 if let language = shownLanguages[pr.id] {
                     Task { await translate(pr.id, to: language) }
@@ -49,9 +55,12 @@ final class PRWalkthroughs {
         let id = TranslationID(pr: pr, language: language)
         guard let walkthrough = walkthroughs[pr], !walkthrough.hasWording(in: language), translating.insert(id).inserted else { return }
         translationErrors[id] = nil
-        defer { translating.remove(id) }
+        defer {
+            translating.remove(id)
+            translationActivities[id] = nil
+        }
         do {
-            let translation = try await ClaudeWalkthrough.translate(walkthrough, to: language)
+            let translation = try await ClaudeWalkthrough.translate(walkthrough, to: language) { self.translationActivities[id] = $0 }
             guard walkthroughs[pr]?.date == walkthrough.date else { return }
             try walkthroughs[pr]?.add(translation, in: language)
             save()

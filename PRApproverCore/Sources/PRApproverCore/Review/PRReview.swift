@@ -8,14 +8,17 @@ public nonisolated struct PRReview: Codable, Sendable {
     public let language: ContentLanguage
     public let summary: String
     public var findings: [Finding]
+    /// What Claude did and wrote while reviewing. Nil for reviews from before it was saved.
+    public var activity: ClaudeActivity?
     private(set) var translations: [ContentLanguage: Wording] = [:]
 
-    init(commit: String, date: Date, language: ContentLanguage, summary: String, findings: [Finding]) {
+    init(commit: String, date: Date, language: ContentLanguage, summary: String, findings: [Finding], activity: ClaudeActivity? = nil) {
         self.commit = commit
         self.date = date
         self.language = language
         self.summary = summary
         self.findings = findings
+        self.activity = activity
     }
 
     /// Reviews saved before they could be translated were all written in English.
@@ -26,6 +29,7 @@ public nonisolated struct PRReview: Codable, Sendable {
         language = try container.decodeIfPresent(ContentLanguage.self, forKey: .language) ?? .english
         summary = try container.decode(String.self, forKey: .summary)
         findings = try container.decode([Finding].self, forKey: .findings)
+        activity = try? container.decodeIfPresent(ClaudeActivity.self, forKey: .activity)
         translations = try container.decodeIfPresent([ContentLanguage: Wording].self, forKey: .translations) ?? [:]
     }
 
@@ -87,7 +91,8 @@ public nonisolated struct PRReview: Codable, Sendable {
     public func `in`(_ language: ContentLanguage) -> PRReview? {
         guard language != self.language else { return self }
         guard let translation = translations[language] else { return nil }
-        var translated = PRReview(commit: commit, date: date, language: language, summary: translation.summary, findings: [])
+        var translated = PRReview(
+            commit: commit, date: date, language: language, summary: translation.summary, findings: [], activity: activity)
         translated.findings = zip(findings, translation.findings).map { finding, wording in
             Finding(
                 level: finding.level, category: finding.category, title: wording.title, path: finding.path,
