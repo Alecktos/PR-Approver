@@ -52,9 +52,14 @@ final class PRChats {
             defer { answering.remove(pr.id) }
             do {
                 let message = ClaudePrompt.question(question.text, about: question.subject ?? .pullRequest)
-                let prompt = chat.isStarted ? message : ClaudePrompt.chatting(about: pr.url, review: review, firstMessage: message)
                 let session = ClaudeCode.Session(id: chat.session, isNew: !chat.isStarted)
-                let reply = try await ClaudeCode.reply(to: prompt, in: session)
+                let reply = try await PRCheckout.using(pr) { checkout in
+                    let prompt =
+                        chat.isStarted
+                        ? ClaudePrompt.continuing(with: message, checkout: checkout)
+                        : ClaudePrompt.chatting(about: pr.url, review: review, checkout: checkout, firstMessage: message)
+                    return try await ClaudeCode.reply(to: prompt, in: session, checkout: checkout)
+                }
                 guard chats[pr.id]?.session == chat.session else { return }
                 chats[pr.id]?.addReply(reply)
                 save()

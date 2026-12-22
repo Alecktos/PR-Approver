@@ -3,10 +3,16 @@ import Foundation
 /// Reviews pull requests with Claude Code.
 public enum ClaudeReviewer {
     public static func review(_ pr: PullRequest, in language: ContentLanguage) async throws -> PRReview {
-        let review: Content = try await ClaudeCode.structuredOutput(
-            prompt: ClaudePrompt.reviewing(pr.url, in: language), schema: outputSchema
-        )
-        return PRReview(commit: pr.headCommit, date: .now, language: language, summary: review.summary, findings: review.findings)
+        try await PRCheckout.using(pr) { checkout in
+            let review: Content = try await ClaudeCode.structuredOutput(
+                prompt: ClaudePrompt.reviewing(pr.url, in: language, checkout: checkout), schema: outputSchema,
+                access: .readCode(in: checkout)
+            )
+            return PRReview(
+                commit: checkout?.commit ?? pr.headCommit, date: .now, language: language, summary: review.summary,
+                findings: review.findings
+            )
+        }
     }
 
     public static func translate(_ review: PRReview, to language: ContentLanguage) async throws -> PRReview.Wording {

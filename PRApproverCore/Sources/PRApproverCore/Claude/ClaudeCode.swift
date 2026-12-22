@@ -14,12 +14,18 @@ enum ClaudeCodeError: LocalizedError {
     }
 }
 
-/// Runs Claude Code on a pull request, allowed at most to read the PR and code on GitHub.
+/// Runs Claude Code on a pull request, allowed at most to read the PR and code on GitHub,
+/// and a checkout of the PR.
 public enum ClaudeCode {
     enum Access {
         case readGitHub
+        case readCheckout(PRCheckout)
         /// For work on text that's already in the prompt, such as translating it.
         case noTools
+
+        static func readCode(in checkout: PRCheckout?) -> Access {
+            checkout.map(Access.readCheckout) ?? .readGitHub
+        }
     }
 
     /// A conversation that Claude Code saves between runs, so each run can continue it.
@@ -46,8 +52,8 @@ public enum ClaudeCode {
     }
 
     /// Claude's answer to the prompt, as the next turn of the session.
-    public static func reply(to prompt: String, in session: Session) async throws -> String {
-        let output: Output<String> = try await run(session.arguments, access: .readGitHub, prompt: prompt)
+    public static func reply(to prompt: String, in session: Session, checkout: PRCheckout?) async throws -> String {
+        let output: Output<String> = try await run(session.arguments, access: .readCode(in: checkout), prompt: prompt)
         guard let reply = output.result, !reply.isEmpty else { throw ClaudeCodeError.failed(details: "") }
         return reply
     }
@@ -84,23 +90,26 @@ public enum ClaudeCode {
         "--output-format", "json",
     ]
 
-    /// The PR's text and code come from other people and may try to instruct
-    /// Claude, so the only commands it may run read code on GitHub: API calls
-    /// must be GETs, and changing the method is denied.
     private static func toolArguments(for access: Access) -> [String] {
         switch access {
         case .readGitHub:
-            [
-                "--tools", "Bash",
-                "--allowedTools",
-                "Bash(gh pr view:*)", "Bash(gh pr diff:*)", "Bash(gh api --method GET repos/*)", "Bash(gh search code:*)",
-                "--disallowedTools",
-                "Bash(gh api *-X*)", "Bash(gh api *--method * --method*)", "Bash(gh api *--method=*)",
-            ]
+            ["--tools", "Bash"] + readOnlyCommands
+        case .readCheckout(let checkout):
+            ["--add-dir", checkout.folder.path(percentEncoded: false), "--tools", "Bash,Read,Grep,Glob"] + readOnlyCommands
         case .noTools:
             ["--tools", ""]
         }
     }
+
+    /// The PR's text and code come from other people and may try to instruct
+    /// Claude, so the only commands it may run read code on GitHub: API calls
+    /// must be GETs, and changing the method is denied.
+    private static let readOnlyCommands = [
+        "--allowedTools",
+        "Bash(gh pr view:*)", "Bash(gh pr diff:*)", "Bash(gh api --method GET repos/*)", "Bash(gh search code:*)",
+        "--disallowedTools",
+        "Bash(gh api *-X*)", "Bash(gh api *--method * --method*)", "Bash(gh api *--method=*)",
+    ]
 
     private struct Output<Content: Decodable>: Decodable {
         let isError: Bool

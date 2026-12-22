@@ -19,6 +19,18 @@ struct ClaudeCodeTests {
         #expect(allowed.filter { $0.hasPrefix("Bash(gh api") }.allSatisfy { $0.hasPrefix("Bash(gh api --method GET ") })
     }
 
+    @Test func letsClaudeReadOnlyTheCheckoutBesidesGitHub() {
+        let checkout = PRCheckout(commit: "abc123", folder: URL(filePath: "/checkouts/1"))
+        let local = ClaudeCode.commandLine([], access: .readCode(in: checkout), prompt: "Hi")
+        let remote = ClaudeCode.commandLine([], access: .readCode(in: nil), prompt: "Hi")
+        #expect(local[local.firstIndex(of: "--add-dir")! + 1] == "/checkouts/1")
+        #expect(local[local.firstIndex(of: "--tools")! + 1] == "Bash,Read,Grep,Glob")
+        #expect(remote[remote.firstIndex(of: "--tools")! + 1] == "Bash")
+        #expect(!remote.contains("--add-dir"))
+        #expect(
+            local.suffix(from: local.firstIndex(of: "--allowedTools")!) == remote.suffix(from: remote.firstIndex(of: "--allowedTools")!))
+    }
+
     @Test func givesNoToolsForTextInThePrompt() {
         let commandLine = ClaudeCode.commandLine([], access: .noTools, prompt: "Translate")
         #expect(commandLine.contains("--tools"))

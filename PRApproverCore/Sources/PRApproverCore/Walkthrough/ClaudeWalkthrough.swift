@@ -3,10 +3,16 @@ import Foundation
 /// Makes walkthroughs of pull requests with Claude Code.
 public enum ClaudeWalkthrough {
     public static func make(_ pr: PullRequest, in language: ContentLanguage) async throws -> PRWalkthrough {
-        let content: Content = try await ClaudeCode.structuredOutput(
-            prompt: ClaudePrompt.walkingThrough(pr.url, in: language), schema: outputSchema
-        )
-        return PRWalkthrough(commit: pr.headCommit, date: .now, language: language, overview: content.overview, flows: content.flows)
+        try await PRCheckout.using(pr) { checkout in
+            let content: Content = try await ClaudeCode.structuredOutput(
+                prompt: ClaudePrompt.walkingThrough(pr.url, in: language, checkout: checkout), schema: outputSchema,
+                access: .readCode(in: checkout)
+            )
+            return PRWalkthrough(
+                commit: checkout?.commit ?? pr.headCommit, date: .now, language: language, overview: content.overview,
+                flows: content.flows
+            )
+        }
     }
 
     public static func translate(_ walkthrough: PRWalkthrough, to language: ContentLanguage) async throws -> PRWalkthrough.Wording {

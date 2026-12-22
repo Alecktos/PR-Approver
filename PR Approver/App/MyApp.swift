@@ -35,7 +35,7 @@ import SwiftUI
         .defaultSize(width: 720, height: 760)
 
         Settings {
-            LanguageSettings()
+            SettingsForm()
         }
     }
 }

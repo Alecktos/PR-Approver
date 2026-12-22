@@ -34,7 +34,7 @@ struct LanguageSettings: View {
     @State private var language = AppLanguage.chosen
 
     var body: some View {
-        Form {
+        Section {
             Picker("Language", selection: $language) {
                 Text("System Language").tag(AppLanguage.system)
                 Text(verbatim: "English").tag(AppLanguage.english)
@@ -50,9 +50,6 @@ struct LanguageSettings: View {
                 }
             }
         }
-        .formStyle(.grouped)
-        .frame(width: 460)
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func relaunch() {

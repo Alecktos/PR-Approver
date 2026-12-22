@@ -100,6 +100,16 @@
         }
       }
     },
+    "Add Folder…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till mapp…"
+          }
+        }
+      }
+    },
     "Claude is following the flows through the PR…" : {
       "localizations" : {
         "sv" : {
@@ -198,6 +208,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flöden i berättelsen"
+          }
+        }
+      }
+    },
+    "Folder not found" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mappen hittades inte"
           }
         }
       }
@@ -1189,6 +1209,16 @@
         }
       }
     },
+    "Remove Folder" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort mapp"
+          }
+        }
+      }
+    },
     "Renamed" : {
       "localizations" : {
         "sv" : {
@@ -1205,6 +1235,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omdöpt från %@"
+          }
+        }
+      }
+    },
+    "Repository Folders" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mappar med repon"
           }
         }
       }
@@ -1588,6 +1628,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vad ändrar den här PR:en, och varför?"
+          }
+        }
+      }
+    },
+    "When a PR’s repository is in one of these folders, Claude reads the newest code from its remote in a temporary worktree. Your branches and files stay as they are. Otherwise Claude reads the code on GitHub." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När en PR:s repo finns i någon av mapparna läser Claude den senaste koden från dess remote i en tillfällig worktree. Dina brancher och filer rörs inte. Annars läser Claude koden på GitHub."
           }
         }
       }

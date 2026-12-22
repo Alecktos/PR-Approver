@@ -7,7 +7,7 @@ extension PullRequest {
         PullRequest(
             id: "PR_1", repository: "example/app", number: 7, title: "Add a thing", author: "someone",
             url: URL(string: "https://github.com/example/app/pull/7")!, createdAt: .distantPast, isDraft: false,
-            headCommit: headCommit, checks: .success, review: .none, approvedBy: []
+            headCommit: headCommit, baseBranch: "main", checks: .success, review: .none, approvedBy: []
         )
     }
 }

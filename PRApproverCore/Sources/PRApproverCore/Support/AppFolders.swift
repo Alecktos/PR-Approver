@@ -8,11 +8,11 @@ extension URL {
         return applicationSupportDirectory.appending(path: appFolderName, directoryHint: .isDirectory)
     }
 
-    static var appCachesFolder: URL {
+    nonisolated static var appCachesFolder: URL {
         cachesDirectory.appending(path: appFolderName, directoryHint: .isDirectory)
     }
 
-    private static var appFolderName: String {
+    private nonisolated static var appFolderName: String {
         Bundle.main.bundleIdentifier ?? "PR Approver"
     }
 }

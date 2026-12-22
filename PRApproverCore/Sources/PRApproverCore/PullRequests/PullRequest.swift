@@ -37,6 +37,7 @@ public nonisolated struct PullRequest: Identifiable, Hashable, Sendable {
     public let createdAt: Date
     public let isDraft: Bool
     public let headCommit: String
+    public let baseBranch: String
     public let checks: CheckState
     public let review: ReviewDecision
     public let approvedBy: [String]

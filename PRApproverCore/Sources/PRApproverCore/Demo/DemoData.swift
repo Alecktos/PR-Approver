@@ -78,8 +78,8 @@
             PullRequest(
                 id: "demo-\(repository)-\(number)", repository: "example/\(repository)", number: number, title: title, author: author,
                 url: URL(string: "https://github.com/example/\(repository)/pull/\(number)")!,
-                createdAt: .now.addingTimeInterval(-hoursAgo * 3600), isDraft: false, headCommit: "demo\(number)", checks: checks,
-                review: review, approvedBy: approvedBy
+                createdAt: .now.addingTimeInterval(-hoursAgo * 3600), isDraft: false, headCommit: "demo\(number)", baseBranch: "main",
+                checks: checks, review: review, approvedBy: approvedBy
             )
         }
 

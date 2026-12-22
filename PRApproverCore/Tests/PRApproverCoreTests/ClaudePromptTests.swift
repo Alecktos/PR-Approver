@@ -39,4 +39,22 @@ struct ClaudePromptTests {
         #expect(ClaudePrompt.walkingThrough(pr, in: .english).contains("in English"))
         #expect(ClaudePrompt.translating("{}", from: .english, to: .swedish).contains("from English to Swedish"))
     }
+
+    @Test func readsTheCheckoutInsteadOfGitHubWhenThereIsOne() {
+        let checkout = PRCheckout(commit: "abc123", folder: URL(filePath: "/checkouts/1"))
+        let prompts = [
+            ClaudePrompt.reviewing(pr, in: .english, checkout: checkout),
+            ClaudePrompt.walkingThrough(pr, in: .english, checkout: checkout),
+            ClaudePrompt.chatting(about: pr, review: nil, checkout: checkout, firstMessage: "Hi"),
+            ClaudePrompt.continuing(with: "Hi", checkout: checkout),
+        ]
+        for prompt in prompts {
+            #expect(prompt.contains("/checkouts/1/code"))
+            #expect(prompt.contains("/checkouts/1/changes.diff"))
+            #expect(prompt.contains("abc123"))
+            #expect(!prompt.contains("Never read, search or check out code locally"))
+        }
+        #expect(ClaudePrompt.reviewing(pr, in: .english).contains("Never read, search or check out code locally"))
+        #expect(ClaudePrompt.continuing(with: "Hi", checkout: nil) == "Hi")
+    }
 }
