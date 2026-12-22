@@ -44,7 +44,7 @@ Download `PR-Approver-<version>.dmg` from the [latest release](https://github.co
 
 Claude normally reads a PR's code on GitHub through `gh`. If you keep clones on your Mac, add the folders they're in under *PR Approver → Settings… → Repository Folders*. A clone can be up to three folders down, so `~/code` covers `~/code/github.com/owner/name`.
 
-For each review, walkthrough and chat answer, the app looks there first for a clone with the PR's repository as a remote. It asks the remote for the PR's newest commit, fetches it, and checks it out in a temporary worktree in the app's cache folder, which is removed afterwards. Your branches, your working files and git hooks aren't touched. The PR's description and other repositories are still read through `gh`, and so is all the code when there's no clone or git can't fetch from its remote.
+For each review, walkthrough and chat answer, the app looks there first for a clone with the PR's repository as a remote. It asks the remote for the PR's newest commit, fetches it, and checks it out in a temporary worktree in the app's cache folder, which is removed afterwards. Your branches, your working files and git hooks aren't touched. The PR's description and other repositories are still read through `gh`, and so is all the code when there's no clone, or git can't fetch from its remote or gets no answer within 30 seconds.
 
 ## Fixing Findings
 

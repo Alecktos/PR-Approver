@@ -22,6 +22,8 @@ public nonisolated struct FixWorkspace: Sendable {
     private let repository: LocalRepository
     private let git: Git
 
+    private static let longestPush = Duration.seconds(2 * 60)
+
     /// Uses the user's own clone when there is one, or else a temporary clone from GitHub.
     @MainActor
     public static func open(for pr: PullRequest) async throws -> FixWorkspace {
@@ -82,9 +84,10 @@ public nonisolated struct FixWorkspace: Sendable {
         let isInPRsRepository = headRepository.lowercased() == pr.repository.lowercased()
         let destination = isInPRsRepository ? repository.url : try pr.cloneURL(of: headRepository)
         do {
-            try await git.run([
-                "push", "--quiet", "--no-follow-tags", "--recurse-submodules=no", destination, "\(commit):refs/heads/\(pr.headBranch)",
-            ])
+            try await git.run(
+                ["push", "--quiet", "--no-follow-tags", "--recurse-submodules=no", destination, "\(commit):refs/heads/\(pr.headBranch)"],
+                timeLimit: Self.longestPush
+            )
         } catch GitError.failed(let details) where details.contains("fetch first") || details.contains("non-fast-forward") {
             throw FixError.newCommits
         }

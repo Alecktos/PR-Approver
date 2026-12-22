@@ -10,6 +10,9 @@ public nonisolated struct PRCheckout: Sendable {
     var code: URL { Self.code(in: folder) }
     var diff: URL { folder.appending(path: "changes.diff") }
 
+    /// Asking for the newest commits is quick, and shows whether the remote answers before anything is fetched.
+    private static let longestWaitForRemote = Duration.seconds(30)
+
     private static let checkouts = URL.appCachesFolder.appending(path: "Checkouts", directoryHint: .isDirectory)
 
     private static func code(in folder: URL) -> URL {
@@ -75,7 +78,9 @@ public nonisolated struct PRCheckout: Sendable {
     private static func newestCommits(of pr: PullRequest, from repository: LocalRepository) async throws -> (head: String, base: String) {
         let headRef = "refs/pull/\(pr.number)/head"
         let baseRef = "refs/heads/\(pr.baseBranch)"
-        let listing = try await Git(folder: repository.folder).run(["ls-remote", repository.remote, headRef, baseRef])
+        let listing = try await Git(folder: repository.folder).run(
+            ["ls-remote", repository.remote, headRef, baseRef], timeLimit: longestWaitForRemote
+        )
         let commits = listing.split(separator: "\n").map { $0.split(separator: "\t") }.filter { $0.count == 2 }
         guard let head = commits.first(where: { $0[1] == headRef }), let base = commits.first(where: { $0[1] == baseRef }) else {
             throw GitError.failed(details: "The remote is missing \(headRef) or \(baseRef)")

@@ -1,5 +1,16 @@
 import Foundation
 
+enum CommandLineToolError: LocalizedError {
+    case timedOut(tool: String)
+
+    var errorDescription: String? {
+        switch self {
+        case .timedOut(let tool):
+            String(localized: "\(tool) took too long to answer. Check your network connection and try again.", bundle: .module)
+        }
+    }
+}
+
 nonisolated struct ProcessResult: Sendable {
     let exitStatus: Int32
     let standardOutput: String
@@ -29,7 +40,9 @@ nonisolated struct CommandLineTool: Sendable {
     }
 
     @concurrent
-    func run(_ arguments: [String], in directory: URL? = nil, environment: [String: String] = [:]) async throws -> ProcessResult {
+    func run(
+        _ arguments: [String], in directory: URL? = nil, environment: [String: String] = [:], timeLimit: Duration? = nil
+    ) async throws -> ProcessResult {
         let process = Process()
         process.executableURL = URL(filePath: path)
         process.arguments = arguments
@@ -50,16 +63,41 @@ nonisolated struct CommandLineTool: Sendable {
         }
 
         try process.run()
+        let id = process.processIdentifier
+        let timeout = timeLimit.map { limit in Task { await Self.stop(id, after: limit) } }
+        defer { timeout?.cancel() }
         async let error = Self.readToEnd(stderr)
         let output = await Self.readToEnd(stdout)
         let errorOutput = await error
         guard let exitStatus = await exitStatuses.first(where: { _ in true }) else { throw CancellationError() }
+        timeout?.cancel()
+        if await timeout?.value == true {
+            throw CommandLineToolError.timedOut(tool: URL(filePath: path).lastPathComponent)
+        }
 
         return ProcessResult(
             exitStatus: exitStatus,
             standardOutput: String(decoding: output, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines),
             standardError: String(decoding: errorOutput, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
         )
+    }
+
+    /// Stops the process unless the task is cancelled before the time is up, and
+    /// returns whether it did. The processes it started are stopped too: one
+    /// that hangs would keep the output open, and so keep `run` waiting for it.
+    private static func stop(_ process: pid_t, after limit: Duration) async -> Bool {
+        do { try await Task.sleep(for: limit) } catch { return false }
+        let processes = descendants(of: process) + [process]
+        for id in processes { kill(id, SIGTERM) }
+        try? await Task.sleep(for: .seconds(1))
+        for id in processes { kill(id, SIGKILL) }
+        return true
+    }
+
+    private static func descendants(of process: pid_t) -> [pid_t] {
+        var children = [pid_t](repeating: 0, count: 256)
+        let count = proc_listchildpids(process, &children, Int32(children.count * MemoryLayout<pid_t>.stride))
+        return children.prefix(max(0, Int(count))).flatMap { descendants(of: $0) + [$0] }
     }
 
     /// Gives the tools the PATH they'd have in a terminal, so that Claude can run gh.

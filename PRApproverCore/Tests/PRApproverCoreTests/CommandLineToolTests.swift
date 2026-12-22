@@ -19,4 +19,19 @@ struct CommandLineToolTests {
             try await group.waitForAll()
         }
     }
+
+    @Test(.timeLimit(.minutes(1)))
+    func stopsAToolThatHangsAndWhatItStarted() async throws {
+        let shell = CommandLineTool(path: "/bin/sh")
+        let start = ContinuousClock.now
+        await #expect(throws: CommandLineToolError.self) {
+            try await shell.run(["-c", "trap '' TERM; (trap '' TERM; sleep 50; sleep 50) & wait"], timeLimit: .milliseconds(200))
+        }
+        #expect(ContinuousClock.now - start < .seconds(10))
+    }
+
+    @Test func letsAToolFinishWithinItsTimeLimit() async throws {
+        let result = try await CommandLineTool(path: "/bin/echo").run(["hi"], timeLimit: .seconds(30))
+        #expect(result.standardOutput == "hi")
+    }
 }
