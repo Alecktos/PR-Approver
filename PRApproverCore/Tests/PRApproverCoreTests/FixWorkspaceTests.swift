@@ -29,7 +29,8 @@ struct FixWorkspaceTests {
         #expect(try await repositories.git(repositories.origin, "show", "feature:a.txt") == "fixed")
         #expect(try await repositories.git(repositories.origin, "log", "-1", "--format=%B", "feature") == "Fix it\n\n# Not a comment")
 
-        await workspace.close()
+        workspace.close()
+        #expect(await PRCheckout.removeFinished(in: repositories.checkouts) == 1)
         #expect(!FileManager.default.fileExists(atPath: workspace.checkout.folder.path()))
     }
 
@@ -44,14 +45,14 @@ struct FixWorkspaceTests {
             await #expect(throws: FixError.newCommits) { try await workspace.push(message: "Fix it") }
         }
         #expect(try await repositories.git(repositories.origin, "rev-parse", "feature") == newer)
-        await workspace.close()
+        workspace.close()
     }
 
     @Test func showsNoFilesWhenNothingChanged() async throws {
         defer { repositories.remove() }
         let workspace = try await openWorkspace()
         #expect(try await workspace.stageChanges().isEmpty)
-        await workspace.close()
+        workspace.close()
     }
 
     @Test func needsABranchToPushTo() async throws {

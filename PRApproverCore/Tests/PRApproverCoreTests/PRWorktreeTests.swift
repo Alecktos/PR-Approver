@@ -30,7 +30,8 @@ struct PRWorktreeTests {
     @Test func movesToNewCommitsAlsoWhenIntelliJHasWrittenItsSettings() async throws {
         defer { repositories.remove() }
         try await repositories.makeOriginAndClone()
-        var worktree = try roundTrip(await make())
+        _ = try await make()
+        var worktree = try #require(PRWorktree.existing(for: .example(), root: worktrees))
         try write("<project/>", to: ".idea/misc.xml", in: worktree)
         let newest = try await repositories.commitToPR("newest\n")
 
@@ -106,6 +107,59 @@ struct PRWorktreeTests {
         let second = try await make()
         try FileManager.default.removeItem(at: second.folder)
         #expect(try await make().exists)
+    }
+
+    @Test func findsOnlyWorktreesWithTheAppsMark() async throws {
+        defer { repositories.remove() }
+        try await repositories.makeOriginAndClone()
+        let worktree = try await make()
+        let unmarked = worktrees.appending(path: "example/other-1")
+        try await repositories.git(repositories.clone, "worktree", "add", "--quiet", "--detach", unmarked.path())
+
+        #expect(PRWorktree.all(in: worktrees).map(\.folder.lastPathComponent) == ["app-7"])
+        #expect(try await repositories.git(worktree.folder, "status", "--porcelain").isEmpty)
+        #expect(try await remove(worktree, headOnGitHub: worktree.commit))
+        #expect(PRWorktree.all(in: worktrees).isEmpty)
+        #expect(FileManager.default.fileExists(atPath: unmarked.path()))
+    }
+
+    @Test func mayBeOpenForAWeekWhileIntelliJRuns() async throws {
+        defer { repositories.remove() }
+        try await repositories.makeOriginAndClone()
+        var worktree = try await make()
+        let day = TimeInterval(24 * 60 * 60)
+        let opened = Date(timeIntervalSince1970: 1_000_000)
+        try worktree.markAsOpened(at: opened)
+
+        let found = try #require(PRWorktree.existing(for: .example(), root: worktrees))
+        #expect(found.lastOpened == opened)
+        #expect(found.mayBeOpen(whileIntelliJRuns: true, now: opened + 6 * day))
+        #expect(!found.mayBeOpen(whileIntelliJRuns: true, now: opened + 7 * day))
+        #expect(!found.mayBeOpen(whileIntelliJRuns: false, now: opened + day))
+    }
+
+    @Test func marksTheWorktreesOfVersionsWithoutMarks() async throws {
+        defer { repositories.remove() }
+        try await repositories.makeOriginAndClone()
+        let worktree = try await make()
+        let metadata = try await repositories.git(worktree.folder, "rev-parse", "--absolute-git-dir")
+        try FileManager.default.removeItem(at: URL(filePath: metadata).appending(path: "pr-approver.json"))
+        #expect(PRWorktree.all(in: worktrees).isEmpty)
+
+        struct Archived: Encodable {
+            let folder: URL
+            let repository: LocalRepository
+            let commit: String
+        }
+        let archive = repositories.folder.appending(path: "worktrees.json")
+        let archived = Archived(folder: worktree.folder, repository: worktree.repository, commit: worktree.commit)
+        let deleted = Archived(
+            folder: worktrees.appending(path: "example/app-8"), repository: worktree.repository, commit: worktree.commit)
+        try JSONEncoder().encode(["PR_1": archived, "PR_2": deleted]).write(to: archive)
+        try PRWorktree.markArchived(in: archive)
+
+        #expect(PRWorktree.existing(for: .example(), root: worktrees)?.commit == worktree.commit)
+        #expect(!FileManager.default.fileExists(atPath: archive.path()))
     }
 
     private func make() async throws -> PRWorktree {

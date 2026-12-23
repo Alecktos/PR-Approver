@@ -14,6 +14,34 @@
         }
       }
     },
+    "%@ · %lld removed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$lld removed"
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ · %2$lld borttagen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ · %2$lld borttagna"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%@ · by %@ · %@" : {
       "localizations" : {
         "en" : {
@@ -243,6 +271,16 @@
         }
       }
     },
+    "Every 10 minutes, the app removes the temporary worktrees it’s done with, and moves those opened in IntelliJ to the Trash once their PR is closed. Worktrees with changes of yours are kept." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Var 10:e minut tar appen bort de tillfälliga worktrees den är klar med och flyttar de som öppnats i IntelliJ till papperskorgen när deras PR är stängd. Worktrees med dina ändringar behålls."
+          }
+        }
+      }
+    },
     "Find Next" : {
       "localizations" : {
         "sv" : {
@@ -391,6 +429,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Så körs det"
+          }
+        }
+      }
+    },
+    "IntelliJ: %lld · Temporary: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "IntelliJ: %1$lld · Temporary: %2$lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IntelliJ: %1$lld · Tillfälliga: %2$lld"
           }
         }
       }
@@ -1102,6 +1156,16 @@
         }
       }
     },
+    "Last Cleaned" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senast rensat"
+          }
+        }
+      }
+    },
     "Lines %@ in %@" : {
       "localizations" : {
         "sv" : {
@@ -1268,6 +1332,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inte godkända av mig"
+          }
+        }
+      }
+    },
+    "Not yet" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte än"
           }
         }
       }
@@ -1468,6 +1542,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ta bort mapp"
+          }
+        }
+      }
+    },
+    "Removed in Total" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borttagna totalt"
           }
         }
       }
@@ -1698,6 +1782,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visa eller dölj konversationen med Claude"
+          }
+        }
+      }
+    },
+    "Some worktrees couldn’t be checked: %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vissa worktrees kunde inte kontrolleras: %@"
           }
         }
       }
@@ -2011,6 +2105,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vilka ändringar är mest riskabla?"
+          }
+        }
+      }
+    },
+    "Worktrees" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktrees"
+          }
+        }
+      }
+    },
+    "Worktrees Now" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktrees just nu"
           }
         }
       }

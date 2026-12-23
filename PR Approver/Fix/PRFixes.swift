@@ -75,7 +75,7 @@ final class PRFixes {
                 fixes[id]?.activity = activities[id]
                 activities[id] = nil
             }
-            await closeWorkspace(of: id)
+            closeWorkspace(of: id)
             do {
                 let workspace = try await FixWorkspace.open(for: pr)
                 workspaces[id] = workspace
@@ -84,7 +84,7 @@ final class PRFixes {
                 ) { self.activities[id] = $0 }
                 fixes[id]?.state = .ready(made)
             } catch {
-                await closeWorkspace(of: id)
+                closeWorkspace(of: id)
                 fixes[id]?.state = .failed(error.localizedDescription)
             }
         }
@@ -99,7 +99,7 @@ final class PRFixes {
             let commit = try await workspace.push(message: message)
             fixes[id]?.state = .pushed(made, commit: commit)
             reviews.markFixed(id, in: commit)
-            await closeWorkspace(of: id)
+            closeWorkspace(of: id)
             return true
         } catch {
             fixes[id]?.state = .ready(made)
@@ -113,7 +113,7 @@ final class PRFixes {
         case .making, .pushing, nil: return
         case .failed, .ready, .pushed:
             fixes[id] = nil
-            Task { await closeWorkspace(of: id) }
+            closeWorkspace(of: id)
         }
     }
 
@@ -122,7 +122,7 @@ final class PRFixes {
         for id in fixes.keys where !openPRs.contains(id.pr) { discard(id) }
     }
 
-    private func closeWorkspace(of id: FixID) async {
-        await workspaces.removeValue(forKey: id)?.close()
+    private func closeWorkspace(of id: FixID) {
+        workspaces.removeValue(forKey: id)?.close()
     }
 }

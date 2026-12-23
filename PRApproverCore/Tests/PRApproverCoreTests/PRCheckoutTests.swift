@@ -29,7 +29,11 @@ struct PRCheckoutTests {
         #expect(try await repositories.git(clone, "for-each-ref") == refsBefore)
         #expect(try await repositories.git(clone, "status", "--porcelain").isEmpty)
 
-        await PRCheckout.remove(checkout)
+        #expect(await PRCheckout.removeFinished(in: repositories.checkouts) == 0)
+        #expect(exists(made.code))
+        PRCheckout.finish(checkout)
+        #expect(PRCheckout.count(in: repositories.checkouts) == 1)
+        #expect(await PRCheckout.removeFinished(in: repositories.checkouts) == 1)
         #expect(!exists(checkout))
         #expect(try await repositories.git(clone, "worktree", "list").split(separator: "\n").count == 1)
     }
@@ -50,18 +54,38 @@ struct PRCheckoutTests {
 
         #expect(exists(made.code.appending(path: "a.txt")))
         #expect(!exists(trace))
-        await PRCheckout.remove(checkout)
     }
 
-    @Test func removesOnlyCheckoutsWhoseAppHasQuit() async throws {
+    @Test func removesOnlyMarkedCheckoutsThatNobodyUses() async throws {
+        defer { repositories.remove() }
+        let checkouts = repositories.checkouts
+        let reusedID = RunningProcess(id: getpid(), startedAt: .distantPast)
+        let abandoned = try PRCheckout.newFolder(for: .example(), in: checkouts)
+        try WorktreeMark(purpose: .temporary(user: reusedID), pr: "PR_1").write(in: abandoned)
+        let finished = try PRCheckout.newFolder(for: .example(), in: checkouts)
+        PRCheckout.finish(finished)
+        let inUse = try PRCheckout.newFolder(for: .example(), in: checkouts)
+        let unmarked = checkouts.appending(path: "someone-elses")
+        try FileManager.default.createDirectory(at: unmarked, withIntermediateDirectories: true)
+
+        #expect(PRCheckout.count(in: checkouts) == 3)
+        #expect(await PRCheckout.removeFinished(in: checkouts) == 2)
+
+        #expect(!exists(abandoned))
+        #expect(!exists(finished))
+        #expect(exists(inUse))
+        #expect(exists(unmarked))
+    }
+
+    @Test func removesCheckoutsLeftByVersionsWithoutMarks() async throws {
         defer { repositories.remove() }
         let pidNoProcessCanHave = Int32.max
-        let abandoned = folder.appending(path: "\(pidNoProcessCanHave)-a")
-        let inUse = folder.appending(path: "\(getpid())-b")
+        let abandoned = repositories.checkouts.appending(path: "\(pidNoProcessCanHave)-\(UUID().uuidString)")
+        let inUse = repositories.checkouts.appending(path: "\(getpid())-\(UUID().uuidString)")
         for checkout in [abandoned, inUse] {
             try FileManager.default.createDirectory(at: checkout, withIntermediateDirectories: true)
         }
-        await PRCheckout.removeLeftovers(in: folder)
+        #expect(await PRCheckout.removeFinished(in: repositories.checkouts) == 1)
         #expect(!exists(abandoned))
         #expect(exists(inUse))
     }

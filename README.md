@@ -46,13 +46,22 @@ Download `PR-Approver-<version>.dmg` from the [latest release](https://github.co
 
 Claude normally reads a PR's code on GitHub through `gh`. If you keep clones on your Mac, add the folders they're in under *PR Approver → Settings… → Repository Folders*. A clone can be up to three folders down, so `~/code` covers `~/code/github.com/owner/name`.
 
-For each review, walkthrough and chat answer, the app looks there first for a clone with the PR's repository as a remote. It asks the remote for the PR's newest commit, fetches it, and checks it out in a temporary worktree in the app's cache folder, which is removed afterwards. Your branches, your working files and git hooks aren't touched. The PR's description and other repositories are still read through `gh`, and so is all the code when there's no clone, or git can't fetch from its remote or gets no answer within 30 seconds.
+For each review, walkthrough and chat answer, the app looks there first for a clone with the PR's repository as a remote. It asks the remote for the PR's newest commit, fetches it, and checks it out in a temporary worktree in the app's cache folder, which is [removed](#removing-worktrees) when it's no longer needed. Your branches, your working files and git hooks aren't touched. The PR's description and other repositories are still read through `gh`, and so is all the code when there's no clone, or git can't fetch from its remote or gets no answer within 30 seconds.
 
 ## Opening a PR in IntelliJ
 
 With IntelliJ IDEA installed, *Open in IntelliJ* on a PR opens its code as a project. This needs a clone of the PR's repository in one of your repository folders. The app checks out the PR's newest commit from it in a worktree of its own, `~/.pr-approver/worktrees/<owner>/<name>-<number>`, so your clone's branches and working files stay as they are. The commit is checked out without a branch, and without git filters, so files in Git LFS are pointers until you run `git lfs pull`.
 
-Opening the PR again moves the worktree to the PR's newest commit, unless you've changed, committed or switched branch in it. Then it opens as you left it. When the PR is closed and IntelliJ isn't running, the worktree is moved to the Trash. It stays if it has changes, or if its last commit isn't the PR's.
+Opening the PR again moves the worktree to the PR's newest commit, unless you've changed, committed or switched branch in it. Then it opens as you left it.
+
+## Removing Worktrees
+
+When the app starts, and every 10 minutes while it runs, it removes the worktrees it no longer needs:
+
+- Temporary worktrees, once Claude is done with them or the app that made them has quit.
+- Worktrees opened in IntelliJ, once their PR is closed. They're moved to the Trash. While IntelliJ is running, only those you haven't opened from the app for 7 days are, since IntelliJ may still have the others open. One stays if it has changes, or if its last commit isn't the PR's.
+
+The app marks each worktree it makes with a file, `pr-approver.json`, that says what it's for, and only removes worktrees with that mark. For IntelliJ's worktrees it's among git's own files, in `.git/worktrees/<name>` of your clone, so it doesn't show up as a change. *PR Approver → Settings… → Worktrees* shows how many worktrees there are now, when they were last cleaned and how many were removed.
 
 ## Fixing Findings
 

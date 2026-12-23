@@ -37,7 +37,10 @@ struct ContentView: View {
             .focusedSceneValue(\.find, FindActions(start: showSearch))
             .onChange(of: isSearchShown) { isSearchFocused = isSearchShown }
             .onChange(of: isSearchFocused) { hideSearchWhenDone() }
-            .onAppear { prList.startAutoRefresh() }
+            .onAppear {
+                prList.startAutoRefresh()
+                prList.worktreeCleaner.start()
+            }
             .task { await showDemo() }
             .onChange(of: listKind) { prList.selection = [] }
             .onChange(of: approvalFilter) { prList.selection = [] }
@@ -117,9 +120,7 @@ struct ContentView: View {
     }
 
     private var syncStatus: String {
-        let lastSynced = prList.lastSynced.map { date in
-            date.formatted(date: Calendar.current.isDateInToday(date) ? .omitted : .abbreviated, time: .shortened)
-        }
+        let lastSynced = prList.lastSynced?.formattedAsRecent
         return switch (prList.isLoading, prList.loadError, lastSynced) {
         case (true, _, _): String(localized: "Syncing…")
         case (false, .some, let lastSynced?): String(localized: "Sync failed · last \(lastSynced)")

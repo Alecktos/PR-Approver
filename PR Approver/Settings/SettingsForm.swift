@@ -5,6 +5,7 @@ struct SettingsForm: View {
         Form {
             LanguageSettings()
             RepositoryFolderSettings()
+            WorktreeSettings()
         }
         .formStyle(.grouped)
         .frame(width: 460)

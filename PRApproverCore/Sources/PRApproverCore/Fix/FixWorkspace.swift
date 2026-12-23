@@ -28,19 +28,18 @@ public nonisolated struct FixWorkspace: Sendable {
     @MainActor
     public static func open(for pr: PullRequest) async throws -> FixWorkspace {
         guard pr.headRepository != nil else { throw FixError.branchDeleted }
-        await PRCheckout.removeLeftovers()
         if let repository = await LocalRepository.find(for: pr, in: RepositoryFolders.chosen),
             let checkout = await PRCheckout.make(of: pr, from: repository)
         {
             return await FixWorkspace(pr: pr, checkout: checkout, repository: repository)
         }
-        let folder = PRCheckout.newFolder()
+        let folder = try PRCheckout.newFolder(for: pr)
         do {
             let repository = try await LocalRepository.clone(for: pr, into: folder)
             let checkout = try await PRCheckout.make(of: pr, from: repository, in: folder)
             return await FixWorkspace(pr: pr, checkout: checkout, repository: repository)
         } catch {
-            await PRCheckout.remove(folder)
+            PRCheckout.finish(folder)
             throw error
         }
     }
@@ -94,8 +93,8 @@ public nonisolated struct FixWorkspace: Sendable {
         return pr.url.appending(path: "commits/\(commit)")
     }
 
-    public func close() async {
-        await PRCheckout.remove(checkout.folder)
+    public func close() {
+        PRCheckout.finish(checkout.folder)
     }
 }
 

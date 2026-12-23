@@ -8,7 +8,8 @@ struct TestRepositories {
     var origin: URL { folder.appending(path: "origin") }
     var root: URL { folder.appending(path: "code") }
     var clone: URL { root.appending(path: "github.com/example/app") }
-    var checkout: URL { folder.appending(path: "checkouts/1") }
+    var checkouts: URL { folder.appending(path: "checkouts") }
+    var checkout: URL { checkouts.appending(path: "1") }
 
     /// The clone's remote has the PR's GitHub address, which git swaps for the origin's folder.
     func makeOriginAndClone() async throws {

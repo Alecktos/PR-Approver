@@ -56,5 +56,6 @@ import SwiftUI
         Settings {
             SettingsForm()
         }
+        .environment(models: prList)
     }
 }
