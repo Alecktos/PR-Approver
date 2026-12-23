@@ -8,7 +8,8 @@ extension PullRequest {
             id: "PR_1", repository: "example/app", number: 7, title: "Add a thing", author: "someone",
             url: URL(string: "https://github.com/example/app/pull/7")!, createdAt: .distantPast, isDraft: false,
             headCommit: headCommit, baseBranch: "main", headBranch: "feature",
-            headRepository: headRepository, checks: .success, review: .none, approvedBy: []
+            headRepository: headRepository, checks: .success, review: .none, approvedBy: [],
+            awaitsRequestedChanges: false
         )
     }
 }

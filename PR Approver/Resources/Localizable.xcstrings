@@ -1412,12 +1412,12 @@
         }
       }
     },
-    "PRs with failing CI are left out." : {
+    "PRs with failing CI, or waiting for changes you’ve requested, are left out." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PR:er där CI misslyckas tas inte med."
+            "value" : "PR:er där CI misslyckas, eller som väntar på ändringar du har begärt, tas inte med."
           }
         }
       }
@@ -2041,6 +2041,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Du är inte inblandad i några andra öppna PR:er"
+          }
+        }
+      }
+    },
+    "You’ve requested changes, and nothing has happened on the PR since." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har begärt ändringar, och inget har hänt på PR:en sedan dess."
           }
         }
       }

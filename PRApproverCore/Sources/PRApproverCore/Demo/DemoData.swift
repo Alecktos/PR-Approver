@@ -95,7 +95,8 @@
                 url: URL(string: "https://github.com/example/\(repository)/pull/\(number)")!,
                 createdAt: .now.addingTimeInterval(-hoursAgo * 3600), isDraft: false, headCommit: "demo\(number)", baseBranch: "main",
                 headBranch: "offline-forecast", headRepository: "example/\(repository)",
-                checks: checks, review: review, approvedBy: approvedBy
+                checks: checks, review: review, approvedBy: approvedBy,
+                awaitsRequestedChanges: review == .changesRequested
             )
         }
 

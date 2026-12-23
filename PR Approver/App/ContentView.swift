@@ -49,7 +49,7 @@ struct ContentView: View {
                 Button("Approve All") { Task { await prList.approve(prList.approvableDependabotPRs) } }
             } message: {
                 if prList.approvableDependabotPRs.count < prList.prs.count {
-                    Text("PRs with failing CI are left out.")
+                    Text("PRs with failing CI, or waiting for changes you’ve requested, are left out.")
                 }
             }
     }

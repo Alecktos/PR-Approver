@@ -7,7 +7,7 @@ A macOS app for approving and keeping track of GitHub pull requests, with review
   <img alt="The PRs you're involved in, with Claude's review of the selected one" src="docs/images/review-light.png">
 </picture>
 
-**Approve Dependabot PRs in bulk.** The Dependabot list gathers the update PRs waiting for your review across your repositories. Approve them one at a time or all at once; PRs with failing CI are left out.
+**Approve Dependabot PRs in bulk.** The Dependabot list gathers the update PRs waiting for your review across your repositories. Approve them one at a time or all at once; PRs with failing CI, or waiting for changes you’ve requested, are left out.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dependabot-dark.png">

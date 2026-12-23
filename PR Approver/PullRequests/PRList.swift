@@ -77,7 +77,7 @@ final class PRList {
     }
 
     func canApprove(_ pr: PullRequest) -> Bool {
-        isAwaitingMyApproval(pr) && pr.checks != .failure && !approving.contains(pr.id)
+        isAwaitingMyApproval(pr) && pr.checks != .failure && !pr.awaitsRequestedChanges && !approving.contains(pr.id)
     }
 
     private func isDependabot(_ pr: PullRequest) -> Bool {
@@ -171,8 +171,9 @@ final class PRList {
         }
     }
 
-    /// The PRs that `approve` would approve: never one with failing CI, and
-    /// only Dependabot PRs when there are several.
+    /// The PRs that `approve` would approve: never one with failing
+    /// CI or waiting for changes I requested, and only Dependabot PRs when
+    /// there are several.
     func approvable(_ candidates: [PullRequest]) -> [PullRequest] {
         let approvable = candidates.filter(canApprove)
         return approvable.count == 1 ? approvable : approvable.filter(isDependabot)

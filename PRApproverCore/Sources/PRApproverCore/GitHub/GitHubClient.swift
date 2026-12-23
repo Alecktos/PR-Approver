@@ -59,6 +59,7 @@ public struct GitHubClient {
               repository { nameWithOwner }
               commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
               latestOpinionatedReviews(first: 20, writersOnly: true) { nodes { state author { login } } }
+              \(ReviewTimeline.selection)
             }
           }
         }
@@ -387,6 +388,7 @@ private struct PullRequestNode: Decodable {
     let repository: Repository
     let commits: Commits
     let latestOpinionatedReviews: Reviews
+    let timelineItems: ReviewTimeline
 
     struct Author: Decodable {
         let login: String
@@ -446,7 +448,8 @@ private struct PullRequestNode: Decodable {
             headRepository: headRepository?.nameWithOwner,
             checks: CheckState(rollupState: commits.nodes.last?.commit.statusCheckRollup?.state),
             review: ReviewDecision(rawDecision: reviewDecision),
-            approvedBy: approvers
+            approvedBy: approvers,
+            awaitsRequestedChanges: timelineItems.awaitsRequestedChanges(onHead: headRefOid)
         )
     }
 }

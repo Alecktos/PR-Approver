@@ -44,6 +44,8 @@ public nonisolated struct PullRequest: Identifiable, Hashable, Sendable {
     public let checks: CheckState
     public let review: ReviewDecision
     public let approvedBy: [String]
+    /// Whether the user has requested changes and nobody has answered with a commit, comment or review request.
+    public let awaitsRequestedChanges: Bool
 }
 
 extension PullRequest {

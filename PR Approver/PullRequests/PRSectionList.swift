@@ -112,9 +112,19 @@ private struct ApproveButton: View {
             Button("Approve") { Task { await prList.approve([pr]) } }
                 .buttonStyle(.borderedProminent)
                 .disabled(!prList.canApprove(pr))
-                .help(pr.checks == .failure ? "CI is failing, so the PR can’t be approved." : "")
+                .help(obstacle)
         } else {
             Color.clear.frame(height: 0)
+        }
+    }
+
+    private var obstacle: LocalizedStringKey {
+        if pr.checks == .failure {
+            "CI is failing, so the PR can’t be approved."
+        } else if pr.awaitsRequestedChanges {
+            "You’ve requested changes, and nothing has happened on the PR since."
+        } else {
+            ""
         }
     }
 }
