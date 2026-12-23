@@ -48,6 +48,12 @@ Claude normally reads a PR's code on GitHub through `gh`. If you keep clones on 
 
 For each review, walkthrough and chat answer, the app looks there first for a clone with the PR's repository as a remote. It asks the remote for the PR's newest commit, fetches it, and checks it out in a temporary worktree in the app's cache folder, which is removed afterwards. Your branches, your working files and git hooks aren't touched. The PR's description and other repositories are still read through `gh`, and so is all the code when there's no clone, or git can't fetch from its remote or gets no answer within 30 seconds.
 
+## Opening a PR in IntelliJ
+
+With IntelliJ IDEA installed, *Open in IntelliJ* on a PR opens its code as a project. This needs a clone of the PR's repository in one of your repository folders. The app checks out the PR's newest commit from it in a worktree of its own, `~/.pr-approver/worktrees/<owner>/<name>-<number>`, so your clone's branches and working files stay as they are. The commit is checked out without a branch, and without git filters, so files in Git LFS are pointers until you run `git lfs pull`.
+
+Opening the PR again moves the worktree to the PR's newest commit, unless you've changed, committed or switched branch in it. Then it opens as you left it. When the PR is closed and IntelliJ isn't running, the worktree is moved to the Trash. It stays if it has changes, or if its last commit isn't the PR's.
+
 ## Fixing Findings
 
 *Fix with Claude* works in a temporary worktree of your own clone when there is one, or else in a temporary clone from GitHub. Claude can edit files there but can’t build, run tests, commit or push. *Commit and Push* commits exactly the diff you were shown, with your git name and email, and pushes it to the PR’s branch. It never force-pushes: if the branch has new commits, you’re asked to make the fix again. Git hooks don’t run, and you need permission to push to the branch.

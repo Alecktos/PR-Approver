@@ -31,6 +31,9 @@ struct PRSectionList: View {
             Button("Review with Claude") { reviews.reviewAgain(pullRequests(ids)) }
             Button("Walk Through Code") { open(ids, in: WalkthroughWindow.id) }
             Button("Show Diff") { open(ids, in: ChangesWindow.id) }
+            if ids.count == 1, let pr = pullRequests(ids).first {
+                OpenInIntelliJButton(pr: pr)
+            }
             Button("Open in Browser") { open(ids) }
         } primaryAction: { ids in
             open(ids)

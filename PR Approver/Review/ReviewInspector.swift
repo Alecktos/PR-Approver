@@ -62,6 +62,7 @@ private struct ReviewHeader: View {
         Button("Show Diff", systemImage: "plus.forwardslash.minus") {
             openWindow(id: ChangesWindow.id, value: pr.id)
         }
+        OpenInIntelliJButton(pr: pr)
     }
 }
 
@@ -75,7 +76,7 @@ private struct TileLabelStyle: LabelStyle {
             configuration.title
                 .font(.caption)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
+                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 6)

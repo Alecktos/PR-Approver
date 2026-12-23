@@ -41,6 +41,7 @@ struct ContentView: View {
             .task { await showDemo() }
             .onChange(of: listKind) { prList.selection = [] }
             .onChange(of: approvalFilter) { prList.selection = [] }
+            .intelliJFailureAlert(prList.worktrees)
             .confirmationDialog(
                 "Approve all \(prList.approvableDependabotPRs.count) PRs?",
                 isPresented: $isConfirmingApproveAll

@@ -688,6 +688,16 @@
         }
       }
     },
+    "Cancel" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbryt"
+          }
+        }
+      }
+    },
     "Changed" : {
       "localizations" : {
         "sv" : {
@@ -965,6 +975,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kunde inte göra en genomgång"
+          }
+        }
+      }
+    },
+    "Couldn’t Open the PR in IntelliJ" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunde inte öppna PR:en i IntelliJ"
           }
         }
       }
@@ -1262,6 +1282,16 @@
         }
       }
     },
+    "Open in IntelliJ" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna i IntelliJ"
+          }
+        }
+      }
+    },
     "Open in the PR’s Files Changed on GitHub" : {
       "localizations" : {
         "sv" : {
@@ -1278,6 +1308,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öppna på GitHub"
+          }
+        }
+      }
+    },
+    "Open Settings…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna inställningar…"
+          }
+        }
+      }
+    },
+    "Opening…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppnar…"
           }
         }
       }

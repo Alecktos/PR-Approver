@@ -9,6 +9,7 @@ extension Scene {
             .environment(prList.walkthroughs)
             .environment(prList.chats)
             .environment(prList.fixes)
+            .environment(prList.worktrees)
     }
 }
 
@@ -19,5 +20,6 @@ extension View {
             .environment(prList.walkthroughs)
             .environment(prList.chats)
             .environment(prList.fixes)
+            .environment(prList.worktrees)
     }
 }

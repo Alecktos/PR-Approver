@@ -57,10 +57,7 @@ public nonisolated struct PRCheckout: Sendable {
     static func make(of pr: PullRequest, from repository: LocalRepository, in folder: URL) async throws -> PRCheckout {
         let git = Git(folder: repository.folder)
         let (head, base) = try await newestCommits(of: pr, from: repository)
-        // Fetching commits rather than branches leaves the clone's refs and FETCH_HEAD alone.
-        try await git.run([
-            "fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--no-recurse-submodules", repository.remote, head, base,
-        ])
+        try await repository.fetch([head, base])
         let mergeBase = try await git.run(["merge-base", base, head])
 
         let checkout = PRCheckout(commit: head, folder: folder)
@@ -75,7 +72,7 @@ public nonisolated struct PRCheckout: Sendable {
         return checkout
     }
 
-    private static func newestCommits(of pr: PullRequest, from repository: LocalRepository) async throws -> (head: String, base: String) {
+    static func newestCommits(of pr: PullRequest, from repository: LocalRepository) async throws -> (head: String, base: String) {
         let headRef = "refs/pull/\(pr.number)/head"
         let baseRef = "refs/heads/\(pr.baseBranch)"
         let listing = try await Git(folder: repository.folder).run(

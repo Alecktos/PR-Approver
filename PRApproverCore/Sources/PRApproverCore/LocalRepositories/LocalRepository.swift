@@ -1,7 +1,7 @@
 import Foundation
 
 /// A clone of a pull request's repository on this Mac.
-nonisolated struct LocalRepository: Sendable {
+nonisolated struct LocalRepository: Codable, Sendable {
     let folder: URL
     let remote: String
     let url: String
@@ -33,6 +33,13 @@ nonisolated struct LocalRepository: Sendable {
             "clone", "--quiet", "--filter=blob:none", "--no-checkout", "--no-tags", url, clone.path(percentEncoded: false),
         ])
         return LocalRepository(folder: clone, remote: "origin", url: url)
+    }
+
+    /// Fetching commits rather than branches leaves the clone's refs and FETCH_HEAD alone.
+    func fetch(_ commits: [String]) async throws {
+        try await Git(folder: folder).run(
+            ["fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--no-recurse-submodules", remote] + commits
+        )
     }
 
     private static func clones(in folder: URL, depth: Int) -> [URL] {

@@ -96,6 +96,12 @@ public struct GitHubClient {
         }
         """
 
+    private static let stateQuery = """
+        query($id: ID!) {
+          node(id: $id) { ... on PullRequest { closed headRefOid } }
+        }
+        """
+
     private static let approveMutation = """
         mutation($id: ID!, $commit: GitObjectID!) {
           addPullRequestReview(input: { pullRequestId: $id, commitOID: $commit, event: APPROVE }) {
@@ -177,6 +183,12 @@ public struct GitHubClient {
             variables: ["q": "\(openPRs) reviewed-by:@me"]
         )
         return data.search.pullRequests.filter { $0.approvedBy.contains(data.viewer.login) }
+    }
+
+    /// The last commit of the PR if it's closed or merged, or nil while it's open.
+    public func headIfClosed(_ id: PullRequest.ID) async throws -> String? {
+        let data: StateData = try await send(Self.stateQuery, variables: ["id": id])
+        return data.node.closed ? data.node.headRefOid : nil
     }
 
     /// Approves the PR's current head, after checking that its CI isn't failing:
@@ -266,6 +278,15 @@ private struct HeadData: Decodable {
         var checks: CheckState {
             CheckState(rollupState: commits.nodes.last?.commit.statusCheckRollup?.state)
         }
+    }
+}
+
+private struct StateData: Decodable {
+    let node: Node
+
+    struct Node: Decodable {
+        let closed: Bool
+        let headRefOid: String
     }
 }
 

@@ -250,6 +250,16 @@
           }
         }
       }
+    },
+    "There’s no clone of %@ in your repository folders. Clone it, or add its folder in Settings." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det finns ingen klon av %@ i dina mappar med repon. Klona det, eller lägg till dess mapp i inställningarna."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

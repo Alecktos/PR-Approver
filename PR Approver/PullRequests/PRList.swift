@@ -20,6 +20,7 @@ final class PRList {
     let walkthroughs: PRWalkthroughs
     let chats: PRChats
     let fixes: PRFixes
+    let worktrees = PRWorktrees()
     private let approvalNotifier: ApprovalNotifier
     private var completedApprovals = 0
     private var client: GitHubClient?
@@ -106,6 +107,7 @@ final class PRList {
             walkthroughs.keepOnly(listedIDs)
             chats.keepOnly(listedIDs)
             fixes.keepOnly(listedIDs)
+            if let client { Task { await worktrees.removeClosed(except: listedIDs, client: client) } }
             let authored = involvement[.authored] ?? []
             authoredByMe = Set(authored.map(\.id))
             approvalNotifier.notifyAboutNewApprovals(on: authored)
