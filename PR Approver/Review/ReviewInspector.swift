@@ -12,6 +12,7 @@ struct ReviewInspector: View {
                     .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .safeAreaInset(edge: .top, spacing: 0) { ReviewHeader(pr: pr) }
         } else {
             ContentUnavailableView(
                 "No PR Selected",
@@ -22,20 +23,79 @@ struct ReviewInspector: View {
     }
 }
 
-private struct ReviewDetail: View {
+/// Names the pull request and keeps its actions in reach while the review scrolls under it.
+private struct ReviewHeader: View {
     let pr: PullRequest
     @Environment(PRReviews.self) private var reviews
     @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(pr.title).font(.title3.weight(.semibold))
+                    Text(pr.repository).foregroundStyle(.secondary)
+                }
+                .textSelection(.enabled)
+                HStack(spacing: 8) { actions }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.roundedRectangle(radius: 10))
+                    .labelStyle(.tile)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Divider()
+        }
+        .background(.bar)
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        Button(reviews.reviews[pr.id] == nil ? "Review with Claude" : "Review Again", systemImage: "sparkles") {
+            reviews.reviewAgain([pr])
+        }
+        .disabled(reviews.reviewing == pr.id || reviews.isQueued(pr.id))
+        Button("Walk Through Code", systemImage: "map") {
+            openWindow(id: WalkthroughWindow.id, value: pr.id)
+        }
+        Button("Show Diff", systemImage: "plus.forwardslash.minus") {
+            openWindow(id: ChangesWindow.id, value: pr.id)
+        }
+    }
+}
+
+/// Puts the icon above the title and fills the space it's given, so buttons in a row share it equally.
+private struct TileLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(spacing: 4) {
+            configuration.icon
+                .font(.title3)
+                .frame(height: 20)
+            configuration.title
+                .font(.caption)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+extension LabelStyle where Self == TileLabelStyle {
+    fileprivate static var tile: TileLabelStyle { TileLabelStyle() }
+}
+
+private struct ReviewDetail: View {
+    let pr: PullRequest
+    @Environment(PRReviews.self) private var reviews
     @AppStorage(ContentLanguage.storageKey) private var language = ContentLanguage.app
 
     private var translation: TranslationID { TranslationID(pr: pr.id, language: language) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(pr.title).font(.title3.weight(.semibold))
-                Text(pr.repository).foregroundStyle(.secondary)
-            }
             activity
             if let review = reviews.reviews[pr.id] {
                 ContentLanguagePicker()
@@ -49,27 +109,9 @@ private struct ReviewDetail: View {
                 }
                 ReviewContent(review: review.in(language) ?? review, pr: pr)
             }
-            ViewThatFits(in: .horizontal) {
-                HStack { actions }
-                VStack(alignment: .leading) { actions }
-            }
         }
         .textSelection(.enabled)
         .task(id: translation) { await reviews.show(pr.id, in: language) }
-    }
-
-    @ViewBuilder
-    private var actions: some View {
-        Button(reviews.reviews[pr.id] == nil ? "Review with Claude" : "Review Again") {
-            reviews.reviewAgain([pr])
-        }
-        .disabled(reviews.reviewing == pr.id || reviews.isQueued(pr.id))
-        Button("Walk Through Code", systemImage: "map") {
-            openWindow(id: WalkthroughWindow.id, value: pr.id)
-        }
-        Button("Show Diff", systemImage: "plus.forwardslash.minus") {
-            openWindow(id: ChangesWindow.id, value: pr.id)
-        }
     }
 
     @ViewBuilder
