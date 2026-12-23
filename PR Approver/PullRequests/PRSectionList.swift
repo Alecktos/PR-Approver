@@ -2,11 +2,10 @@ import PRApproverCore
 import SwiftUI
 
 /// Lists pull requests in sections. Rows offer Approve when a PR is awaiting
-/// my approval, and show the state of Claude's review when asked to.
+/// my approval, and show the state of Claude's review if there is one.
 struct PRSectionList: View {
     let sections: [PRSection]
     @Binding var selection: Set<PullRequest.ID>
-    let showsReviews: Bool
     @Environment(PRList.self) private var prList
     @Environment(PRReviews.self) private var reviews
     @Environment(\.openURL) private var openURL
@@ -17,7 +16,7 @@ struct PRSectionList: View {
             ForEach(sections) { section in
                 Section(section.title) {
                     ForEach(section.prs) { pr in
-                        PRRow(pr: pr, showsReview: showsReviews)
+                        PRRow(pr: pr)
                     }
                 }
             }
@@ -29,9 +28,7 @@ struct PRSectionList: View {
                     Task { await prList.approve(approvable) }
                 }
             }
-            if showsReviews {
-                Button("Review with Claude") { reviews.reviewAgain(pullRequests(ids)) }
-            }
+            Button("Review with Claude") { reviews.reviewAgain(pullRequests(ids)) }
             Button("Walk Through Code") { open(ids, in: WalkthroughWindow.id) }
             Button("Show Diff") { open(ids, in: ChangesWindow.id) }
             Button("Open in Browser") { open(ids) }
@@ -55,7 +52,6 @@ struct PRSectionList: View {
 
 private struct PRRow: View {
     let pr: PullRequest
-    let showsReview: Bool
     @Environment(PRList.self) private var prList
 
     var body: some View {
@@ -95,9 +91,7 @@ private struct PRRow: View {
                 Label("Approved by \(pr.approvedBy.formatted(.list(type: .and)))", systemImage: "person.fill.checkmark")
                     .foregroundStyle(OffSelectionColor(color: .positive))
             }
-            if showsReview {
-                ReviewStatusLabel(pr: pr)
-            }
+            ReviewStatusLabel(pr: pr)
         }
         .lineLimit(1)
     }

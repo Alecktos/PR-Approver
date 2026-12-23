@@ -29,7 +29,7 @@ struct ContentView: View {
             .frame(minWidth: 600, minHeight: 380)
             .navigationTitle("Version \(Bundle.main.installedVersion)")
             .navigationSubtitle(syncStatus)
-            .inspector(isPresented: isReviewShown) {
+            .inspector(isPresented: $showsReview) {
                 ReviewInspector(pr: selectedPR)
                     .inspectorColumnWidth(min: 280, ideal: 360, max: 560)
             }
@@ -107,7 +107,7 @@ struct ContentView: View {
         } else if sections.isEmpty {
             emptyState(nothingToShow: nothingToShow)
         } else {
-            PRSectionList(sections: sections, selection: $prList.selection, showsReviews: listKind == .involved)
+            PRSectionList(sections: sections, selection: $prList.selection)
         }
     }
 
@@ -125,14 +125,6 @@ struct ContentView: View {
         case (false, .some, nil): String(localized: "Sync failed")
         case (false, nil, let lastSynced?): String(localized: "Synced \(lastSynced)")
         case (false, nil, nil): ""
-        }
-    }
-
-    private var isReviewShown: Binding<Bool> {
-        Binding {
-            showsReview && listKind == .involved
-        } set: {
-            showsReview = $0
         }
     }
 
@@ -179,10 +171,8 @@ struct ContentView: View {
             .pickerStyle(.segmented)
         }
 
-        if listKind == .involved {
-            ToolbarItem {
-                Toggle("Claude Review", systemImage: "sidebar.trailing", isOn: $showsReview)
-            }
+        ToolbarItem {
+            Toggle("Claude Review", systemImage: "sidebar.trailing", isOn: $showsReview)
         }
 
         ToolbarItem {
