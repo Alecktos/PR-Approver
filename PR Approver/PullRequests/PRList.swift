@@ -7,6 +7,8 @@ final class PRList {
     private(set) var prs: [PullRequest] = []
     var selection: Set<PullRequest.ID> = []
     private(set) var isLoading = false
+    private var hasLoaded = false
+    private(set) var lastSynced: Date?
     private(set) var loadError: String?
     private(set) var approving: Set<PullRequest.ID> = []
     private(set) var approvalErrors: [PullRequest.ID: String] = [:]
@@ -19,10 +21,11 @@ final class PRList {
     let chats: PRChats
     let fixes: PRFixes
     private let approvalNotifier: ApprovalNotifier
+    private var completedApprovals = 0
     private var client: GitHubClient?
     private var autoRefresh: Task<Void, Never>?
 
-    private static let autoRefreshInterval = Duration.seconds(5 * 60)
+    private static let autoRefreshInterval = Duration.seconds(60)
 
     init(
         reviews: PRReviews = PRReviews(),
@@ -37,7 +40,7 @@ final class PRList {
         self.approvalNotifier = approvalNotifier
     }
 
-    /// Refreshes now and then every few minutes, for as long as the app runs.
+    /// Refreshes now and then every minute, for as long as the app runs.
     func startAutoRefresh() {
         guard autoRefresh == nil else { return }
         autoRefresh = Task {
@@ -49,6 +52,9 @@ final class PRList {
             }
         }
     }
+
+    /// False during later refreshes, which leave what's on screen in place.
+    var isLoadingFirstTime: Bool { isLoading && !hasLoaded }
 
     func sections(_ list: PRListKind, _ filter: ApprovalFilter) -> [PRSection] {
         switch (list, filter) {
@@ -79,9 +85,16 @@ final class PRList {
 
     func refresh() async {
         isLoading = true
-        defer { isLoading = false }
+        defer {
+            isLoading = false
+            hasLoaded = true
+        }
+        let approvalsBeforeFetch = completedApprovals
         do {
             let fetched = if let demo = Demo.pullRequests { demo } else { try await fetch() }
+            // The answer may predate the approval, and would list the PR as not approved again.
+            guard completedApprovals == approvalsBeforeFetch else { return }
+            let previouslyListed = listedPRs
             prs = fetched.dependabot
             let awaitingApproval = Set(prs.map(\.id))
             dependabotApprovedByMe = fetched.dependabotApprovedByMe.filter { !awaitingApproval.contains($0.id) }
@@ -97,8 +110,9 @@ final class PRList {
             authoredByMe = Set(authored.map(\.id))
             approvalNotifier.notifyAboutNewApprovals(on: authored)
             reviews.reviewNew(involvedGroups.flatMap(\.prs).filter { !authoredByMe.contains($0.id) })
-            approvalErrors = [:]
+            approvalErrors = approvalErrors.filter { id, _ in pullRequest(id) == previouslyListed.first { $0.id == id } }
             loadError = nil
+            lastSynced = .now
         } catch {
             loadError = error.localizedDescription
         }
@@ -182,6 +196,7 @@ final class PRList {
                 approving.remove(id)
                 approvalErrors[id] = failure
                 if failure == nil {
+                    completedApprovals += 1
                     moveToApprovedByMe(id)
                 }
             }

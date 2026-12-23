@@ -1672,6 +1672,46 @@
         }
       }
     },
+    "Sync failed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkfel"
+          }
+        }
+      }
+    },
+    "Sync failed · last %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkfel · senast %@"
+          }
+        }
+      }
+    },
+    "Synced %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkad %@"
+          }
+        }
+      }
+    },
+    "Syncing…" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkar…"
+          }
+        }
+      }
+    },
     "System Language" : {
       "localizations" : {
         "sv" : {

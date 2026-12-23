@@ -28,6 +28,7 @@ struct ContentView: View {
         searchableContent
             .frame(minWidth: 600, minHeight: 380)
             .navigationTitle("Version \(Bundle.main.installedVersion)")
+            .navigationSubtitle(syncStatus)
             .inspector(isPresented: isReviewShown) {
                 ReviewInspector(pr: selectedPR)
                     .inspectorColumnWidth(min: 280, ideal: 360, max: 560)
@@ -114,6 +115,19 @@ struct ContentView: View {
         prList.sections(listKind, approvalFilter).matching(SearchQuery(searchText))
     }
 
+    private var syncStatus: String {
+        let lastSynced = prList.lastSynced.map { date in
+            date.formatted(date: Calendar.current.isDateInToday(date) ? .omitted : .abbreviated, time: .shortened)
+        }
+        return switch (prList.isLoading, prList.loadError, lastSynced) {
+        case (true, _, _): String(localized: "Syncing…")
+        case (false, .some, let lastSynced?): String(localized: "Sync failed · last \(lastSynced)")
+        case (false, .some, nil): String(localized: "Sync failed")
+        case (false, nil, let lastSynced?): String(localized: "Synced \(lastSynced)")
+        case (false, nil, nil): ""
+        }
+    }
+
     private var isReviewShown: Binding<Bool> {
         Binding {
             showsReview && listKind == .involved
@@ -138,7 +152,7 @@ struct ContentView: View {
 
     @ViewBuilder
     private func emptyState(nothingToShow: LocalizedStringKey) -> some View {
-        if prList.isLoading {
+        if prList.isLoadingFirstTime {
             ProgressView("Loading PRs…")
         } else if let loadError = prList.loadError {
             ContentUnavailableView {
@@ -147,6 +161,7 @@ struct ContentView: View {
                 Text(loadError)
             } actions: {
                 Button("Try Again") { Task { await prList.refresh() } }
+                    .disabled(prList.isLoading)
             }
         } else {
             ContentUnavailableView(nothingToShow, systemImage: "checkmark.seal")
@@ -162,14 +177,6 @@ struct ContentView: View {
                 }
             }
             .pickerStyle(.segmented)
-        }
-
-        ToolbarItem {
-            Button("Refresh", systemImage: "arrow.clockwise") {
-                Task { await prList.refresh() }
-            }
-            .keyboardShortcut("r")
-            .disabled(prList.isLoading)
         }
 
         if listKind == .involved {

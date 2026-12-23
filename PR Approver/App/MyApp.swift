@@ -29,6 +29,9 @@ import SwiftUI
             CommandGroup(after: .appInfo) {
                 CheckForUpdatesButton(updater: updaterController.updater)
             }
+            CommandGroup(before: .toolbar) {
+                RefreshButton(prList: prList)
+            }
             FindCommands()
         }
 

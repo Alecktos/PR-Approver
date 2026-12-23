@@ -13,7 +13,7 @@ struct WalkthroughWindow: View {
             WalkthroughLoader(pr: pr)
                 .navigationTitle(pr.title)
                 .navigationSubtitle(pr.repository)
-        } else if prList.isLoading {
+        } else if prList.isLoadingFirstTime {
             ProgressView("Loading PRs…")
         } else {
             ContentUnavailableView(

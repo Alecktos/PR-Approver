@@ -15,7 +15,7 @@ struct ChangesWindow: View {
             PRExplorer(pr: pr, review: reviews.reviews[pr.id])
                 .navigationTitle(pr.title)
                 .navigationSubtitle(pr.repository)
-        } else if prList.isLoading {
+        } else if prList.isLoadingFirstTime {
             ProgressView("Loading PRs…")
         } else {
             ContentUnavailableView(
