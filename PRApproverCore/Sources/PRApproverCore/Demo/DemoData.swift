@@ -1,6 +1,17 @@
 #if DEBUG
     import Foundation
 
+    /// Keeps the demo from calling Claude, and GitHub too, whose token comes from `gh`.
+    nonisolated enum DemoError: LocalizedError {
+        case toolsAreOff
+
+        var errorDescription: String? {
+            switch self {
+            case .toolsAreOff: "Claude and GitHub can’t be used in demo mode."
+            }
+        }
+    }
+
     /// Made-up pull requests with Claude's reviews, a walkthrough and a chat, for
     /// showing the app without a GitHub account or Claude, as in screenshots.
     /// Debug builds launched with `-DemoMode YES` use them.
@@ -9,11 +20,15 @@
             UserDefaults.standard.bool(forKey: "DemoMode")
         }
 
+        /// The only language the demo's reviews and walkthroughs are written in.
+        static let language = ContentLanguage.english
+
         /// A fresh folder each launch in place of the app's own, holding the demo's
         /// reviews, walkthroughs and chats, so the demo never reads or changes the
-        /// user's saved ones.
+        /// user's saved ones. Each demo has its own, so several can run at once.
         static let folder: URL = {
-            let folder = URL.temporaryDirectory.appending(path: "PR Approver Demo", directoryHint: .isDirectory)
+            let name = "PR Approver Demo \(ProcessInfo.processInfo.processIdentifier)"
+            let folder = URL.temporaryDirectory.appending(path: name, directoryHint: .isDirectory)
             try? FileManager.default.removeItem(at: folder)
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let encoder = JSONEncoder()

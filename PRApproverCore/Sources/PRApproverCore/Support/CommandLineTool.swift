@@ -45,6 +45,9 @@ nonisolated struct CommandLineTool: Sendable {
         _ arguments: [String], in directory: URL? = nil, environment: [String: String] = [:], timeLimit: Duration? = nil,
         onLine: (@Sendable (String) -> Void)? = nil
     ) async throws -> ProcessResult {
+        #if DEBUG
+            if DemoData.isOn { throw DemoError.toolsAreOff }
+        #endif
         let process = Process()
         process.executableURL = URL(filePath: path)
         process.arguments = arguments

@@ -5,7 +5,13 @@ import Foundation
 public nonisolated enum ContentLanguage: String, Codable, CaseIterable, CodingKeyRepresentable, Sendable {
     case english, swedish
 
-    public static let storageKey = "contentLanguage"
+    /// The demo has a choice of its own, so it neither follows nor changes the user's.
+    public static var storageKey: String {
+        #if DEBUG
+            if DemoData.isOn { return "demoContentLanguage" }
+        #endif
+        return "contentLanguage"
+    }
 
     /// The choice in the review and walkthrough switches, which starts out as the app's own language.
     public static var chosen: ContentLanguage {
@@ -13,7 +19,10 @@ public nonisolated enum ContentLanguage: String, Codable, CaseIterable, CodingKe
     }
 
     public static var app: ContentLanguage {
-        Bundle.main.preferredLocalizations.first == "sv" ? .swedish : .english
+        #if DEBUG
+            if DemoData.isOn { return DemoData.language }
+        #endif
+        return Bundle.main.preferredLocalizations.first == "sv" ? .swedish : .english
     }
 
     /// The language's own name, as the switch shows it.

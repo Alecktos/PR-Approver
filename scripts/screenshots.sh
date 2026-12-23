@@ -27,7 +27,7 @@ launch() {
     local screen=$1 appearance=$2
     shift 2
     open -n "$APP" --args -DemoMode YES -DemoScreen "$screen" -DemoAppearance "$appearance" \
-        -ApplePersistenceIgnoreState YES -AppleLanguages "(en)" -contentLanguage english \
+        -ApplePersistenceIgnoreState YES -AppleLanguages "(en)" -demoContentLanguage english \
         -showsReview YES -approvalFilter notApproved -SUEnableAutomaticChecks NO "$@"
     sleep 1
     pid=$(pgrep -nf "$APP/Contents/MacOS/PR Approver")
