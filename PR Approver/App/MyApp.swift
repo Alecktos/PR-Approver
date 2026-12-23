@@ -4,11 +4,21 @@ import SwiftUI
 
 @main struct MyApp: App {
     private let updaterController = SPUStandardUpdaterController(
-        startingUpdater: true,
+        startingUpdater: Self.updatesItself,
         updaterDelegate: nil,
         userDriverDelegate: nil
     )
     @State private var prList = PRList()
+
+    /// A debug build would replace itself with the latest release, which macOS
+    /// then stops Xcode from building over.
+    private static var updatesItself: Bool {
+        #if DEBUG
+            false
+        #else
+            true
+        #endif
+    }
 
     var body: some Scene {
         WindowGroup {
