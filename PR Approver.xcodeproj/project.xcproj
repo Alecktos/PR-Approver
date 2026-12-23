@@ -8,7 +8,6 @@
     "development": "en",
     "supported": [
       "Base",
-      "en",
       "sv",
     ],
   },
@@ -16,8 +15,7 @@
     {
       "kind": "local",
       "path": "PRApproverCore",
-    },
-    {
+    }, {
       "kind": "remote",
       "repository": "https://github.com/sparkle-project/Sparkle",
       "version": {
@@ -51,8 +49,7 @@
           "package": "PRApproverCore",
           "product-name": "PRApproverCore",
           "build-phase": { "build-phase": "frameworks" },
-        },
-        {
+        }, {
           "package": "Sparkle",
           "product-name": "Sparkle",
           "build-phase": { "build-phase": "frameworks" },
